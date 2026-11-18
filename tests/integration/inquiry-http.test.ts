@@ -49,6 +49,58 @@ it.runIf(process.env.ECHO_TEST_HTTP === "true")("persists through the actual Nex
     const failure = await fetch(`${origin}/api/inquiries`, { method: "POST", headers: { origin, "content-type": "application/json", "idempotency-key": randomUUID() }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
     expect(failure.status).toBe(503); expect(await failure.json()).toEqual({ error: "unavailable" });
     expect((await owner.query("SELECT count(*) FROM inquiries")).rows[0].count).toBe("1");
+
+    // Everything below runs at the real HTTP boundary: the route, the Node
+    // request object and the production server, not an in-process handler.
+    await owner.query("GRANT INSERT ON inquiries TO echo_app");
+    const rows = async () => Number((await owner.query("SELECT count(*) FROM inquiries")).rows[0].count);
+    const submit = (data: unknown = body, headers: Record<string, string> = {}) => fetch(`${origin}/api/inquiries`, {
+      method: "POST",
+      headers: { origin, "content-type": "application/json", "idempotency-key": randomUUID(), ...headers },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(10000),
+    });
+    await owner.query("TRUNCATE inquiry_rate_limit; TRUNCATE inquiry_network_limit;");
+    const before = await rows();
+    expect((await submit(body, { origin: "https://foreign.invalid" })).status).toBe(403);
+    expect((await submit(body, { "sec-fetch-site": "cross-site" })).status).toBe(403);
+    const missingOrigin = await fetch(`${origin}/api/inquiries`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+    });
+    expect(missingOrigin.status).toBe(403);
+    expect((await submit(body, { "content-type": "text/plain" })).status).toBe(415);
+    expect((await submit({ ...body, description: "x".repeat(40000) })).status).toBe(413);
+    const malformed = await fetch(`${origin}/api/inquiries`, {
+      method: "POST",
+      headers: { origin, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: "{not-json", signal: AbortSignal.timeout(10000),
+    });
+    expect(malformed.status).toBe(400);
+    expect((await submit({ ...body, email: "bad", phone: "" })).status).toBe(400);
+    // A refused request is not a silent partial write.
+    expect(await rows()).toBe(before);
+
+    // Concurrent duplicates with one key produce one commit and one reference.
+    await owner.query("TRUNCATE inquiry_rate_limit; TRUNCATE inquiry_network_limit;");
+    const sharedKey = randomUUID();
+    const duplicates = await Promise.all(Array.from({ length: 5 }, () => fetch(`${origin}/api/inquiries`, {
+      method: "POST",
+      headers: { origin, "content-type": "application/json", "idempotency-key": sharedKey },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+    })));
+    expect(duplicates.map((response) => response.status).sort()).toEqual([200, 200, 200, 200, 201]);
+    const duplicateBodies = await Promise.all(duplicates.map((response) => response.json()));
+    expect(new Set(duplicateBodies.map((saved: { reference: string }) => saved.reference)).size).toBe(1);
+    expect(await rows()).toBe(before + 1);
+
+    // Abuse limits are served at the route with the documented retry window and no row.
+    await owner.query("UPDATE inquiry_network_limit SET attempts=5");
+    const limited = await submit(body);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("600");
+    expect(await rows()).toBe(before + 1);
   } finally {
     await owner.query("GRANT INSERT ON inquiries TO echo_app").catch(() => {});
     child?.kill("SIGTERM"); if (exited) await exited;
