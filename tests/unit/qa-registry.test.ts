@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  definitionHash, parseRegistry, selectTests, validateRegistry,
+  definitionHash, describeEmptySelection, parseRegistry, selectTests, validateRegistry,
 } from "../../qa/lib/registry.ts";
 import { globToRegExp, matchesAny } from "../../qa/lib/glob.ts";
 import { baseRegistryDocument, testById } from "./qa-fixtures.ts";
@@ -117,6 +118,35 @@ describe("QA selection", () => {
     expect(withoutOptIn.skippedOptIn.map((test) => test.id)).toEqual(["OPT-IN-ONE"]);
     const withOptIn = selectTests(registry, { includeOptIn: true });
     expect(withOptIn.selected.map((test) => test.id)).toContain("OPT-IN-ONE");
+  });
+
+  it("names the skipped opt-in cases instead of claiming nothing was selected", () => {
+    // F1-W10/W11 regression: `--only postgres` matches the suite correctly, but
+    // every matched case is opt-in, so an empty automated selection is expected.
+    const withoutOptIn = selectTests(registry, { only: ["opt"] });
+    expect(withoutOptIn.selected).toEqual([]);
+    expect(withoutOptIn.unknownTokens).toEqual([]);
+    expect(withoutOptIn.skippedOptIn.map((test) => test.id)).toEqual(["OPT-IN-ONE"]);
+    const message = describeEmptySelection(withoutOptIn);
+    expect(message).toContain("OPT-IN-ONE");
+    expect(message).toContain("--include-opt-in");
+    expect(message).not.toMatch(/No registered case matched/u);
+
+    const manualOnly = selectTests(registry, { only: ["MANUAL-TECH"] });
+    const manualMessage = describeEmptySelection(manualOnly);
+    expect(manualMessage).toContain("MANUAL-TECH");
+    expect(manualMessage).toContain("qa:manual");
+    expect(describeEmptySelection({ selected: [], skippedOptIn: [], unknownTokens: [] }))
+      .toContain("No registered case matched");
+  });
+
+  it("selects the shipped PostgreSQL suite by name and explains the opt-in requirement", () => {
+    const shipped = parseRegistry(JSON.parse(readFileSync("qa/registry.json", "utf8")));
+    const selection = selectTests(shipped, { only: ["postgres"] });
+    expect(selection.unknownTokens).toEqual([]);
+    expect(selection.selected).toEqual([]);
+    expect(selection.skippedOptIn.map((test) => test.id)).toEqual(["PG-INQUIRY-INTEGRATION"]);
+    expect(describeEmptySelection(selection)).toContain("PG-INQUIRY-INTEGRATION");
   });
 });
 

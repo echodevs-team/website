@@ -12,7 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
-import { definitionHash, loadRegistry, QaError, selectTests, validateRegistry } from "../qa/lib/registry.ts";
+import { definitionHash, describeEmptySelection, loadRegistry, QaError, selectTests, validateRegistry } from "../qa/lib/registry.ts";
 import { readHistoryContext } from "../qa/lib/git.ts";
 import { evaluateAll, countStatuses } from "../qa/lib/status.ts";
 import {
@@ -136,12 +136,12 @@ function commandRun(args: ParsedArguments): number {
     return 2;
   }
   const automated = selection.selected.filter((test) => test.type === "automated");
-  if (automated.length === 0) {
-    console.error("No automated tests selected. Manual cases are recorded with npm run qa:manual.");
-    return 2;
-  }
   if (selection.skippedOptIn.length > 0) {
     console.log(`Skipped opt-in tests (use --include-opt-in): ${selection.skippedOptIn.map((test) => test.id).join(", ")}`);
+  }
+  if (automated.length === 0) {
+    console.error(describeEmptySelection(selection));
+    return 2;
   }
   const dryRun = has(args, "dry-run");
   const result = runSelectedSuites({

@@ -253,6 +253,28 @@ export function selectTests(
   return { selected, skippedOptIn, unknownTokens };
 }
 
+/**
+ * Explain an empty automated selection instead of claiming nothing matched.
+ * A suite-name token can match correctly and still select nothing when every
+ * matching case lives in an opt-in suite; the operator must be told that
+ * `--include-opt-in` is the missing step, not that the token was unknown.
+ */
+export function describeEmptySelection(selection: Selection): string {
+  const optIn = selection.skippedOptIn.map((test) => test.id);
+  const manual = selection.selected.filter((test) => test.type === "manual").map((test) => test.id);
+  const parts = ["No automated tests selected."];
+  if (optIn.length > 0) {
+    parts.push(`Matching automated cases are in opt-in suites (${optIn.join(", ")}); re-run with --include-opt-in.`);
+  }
+  if (manual.length > 0) {
+    parts.push(`Manual cases are recorded with npm run qa:manual (${manual.join(", ")}).`);
+  }
+  if (optIn.length === 0 && manual.length === 0) {
+    parts.push("No registered case matched the selection tokens.");
+  }
+  return parts.join(" ");
+}
+
 /** Shared suites must run once even when several tests map to them. */
 export function groupBySuite(registry: LoadedRegistry, tests: TestDefinition[]): Array<{ suite: string; suiteDefinition: SuiteDefinition; tests: TestDefinition[] }> {
   const groups = new Map<string, TestDefinition[]>();
