@@ -43,7 +43,12 @@ npm run qa:run -- --include-opt-in  # browser/PostgreSQL suites
 
 Selection tokens match a test id, a suite name, a category or a milestone. A
 shared suite runs **once** even when several tests map to it, so two tests that
-both depend on `npm test` do not run it twice.
+both depend on `npm test` do not run it twice. Suite-level opt-in still applies:
+a matched suite whose cases are all opt-in selects nothing until
+`--include-opt-in` is given, and the runner names the skipped cases. Editing a
+suite definition — command, timeout or prerequisites — does not change any test's
+definition hash, so re-run affected cases explicitly instead of relying on
+freshness.
 
 Exit codes: `0` all selected suites passed, `1` at least one failed, `2` at least
 one was blocked or the selection was invalid.
