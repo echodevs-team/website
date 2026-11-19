@@ -1,56 +1,72 @@
 # NOW — current execution, not authorization
 
-Reviewed **2026-11-18**, implementation/QA baseline
-**`d5c78b1353120c84364dc8fe6e26f7b2b2a453f8`** (F1 and B1a integrated; the
-application source is unchanged since `88d123f`). Planning-only changes do not
-complete development tasks. Recompute after each accepted change using
+Reviewed **2026-11-19**, implementation/QA baseline
+**`cd29dbe31304020b6fac0d809711beedba67b1bc`** (F2a accepted and integrated;
+the application source is unchanged since `88d123f`). Planning-only changes do
+not complete development tasks. Recompute after each accepted change using
 [the coordinator refresh procedure](README.md#repeatable-coordinator-refresh).
 
 ## CURRENT
 
-- Coordinator: **F1 and B1a accepted and integrated.** F1 arrived as a
-  fast-forward `1ebf092`→`d78926b` with authorship preserved. B1a arrived as
-  worker2's export `/tmp/b1a-transfer/b1a-71dcc5c.patch` (52,996 bytes, SHA-256
-  `8e6f6ff9…da548b`, patch id `fa2f3c2b…`), applied with `git am --3way` as
-  `d5c78b1`; the committed blob is identical to the patch's `index` line. No lane
-  is active on `main` and no environment lease is held here. `parallel/a1`
-  (`a015c8f`), `parallel/d1` (`d84a17a`), `parallel/h1` (`55b8422`) and
-  `parallel/f1` (`d78926b`) remain preserved; the B1a branch lives only in
-  worker2's checkout and was not touched.
-- **F1 DONE:** QA coverage and revalidation proposal in
-  [`docs/parallel/handoffs/F1.md`](handoffs/F1.md) — recomputed snapshot,
-  `F1-W1`–`F1-W12`, 43 candidate cases in four tiers (11 / 5 / 15 / 12), the
-  gap-to-milestone cross-tab, revalidation order and a 39–65 h bottom-up
-  estimate. It registers nothing and records nothing.
-- **B1a DONE:** visual evidence inventory in
-  [`docs/parallel/handoffs/B1a.md`](handoffs/B1a.md) — route × locale evidence
-  matrix, findings #1–#6 reconciled, source-observable differences separated from
-  confirmed defects, capture conditions and the proposed capture matrix. It
-  changes no style, asset or QA record.
-- **Disposition, not registration.** Of the 43 candidates, 10 are approved for
-  registration once F2a delivers definitions, 1 waits on an explicit dependency
-  decision, 29 are mandatory but blocked on D2/E1a/E2/E3/E4 or H2/H3, and 3 are
-  optional. `qa/registry.json`, `qa/results/**` and `qa/evidence/**` were **not**
-  modified in this batch, and no suite was executed.
-- **Two F1 text defects corrected centrally, not edited into the handoff:**
-  `F1-W4` is a false positive — the parsed registry already normalizes
-  `evidenceRequired` to `true`, so a manual PASS with empty evidence is refused —
-  and §7's prediction that seven PASS records would go STALE is wrong. Measured
-  on a copy, making the inherited watch explicit changes no definition hash, so
-  the real registry fixes change **zero** recorded statuses.
-- **B1a: no conclusion changed, no capture claimed.** Its source observations were
-  re-verified against the tree (reference FA/RTL/light, the `scrollY > 20` header
-  switch, exactly seven `↗` glyphs, no RTL mirroring rules, the navigation switch
-  at `64rem` versus the stale 80rem line in `docs/UI-UX-REVIEW.md:30`, and exactly
-  three tracked images). It contributes the capture packet and a bounded
-  durable-evidence policy; the 442 × 1600 reference PNG is a downscale and no
-  pixel-level acceptance exists.
-- QA01 is authoritative at `d5c78b1`: **14 PASS / 0 FAIL / 1 BLOCKED /
-  4 STALE / 12 NOT_RUN**, unchanged because no watch path moved. Release
-  readiness remains **NO**; `MANUAL-FIREFOX-GLASS` is BLOCKED by the recorded
-  environment and the release/legal/origin/owner cases are still NOT_RUN.
-- No other worker is active in this checkout, and no E1a/E2 provisioning,
-  external action or purchase is authorized by this plan.
+- Coordinator: **F2a accepted and integrated.** F2a arrived as a fast-forward
+  `7fccd96`→`6262a71` with authorship preserved (`3bea71f`, `cdede5e`, `a9028f8`,
+  `6262a71`). One coordinator review fix follows at `cd29dbe`: the secrets guard
+  matched its own committed rule source and test fixture, so
+  `node scripts/audit-secrets.ts` failed on a clean tree until the patterns were
+  assembled from fragments. No lane is active on `main` and no environment lease
+  is held here. `parallel/a1` (`a015c8f`), `parallel/d1` (`d84a17a`),
+  `parallel/h1` (`55b8422`), `parallel/f1` (`d78926b`) and `parallel/f2a`
+  (`6262a71`, one fix behind `main`) remain preserved. Agent 2's C1a work lives on
+  its own branch from `9ed31f4` and was not read or modified.
+- **F2a DONE (implementation):** [`docs/parallel/handoffs/F2a.md`](handoffs/F2a.md)
+  delivers `scripts/audit-documents.ts` (a11y, analytics and gzip bundle budgets
+  over the 27 localized documents), `scripts/audit-secrets.ts`,
+  `scripts/audit-ci-workflow.ts`, their fixture tests, `privacy-parity`,
+  `a11y-motion`, the `describeEmptySelection()` runner correction with
+  regressions, and a 52-line real-HTTP inquiry contract. It registers nothing,
+  records nothing and approves no threshold.
+- **Independent coordinator verification at the integrated revision:** `npm run
+  lint`, `npm run typecheck`, `npm test` (38 files / 420 tests) and `npm run
+  build` all exit 0; `npm run test:inquiries` 39 passed / 1 skipped,
+  `npm run test:inquiries -- --http` 40/40, `npm run test:operations` 14/14, each
+  with the database log privacy check; `node scripts/audit-documents.ts
+  --check=all` passes all 27 documents with no surviving `next-server`;
+  `node scripts/audit-secrets.ts` passes 259 tracked text files and 13 build
+  outputs after `cd29dbe`; `node scripts/audit-ci-workflow.ts` reports exactly
+  the two expected `CI-REQUIRED-GUARD` failures. Runner selection now explains
+  opt-in matches for both `--only postgres` and `--only PG-INQUIRY-INTEGRATION`
+  and still rejects `--only nope`.
+- **Review findings recorded, not hidden:** the secrets self-match was a real
+  defect and is fixed at `cd29dbe`; the proposed CSS ceiling is 32,768 B against
+  a measured 17,303 B, i.e. ~89 % headroom rather than the stated 15–30 %; §6.2's
+  "every case also `ECHO-QA01`" is false for `PG-INQUIRY-HTTP-E2E`,
+  `PG-OPERATIONS-RECOVERY` and `ANALYTICS-001` (only `UNIT-SUITE` carries it in
+  the shipped registry); the HTTP test still spawns `next start` without a
+  process group, which was clean on every observed run but remains a robustness
+  gap against a hard kill. The registry proposal itself was merged into a copy
+  and validates as **41 tests / 25 suites / 41 unique ids**, no collisions.
+- **Registration and official revalidation are pending, not done.**
+  `qa/registry.json`, `qa/results/**` and `qa/evidence/**` are unchanged. The 10
+  approved definitions and their 10 suites remain a proposal; the budgets stay
+  PROPOSED and unapproved; `PG-INQUIRY-INTEGRATION` is still NOT_RUN in QA01 even
+  though its disposable-database suite passes; `CI-WORKFLOW-INTEGRITY` must be
+  registered NOT_RUN, never PASS, until E4 adds `qa:validate` and
+  `verify:reference` to the workflow.
+- QA01 is authoritative at `cd29dbe`: **7 PASS / 0 FAIL / 1 BLOCKED /
+  11 STALE / 12 NOT_RUN**. The freshness drop from 14/4 at `d5c78b1` is the
+  designed effect of adding files under watched paths: `LINT`, `TYPECHECK`,
+  `UNIT-SUITE`, `BUILD`, `HTTP-SMOKE`, `REFERENCE-INTEGRITY` and
+  `HARNESS-EVIDENCE-METADATA` now need re-recording from a clean commit. It is
+  not a new failure. Release readiness remains **NO**;
+  `MANUAL-FIREFOX-GLASS` is BLOCKED by the recorded environment and the
+  release/legal/origin/owner cases are still NOT_RUN.
+- **F1 disposition unchanged:** 10 candidates remain approved for registration
+  once their definitions and budgets are confirmed, 1 waits on an explicit
+  axe-equivalent dependency decision, 29 are mandatory but blocked on
+  D2/E1a/E2/E3/E4 or H2/H3, and 3 are optional. F2a delivered the ten
+  definitions; the coordinator has not registered them.
+- No E1a/E2 provisioning, deployment, registration, external action or purchase
+  is authorized by this plan.
 
 ## READY — dependency-eligible, assignable now
 
@@ -61,50 +77,27 @@ is stated in the row.
 
 | Rank | Lane / candidate | Remaining effort | Transitive unlocks / longest chain | Owner input | Exclusive output | Why this rank |
 |---|---|---:|---|---|---|---|
-| 1 | F / **F2a** | 3–5h | 6 / 45h | No | `scripts/**` harnesses, `tests/unit/**`, a proposed registry block | Quality baseline and the only ready assignment that can convert the single release-critical NOT_RUN into real evidence. F1 delivered; `node_modules` and the embedded PostgreSQL devDependency exist in a clone of this repository, so the two PostgreSQL cases are executable without any external infrastructure or approval |
-| 2 | C / **C1a** | 2–3h | 11 / 63h | No | `docs/parallel/handoffs/C1a.md` | The last root that needs no owner answer. It refreshes the copy-review packet to current source so native review can start the moment reviewers are named; it writes one handoff file and conflicts with nothing |
-| — | B / **B1** | 3–5h | 11 / 69h | **Yes** | capture set, then `qa/evidence/**` | Dependency met by B1a, but **not assignable in this environment**: there is no Firefox/Chromium, no GPU and no approved offline reference asset set. This is an owner-side capture session through the existing loopback tunnel, not agent work |
-| — | A / **A5** | 1–2h | 21 / 97h | **Yes** | owner decision record | Largest fan-out in the graph, but it *is* the owner's approval of architecture, provider, region, budget, account ownership, RPO/RTO and named operators. Not assignable as research and not DONE until the owner answers |
+| 1 | C / **C1a** | 2–3h | 11 / 63h | No | `docs/parallel/handoffs/C1a.md` | The only remaining root that needs no owner answer, and it is already authorized to Agent 2. It refreshes the copy-review packet to current source so native review can start when reviewers are named; it writes one handoff file and conflicts with nothing |
+| — | B / **B1** | 3–5h | 11 / 69h | **Yes** | capture set, then `qa/evidence/**` | Dependency met by B1a, but **not assignable in this environment**: no Firefox/Chromium, no GPU and no approved offline reference asset set. This is an owner-side capture session through the loopback tunnel, not agent work |
+| — | A / **A2**, **A3** | 1–3h each | 10 / 57h and 18 / 89h | **Yes** | owner facts and privacy/operator answers | Both are pure owner inputs; no agent can supply public-content facts, retention/consent positions or operator identities |
+| — | A / **A5** | 1–2h | 21 / 97h | **Yes** | owner decision record | Largest fan-out in the graph, but it *is* the owner's approval of architecture, provider, region, budget, account ownership, RPO/RTO and named operators. Not assignable as research |
 
-**Ranking override:** F2a is ranked above C1a and above the larger B1 and A5
-fan-out because executable release evidence outranks further preparation, and
-because neither B1 nor A5 can be executed by an agent here. No dependency edge
-changed: F1 and B1a were DONE, so F2a and B1 became roots in the graph and B1a and
-F1 stopped being roots.
+**Root set after F2a:** A2, A3, A5, B1 and C1a. F2a is DONE and no longer a root;
+no dependency edge was added, removed or redirected. **Recommended wave: Agent 2
+continues C1a; Agent 1 has no new independent development task.** Agent 1 must not
+take C1a. The next Agent-1 work is the coordinator's registration/revalidation
+batch, which is coordination rather than a new lane and is not started here.
 
-**Recommended two-agent wave:** **Agent 1 → F2a**, **Agent 2 → C1a**.
-
-- **Agent 1 (F2a)** — branch `parallel/f2a`, worktree `~/projects/echodevs-f2a`,
-  own checkout with `npm ci` from `package-lock.json` (no global installs).
-  Prerequisites: F1 DONE (satisfied); the coordinator has **not** registered
-  anything yet, so F2a must deliver the exact registry definition text and must
-  not edit `qa/registry.json`, `qa/results/**` or `qa/evidence/**`. Exclusive
-  writable files: new `scripts/audit-*.{mjs,py}`-style harnesses for the approved
-  Tier 1 cases, `tests/unit/**` additions, `scripts/qa.ts` for the `F1-W10`/
-  `F1-W11` selection fixes, and `docs/parallel/handoffs/F2a.md`. It must not touch
-  `src/**`, `src/styles/**`, `.github/**`, `next.config.ts`, `package*.json`
-  (propose instead) or another task's handoff. Expected deliverable: working
-  harnesses with unit tests, real local runs of `PG-INQUIRY-INTEGRATION`,
-  `PG-INQUIRY-HTTP-E2E` and `PG-OPERATIONS-RECOVERY` from a clean commit, defect
-  triage into named lanes, and the proposed registry JSON block. Verification:
-  `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-  `npm run test:inquiries`, `npm run test:inquiries -- --http`,
-  `npm run test:operations`, `node scripts/qa.ts validate`,
-  `node scripts/qa.ts status`. Effort 3–5 h as recorded, realistically at the
-  upper bound; no owner participation except an optional decision on an
-  axe-equivalent devDependency.
-- **Agent 2 (C1a)** — branch `parallel/c1a`, worktree `~/projects/echodevs-c1a`,
-  no build or database needed (read-only source and evidence review). Exclusive
-  writable file: `docs/parallel/handoffs/C1a.md`. It must not edit `src/content/**`,
-  `src/i18n/**`, `qa/**`, lane tables or another task's handoff: it prepares the
-  review packet and the reviewer checklist, it does not approve copy. Effort
-  2–3 h; no owner participation until named FA/AR and editorial EN reviewers
-  exist, which is an owner decision that cannot be delegated.
-
-The two assignments share no writable file, so they can run concurrently.
-`package*.json`, `.env.example`, Next config, routes/layout and tokens stay
-read-only for both, and only the coordinator integrates registry or result
-changes.
+- **Agent 2 (C1a, continuing)** — branch `parallel/c1a`, worktree
+  `~/projects/echodevs-c1a`, no build or database needed (read-only source and
+  evidence review). Exclusive writable file: `docs/parallel/handoffs/C1a.md`.
+  It must not edit `src/content/**`, `src/i18n/**`, `qa/**`, lane tables or
+  another task's handoff: it prepares the review packet and the reviewer
+  checklist, it does not approve copy. Effort 2–3 h; no owner participation
+  until named FA/AR and editorial EN reviewers exist, which is an owner decision
+  that cannot be delegated. Its `9ed31f4` base predates F2a, but C1a writes one
+  documentation file and F2a changed no `src/content/**`, `src/i18n/**` or
+  copy-review source, so the drift is harmless; the handoff must state its base.
 
 ## NEXT — recompute after acceptance, not pre-authorized
 
@@ -118,7 +111,8 @@ changes.
 | D | D2 | A3 and E1a accepted; retention/backup/operator policies and a real host contract. Must close D1's operator, retention and backup blockers |
 | E | E1a | A5 accepted (E1 and D1 satisfied); write the target contract for ingress, database, CI, secrets and access |
 | E | E2 | E1a and A6 accepted; staging lease, secrets and synthetic-data cleanup plan approved |
-| F | F2a | F1 accepted (satisfied); coordinator registration of the approved definitions and tooling authorization |
+| F | Registry batch (coordinator; not a lane row) | F2a accepted; owner authorizes registration and confirms the three budgets; E4 must add the two CI steps before the CI case can be recorded PASS |
+| F | F2 | B2, C1, D3 and C5 accepted; F2a is DONE (satisfied) |
 | F | F3 | B3, C5, D4, E4 and H4 accepted; one exact candidate; staging and lab resources available |
 | H | H2 | H1 accepted and the A3 answers plus the twelve analytics decisions exist; no tracker may exist before disclosure and consent decisions |
 
@@ -135,9 +129,11 @@ changes.
 - **E1a–E4:** A5, the D1 §4 contract (satisfied), A6 origin and explicit
   external-action authorization for provisioning, staging, TLS, secrets and
   hosted CI verification. The signed ingress component and the managed-database
-  operator path are unbuilt work, not purchase decisions.
-- **F2:** B2, C1, D3 and C5 fixes must land before final human acceptance; the
-  assistive-technology, native-language and cross-engine capability is missing.
+  operator path are unbuilt work, not purchase decisions. E4 must add the
+  `qa:validate` and `verify:reference` steps the new CI guard requires.
+- **F2:** B2, C1, D3 and C5 fixes must land before final human acceptance; F2a is
+  satisfied, but the assistive-technology, native-language and cross-engine
+  capability is still missing.
 - **F3–F4:** integrated E4/D4/H4 work, one exact candidate, staging and lab
   resources, and every manual/owner/legal gate recorded by a real reviewer.
 - **H2–H4:** A3 answers plus the analytics product/architecture/retention/consent/
@@ -149,17 +145,28 @@ changes.
 
 ## Owner approval requested
 
-1. Approve the next two-agent wave (**Agent 1: F2a**, **Agent 2: C1a**) and the
-   coordinator's disposition of F1's candidates (10 to register, 1 pending a
-   dependency decision, 29 mandatory-but-blocked, 3 optional).
-2. Decide the pending lane F revision: adopting F2a 13–20 h and F3 12–21 h takes
-   lane F from 23–39 h to 37–61 h (39–65 h with axe) and the plan total from
-   139–243 h to 153–265 h (155–267 h with axe). Nothing has been applied.
-3. Answer the open decisions that gate other lanes: **A2** public-content facts,
+1. Authorize the coordinator registration/revalidation batch: register the 10
+   approved suites and cases, then re-record the seven freshness-stale watches
+   and the new suites from a clean commit. This batch was **not** started here:
+   thresholds are unconfirmed and authoritative QA records were left untouched.
+2. Confirm or replace the three PROPOSED performance ceilings. The measured
+   baseline is 213,403 B client JS, 17,303 B CSS and 113,452 B fonts per
+   document; the proposal is 245,760 / 32,768 / 147,456 B. The JS and font
+   ceilings add 15 % and 30 %, but the CSS ceiling adds ~89 %, so the stated
+   "15–30 % headroom" is wrong for CSS and the number needs a decision.
+3. Decide the pending lane F revision. F2a is DONE, so only F3's 12–21 h remains
+   from F1's proposal: adopting it takes lane F from 20–34 h to 24–41 h and the
+   plan total from 136–238 h to 140–245 h. F2a's delivered implementation is
+   estimated at 4–6 h against its 3–5 h row, plus 2–3 h of pending
+   registration/revalidation; completed rows carry 0 remaining hours. Nothing has
+   been applied.
+4. Answer the open decisions that gate other lanes: **A2** public-content facts,
    **A3** privacy/operator answers, **A5** (architecture A/B/C, provider,
    country/region, monthly ceiling, account/payment owner, RPO/RTO, named
    operators) and then **A6** (origin/DNS/TLS and indexing).
-4. Supply the two human resources no agent can substitute: an owner-side
+5. Decide the axe-equivalent dependency for `A11Y-AXE-SCAN`; it stays
+   unregistered until that decision exists.
+6. Supply the two human resources no agent can substitute: an owner-side
    Firefox/Chromium-with-GPU capture session through the loopback tunnel for B1,
    and named native FA/AR plus editorial EN reviewers for C1 and F2.
 

@@ -1,14 +1,14 @@
 # F — QA / accessibility / browser acceptance
 
-Reviewed 2026-11-18 at `d5c78b1` (F1 accepted and integrated). Use ECHO-QA01
+Reviewed 2026-11-19 at `cd29dbe` (F2a accepted and integrated). Use ECHO-QA01
 exclusively. Coordinator alone integrates registry/results; F proposes coverage
 and performs explicitly approved checks in its own checkout. Planning inspection
-is not execution of F1.
+is not execution of F2a.
 
 | ID | Scope / remaining deliverable | Exact dependencies | Hours | State | Evidence / acceptance still needed | Unlocks |
 |---|---|---|---:|---|---|---|
 | F1 | Coverage/revalidation proposal for current release: missing cases, resources, reviewers and QA definitions | — | 0–0 | DONE | Accepted and integrated at `d78926b` (`docs/parallel/handoffs/F1.md`, 670 lines): 43 candidate ids in four tiers, `F1-W1`–`F1-W12`, gap-to-milestone cross-tab, revalidation order, cross-lane table and a 39–65 h bottom-up estimate. Proposal only — nothing was registered and no result was recorded. One claimed defect (`F1-W4`) does not survive verification and §7's seven-PASS-to-STALE prediction is wrong; both are corrected below | F2a, F3 |
-| F2a | Baseline automated accessibility/contrast/reduced-motion coverage and defect triage | F1 | 3–5 | TODO | F1 DONE, so only registration, tooling authorization and a checkout with `node_modules` remain. Deliverable: the approved Tier 1 harnesses, the `scripts/qa.ts` selection fixes (`F1-W10`/`F1-W11`) with unit tests, and real local runs of the two new PostgreSQL cases; the coordinator registers definitions and records outcomes. ECHO-601 still has no recorded automated accessibility pass; final retest follows B2 | F2 |
+| F2a | Baseline automated accessibility/contrast/reduced-motion coverage and defect triage | F1 | 0–0 | DONE | Accepted and integrated at `6262a71`, with one coordinator review fix at `cd29dbe`. Delivers `scripts/audit-{documents,secrets,ci-workflow}.ts`, `privacy-parity`, `a11y-motion` and `audit-guards` tests, the `describeEmptySelection()` runner correction with regressions, and a 52-line real-HTTP inquiry contract. Independently re-run at the integrated revision: 420 unit tests, build, 39/40 inquiry tests, 40/40 HTTP E2E, 14/14 operations, and a11y/analytics/perf/secrets clean; the CI guard still fails its two required steps (E4). Implementation accepted — **no definition is registered, no result is recorded and no budget is approved**; registration/revalidation remains a coordinator batch | F2 |
 | F2 | Final native-reading, keyboard/SR and actual 200% zoom acceptance | F2a, B2, C1, D3, C5 | 7–12 | BLOCKED | `MANUAL-SR-KEYBOARD`, `MANUAL-ZOOM-200`, native cases NOT_RUN; D3 needed for valid synthetic inquiry/announcements. Final C5 copy must be integrated before final review. Human AT/native/browser capability required, not a narrower viewport simulation | F4 |
 | F3 | RC cross-engine/performance/regression tests, browser→DB, recovery/security evidence | F1, B3, E4, D4, H4, C5 | 8–14 | BLOCKED | Four browser matrices STALE; performance ECHO-602 >=90 lab target not measured. `MANUAL-CROSSENGINE-PARITY` NOT_RUN; no Firefox/Chromium/GPU here. Test integrated final content, not moving C5 edits; exact conditions/revisions and current QA outcomes required | F4, G1 |
 | F4 | Integrated UAT and current release-gate evidence report | F2, F3, B4, C5 | 5–8 | BLOCKED | Not satisfied by 14 automated PASS; all required manual/owner/legal and operational evidence must be current, defects resolved or explicitly dispositioned without overriding safety gates | A4, G2 |
@@ -23,7 +23,7 @@ accepts its defects and candidates **selectively** as follows.
 
 | Disposition | Count | Cases |
 |---|---:|---|
-| Approved for registration now (F2a delivers the definitions; the coordinator registers and records) | 10 | `CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`, `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`, `PERF-BUNDLE-BUDGET`, `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY`, `ANALYTICS-001` |
+| Approved for registration now (F2a delivered the definitions; the coordinator registers and records) | 10 | `CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`, `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`, `PERF-BUNDLE-BUDGET`, `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY`, `ANALYTICS-001` |
 | Approved, but registrable only after an explicit dependency decision | 1 | `A11Y-AXE-SCAN` (needs a new devDependency; `A11Y-DOM-CONTRACT` is the dependency-free substitute until then) |
 | Mandatory for V1, register when the named prerequisite lands (not now) | 29 | §4.2 minus `STAGING-GRACEFUL-SHUTDOWN` (4), §4.3 minus `MANUAL-FORCED-COLORS` (14), and `ANALYTICS-002`–`011` plus `ANALYTICS-013` (11); each one is blocked on D2/E1a/E2/E3/E4 or H2/H3, none on F |
 | Optional or deferred; recorded, not scheduled | 3 | `STAGING-GRACEFUL-SHUTDOWN` and `MANUAL-FORCED-COLORS` (both OPTIONAL in F1 §3.2), `ANALYTICS-012` (not release-relevant) |
@@ -66,15 +66,76 @@ would duplicate F2's scope, unlock nothing and add a lane row with no distinct
 acceptance — and it would make the human-resource gate look schedulable when it
 is not. F2 keeps its current list unchanged.
 
-**Effort revision proposed, not applied.** The lane total stays 23–39 h (F1
-delivered) because the owner has not approved new scope. F1's bottom-up estimate
-implies F2a 13–20 h (registry/tooling fixes, Tier 1 automation, browser
-revalidation; 15–24 h if the axe decision lands) and F3 12–21 h (staging suite
-plus analytics verification) with F2 and F4 unchanged — a lane total of 37–61 h
-(39–65 h with axe), i.e. **+14 to +22 h** over the applied figure. The increase
-is entirely coverage the old row never itemised, not new features. Applying it
-would move the plan total from 139–243 h to 153–265 h (155–267 h with axe). That
-is a scope decision for the owner, so the tables keep the approved numbers.
+**Effort revision partially superseded, not applied.** F2a is DONE, so lane F is
+now **20–34 h** and the plan total **136–238 h**. F1's bottom-up estimate implied
+F2a 13–20 h and F3 12–21 h; the F2a allowance no longer applies to remaining work.
+The delivered implementation is estimated at 4–6 h against its 3–5 h row, plus
+2–3 h of pending coordinator registration/revalidation, which is not a lane row.
+The only still-applicable part of F1's proposal is F3 12–21 h: adopting it takes
+lane F to 24–41 h and the total to 140–245 h, an owner scope decision. The tables
+therefore keep F3 at 8–14 h.
+
+## F2a acceptance and verification (2026-11-19)
+
+F2a satisfies its authorized scope. `parallel/f2a` held four commits
+(`3bea71f`, `cdede5e`, `a9028f8`, `6262a71`) on top of `7fccd96`, author
+`azhidev` preserved, touching only `scripts/**`, `qa/lib/registry.ts`,
+`tests/unit/**`, `tests/integration/inquiry-http.test.ts` and its own handoff. No
+`src/**`, `qa/registry.json`, `qa/results/**`, `qa/evidence/**`, `.github/**`,
+`next.config.ts`, package manifest, lockfile or other handoff changed. It arrived
+as a fast-forward to `6262a71`.
+
+### Independent verification at the integrated revision
+
+| Check | Observed result |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` | exit 0; 38 files / 420 tests; route table printed |
+| `npm run test:inquiries` | exit 0, 3 files passed / 1 skipped, 39 passed / 1 skipped |
+| `npm run test:inquiries -- --http` | exit 0, 4 files / 40 tests, real production route, log privacy PASS |
+| `npm run test:operations` | exit 0, 1 file / 14 tests, migration/restore/erasure, log privacy PASS |
+| `node scripts/audit-documents.ts --check={a11y,analytics,perf,all}` | PASS on all 27 documents; perf reproduces 213,403 B JS / 17,303 B CSS / 113,452 B fonts |
+| `node scripts/audit-secrets.ts` | PASS on 259 tracked text files and 13 build outputs after `cd29dbe` |
+| `node scripts/audit-ci-workflow.ts` | exit 1 with exactly the two expected `CI-REQUIRED-GUARD` failures; every other rule passes |
+| Runner selection | suite and case tokens both report the skipped opt-in case and `--include-opt-in`; `--only nope` still reports `Unknown selection` |
+| Process cleanup | no `next-server` process or test listener after the document audit or the HTTP suite; `.local` contains only the pre-existing `dev-pg` directory |
+| `npm run qa:validate` | `Registry OK: 31 tests (12 manual), 15 suites, 31 unique ids` |
+| `npm run qa:status` | 7 PASS / 0 FAIL / 1 BLOCKED / 11 STALE / 12 NOT_RUN at `cd29dbe` |
+
+### Review findings
+
+1. **The secrets guard failed on its own committed source.** `git ls-files`-based
+   scanning found the private-key header inside `scripts/audit-secrets.ts` and the
+   inline bearer fixture inside `tests/unit/audit-guards.test.ts` once those files
+   became tracked; the handoff's PASS was measured before the commit. Fixed at
+   `cd29dbe` by assembling both patterns and the fixture from fragments, with the
+   fixture still proving the rule fires. This is a defect in the delivered guard,
+   not a reason to skip the scan.
+2. **The stated CSS headroom is wrong.** 32,768 B over a measured 17,303 B is
+   ~89 %, not 15–30 %. The JS (245,760 over 213,403, +15 %) and font (147,456 over
+   113,452, +30 %) ceilings match the prose. The budgets remain PROPOSED and are
+   not approved here.
+3. **§6.2's milestone sentence is wrong.** "every case also `ECHO-QA01`" is false
+   for `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY` and `ANALYTICS-001`; only
+   `UNIT-SUITE` carries `ECHO-QA01` in the shipped registry. Copy §6.3 verbatim,
+   not the prose, when registering.
+4. **The registry proposal itself is sound.** Merged into a copy of
+   `qa/registry.json`, it parses and validates as **41 tests / 25 suites / 41
+   unique ids** with no collisions; the shipped registry was not modified.
+5. **The CI failure is preserved, not concealed.** `.github/**` was read-only for
+   F2a and was not modified. `CI-WORKFLOW-INTEGRITY` must be registered NOT_RUN
+   until E4 adds the two steps; its harness is correct.
+6. **Residual robustness gap [P].** `tests/integration/inquiry-http.test.ts`
+   spawns `next start` without a detached process group, unlike the document
+   audit. No child survived any observed run, but a hard kill could leave one.
+   This does not block acceptance and is recorded for D4/E4 hardening.
+
+### Not registered, not revalidated
+
+`qa/registry.json`, `qa/results/**` and `qa/evidence/**` were untouched. The ten
+suites and ten cases stay proposals; the three budgets stay unapproved; the seven
+watched records that moved to STALE must be re-earned by `qa:run` from a clean
+commit after registration. Direct command runs above are verification of the
+implementation, not QA records, and release readiness remains **NO**.
 
 ## Ownership / handoff
 
@@ -93,4 +154,5 @@ most four decisive PNGs per case (target ≤ 1.5 MB per case). `test-results/`
 archives and the review `.zip` bundles stay gitignored staging, never the
 acceptance record; per-image sidecar JSON is dropped in favour of the README
 table, and a superseded run keeps its own revision directory so an older PASS
-record stays verifiable. Next: **F2a**.
+record stays verifiable. Next: coordinator registration/revalidation batch; F2
+then waits on B2, C1, D3 and C5.

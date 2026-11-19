@@ -1,8 +1,8 @@
 # Echo Devs V1.0 — dependency-aware coordination
 
-**Reconciled 2026-11-18, source baseline `d5c78b1353120c84364dc8fe6e26f7b2b2a453f8`
-(A1, D1, H1, E1, F1 and B1a accepted and integrated; the application source is
-unchanged since `88d123f`).** No lane is active on `main`; the worker branches
+**Reconciled 2026-11-19, source baseline `cd29dbe31304020b6fac0d809711beedba67b1bc`
+(A1, D1, H1, E1, F1, B1a and F2a accepted and integrated; the application source
+is unchanged since `88d123f`).** No lane is active on `main`; the worker branches
 remain separate. See [NOW](NOW.md) for the current wave;
 owner approval is required before assignment or execution. The
 supplied nine-file scaffold was reconciled on 2026-11-14, preserving its lane
@@ -12,8 +12,9 @@ acceptance or external authorization. Executed lane tasks so far: A1
 (`docs/parallel/handoffs/D1.md`), the H1 analytics-options packet
 (`docs/parallel/handoffs/H1.md`), the E1 hosting/CI assessment
 (`docs/parallel/handoffs/E1.md`), the F1 QA coverage proposal
-(`docs/parallel/handoffs/F1.md`) and the B1a visual-evidence inventory
-(`docs/parallel/handoffs/B1a.md`).
+(`docs/parallel/handoffs/F1.md`), the B1a visual-evidence inventory
+(`docs/parallel/handoffs/B1a.md`) and the F2a Tier 1 guard implementation
+(`docs/parallel/handoffs/F2a.md`).
 
 ## Scope and authority
 
@@ -56,20 +57,28 @@ correctly states that no analytics exists.
 ### QA evidence snapshot, not a second tracker
 
 `npm run qa:validate` and `npm run qa:status` were executed at
-`d5c78b1`: **31 cases, 15 suites; 14 PASS, 0 FAIL, 1 BLOCKED, 4 STALE,
-12 NOT_RUN**. Neither the F1 nor the B1a integration touched a QA watch path or an
-application file, so the recorded statuses are unchanged from `6eedf3b`. This
-paragraph is a dated reconciliation snapshot only; always recompute with QA01. Raw
-histories `qa/results/{automated,manual}.jsonl` were inspected.
+`cd29dbe`: **31 cases, 15 suites; 7 PASS, 0 FAIL, 1 BLOCKED, 11 STALE,
+12 NOT_RUN**. The drop from 14 PASS / 4 STALE at `d5c78b1` is the designed
+freshness effect of adding files under watched paths, not a new failure and not
+an application regression: `LINT`, `TYPECHECK`, `UNIT-SUITE`, `BUILD`,
+`HTTP-SMOKE`, `REFERENCE-INTEGRITY` and `HARNESS-EVIDENCE-METADATA` must be
+re-recorded from a clean commit. This paragraph is a dated reconciliation
+snapshot only; always recompute with QA01. Raw histories
+`qa/results/{automated,manual}.jsonl` were inspected.
 
-- Current preview SEO/404 records are PASS at `7900c6e`; general unit/build/
-  lint/type/reference/font records at `ba7f116` remain current by watch rules.
+- Current SEO and typography records are PASS: `SEO-METADATA-POLICY`,
+  `SEO-ROBOTS-SITEMAP-PREVIEW`, `SEO-404-HTTP`, `BROWSER-404-EXPERIENCE` at
+  `7900c6e`; `TYPOGRAPHY-AUDIT-UNIT`, `TYPOGRAPHY-FONT-ASSETS` and
+  `TYPOGRAPHY-CONTENT` at `ba7f116`. The seven general unit/build/lint/type/
+  reference/harness records listed above are STALE after F2a.
 - RTL, locale-switch, visual-correction and typography browser matrices are
   STALE. First visual record was dirty; other watch paths changed. Reports
   describing past PASS are not substituted for these statuses.
-- `PG-INQUIRY-INTEGRATION` is NOT_RUN in QA01 despite historical P2 fixture
-  reports. All twelve unrun cases include native, SR/keyboard, zoom, cross-engine,
-  404 metadata, legal, origin, SEO and owner release/visual acceptance.
+- `PG-INQUIRY-INTEGRATION` is still NOT_RUN in QA01, and F2a registered nothing,
+  even though its disposable-database suite and the real-HTTP contract pass when
+  run directly. All twelve unrun cases include native, SR/keyboard, zoom,
+  cross-engine, 404 metadata, legal, origin, SEO and owner release/visual
+  acceptance.
 - `MANUAL-FIREFOX-GLASS` is **BLOCKED** in the actual manual history (not the
   NOT_RUN wording in older reports): recorded environment lacks Firefox,
   Chromium/GPU. Existing WebKitGTK cannot prove GPU backdrop blur.
@@ -78,10 +87,11 @@ histories `qa/results/{automated,manual}.jsonl` were inspected.
   durable handoff evidence belongs in `qa/evidence/<TEST-ID>/`. Their presence
   alone is not manual acceptance or portability proof.
 
-No app/browser/DB suites or manual acceptance were run during planning. No QA
-records were added or changed. Missing production/analytics/security/performance
-coverage goes into F1's proposal, then the existing QA registry, never a new
-test tracker. ROADMAP checkboxes were not changed.
+No app/browser/DB suite was recorded during planning. F2a's direct command runs
+are implementation verification, not `qa:run` records; none was added or changed.
+Missing production/analytics/security/performance coverage remains in F2a's
+proposal and enters the existing QA registry only through an authorized
+registration batch, never a new test tracker. ROADMAP checkboxes were not changed.
 
 ## States, dependencies and evidence
 
@@ -94,17 +104,19 @@ test tracker. ROADMAP checkboxes were not changed.
 | C | 15–26 | Preview C3 is zero; native review, approved facts, public SEO/disclosure remain |
 | D | 22–38 | D1 audit accepted (0 h); existing P2 reused; production access/lifecycle adaptation for D1's operator/retention/backup blockers, staging and handoff remain |
 | E | 24–39 | E1 options accepted (0 h); target contract, provisioning, secure staging, host controls and hosted verification remain |
-| F | 23–39 | F1 is DONE (0 h); QA engine reused; missing coverage, manual/performance/cross-engine and RC execution remain — see the pending revision below |
+| F | 20–34 | F1 and F2a are DONE (0 h); QA engine reused; registration/revalidation, manual/performance/cross-engine and RC execution remain — see the pending revision below |
 | H | 14–26 | H1 options research accepted (0 h); no provider/implementation/privacy approval exists, so selection, integration and verification remain |
 | G | 13–23 | Integrated release and production/operator validation only; no duplicate lane engineering |
-| Total | 139–243 | Analytics included; excludes costs, vendor/owner waiting and post-launch enhancements |
+| Total | 136–238 | Analytics included; excludes costs, vendor/owner waiting and post-launch enhancements |
 
-**Pending revision, not applied.** The table above is the approved figure. F1's
-bottom-up estimate implies F2a 13–20 h (15–24 h if an axe-equivalent dependency is
-approved) and F3 12–21 h, with F2 and F4 unchanged: lane F 37–61 h (39–65 h with
-axe) and a plan total of 153–265 h (155–267 h with axe) — **+14 to +22 h**, all of
-it coverage the old F rows never itemised rather than new features. Adopting it is
-an owner scope decision, so no lane row was changed.
+**Pending revision, not applied.** The table above is the approved figure. F2a is
+DONE, so its 3–5 h row is removed and its delivered implementation is estimated at
+4–6 h against that row, plus 2–3 h of coordinator registration/revalidation that
+is not a lane row. F1's bottom-up estimate also implied F3 12–21 h; adopting only
+that part takes lane F from 20–34 h to 24–41 h and the plan total from 136–238 h
+to 140–245 h (**+4 to +7 h**), all of it coverage the old F rows never itemised
+rather than new features. Adopting it is an owner scope decision, so no lane row
+was changed.
 
 All figures sum task rows and estimate **remaining** work, not elapsed historical
 development. Re-estimate after audits and actual reviewer/provider commitments;
@@ -133,7 +145,10 @@ F1 and B1a are the fifth and sixth: DONE at `d78926b` and `d5c78b1` for
 proposal/inventory deliverables. F1 registers nothing, so the coverage it
 catalogues enters the registry only through the coordinator; B1a captures nothing,
 so B1's dependency is met while its execution still needs an owner-side capture
-path. READY is **computed**, not a completion status: every dependency
+path. F2a is the seventh: DONE at `6262a71` plus the review fix `cd29dbe` for the
+Tier 1 harness/definition deliverable. Its definitions are validated only on a
+copy, so registration and revalidation remain coordinator work; F2 waits on B2,
+C1, D3 and C5. READY is **computed**, not a completion status: every dependency
 DONE plus available execution resources, approval to perform that kind of work and
 an uncontested file/environment lease. Scheduling eligibility does not authorize
 the next batch.
@@ -570,3 +585,66 @@ whitespace checks are the planning-specific validation.
   result, evidence directory, dependency, suite, browser, database, workflow or
   deployment change occurred, and no lane was started. The proposed lane F revision
   (37–61h, or 39–65h with axe) is recorded as pending owner scope approval only.
+
+### Planning verification — 2026-11-19 (F2a integration)
+
+- **F2a verified before integration:** `parallel/f2a` held exactly four commits
+  (`3bea71f`, `cdede5e`, `a9028f8`, `6262a71`) on top of `7fccd96`, author
+  `azhidev` preserved. Changed paths were `scripts/audit-{ci-workflow,documents,
+  secrets}.ts`, `scripts/lib/jsdom.d.ts`, `scripts/qa.ts`,
+  `qa/lib/registry.ts`, four `tests/unit/**` files, one
+  `tests/integration/inquiry-http.test.ts` and the handoff. No `src/**`,
+  `qa/registry.json`, `qa/results/**`, `qa/evidence/**`, `.github/**`,
+  `next.config.ts`, package manifest or lockfile; `git diff --check` clean.
+- **Independent verification, not a replay of the handoff:** at the integrated
+  revision `npm run lint`, `npm run typecheck`, `npm test` (38 files / 420 tests)
+  and `npm run build` exited 0. `npm run test:inquiries` returned 39 passed /
+  1 skipped; `npm run test:inquiries -- --http` returned 40/40 through the real
+  production route; `npm run test:operations` returned 14/14; all three printed
+  the database log privacy check. `node scripts/audit-documents.ts --check=all`
+  passed all 27 documents and reproduced 213,403 B JS / 17,303 B CSS /
+  113,452 B fonts. `node scripts/audit-ci-workflow.ts` returned the two expected
+  `CI-REQUIRED-GUARD` failures and nothing else.
+- **One real defect found and fixed at `cd29dbe`:** after the new files became
+  tracked, the secrets guard matched the private-key header in its own rule source
+  and the bearer fixture in its own test, so a clean tree failed. Both patterns and
+  the fixture are now assembled from fragments; the guard still fires on a real
+  header and passes on 259 tracked text files and 13 build outputs. The handoff's
+  PASS was measured before those files were committed, so this correction is
+  recorded here rather than edited into the worker's handoff.
+- **Threshold review, not approval:** the measured baseline is 213,403 B JS,
+  17,303 B CSS and 113,452 B fonts. The proposed ceilings leave +15 %, +89 % and
+  +30 % headroom respectively, so the handoff's "15–30 %" statement is wrong for
+  CSS. All three remain PROPOSED; no threshold was accepted or registered.
+- **Registry proposal validated on a copy:** merging §6.1 and §6.3 into a copy of
+  `qa/registry.json` yields 41 tests / 25 suites / 41 unique ids with
+  `validateRegistry` returning no errors and no id collisions. The prose claim
+  that every case also carries `ECHO-QA01` is false for three cases; §6.3 is the
+  authority. The shipped registry was not modified.
+- **Runner and cleanup:** `--only postgres` and `--only PG-INQUIRY-INTEGRATION`
+  both name the skipped opt-in case and `--include-opt-in`, while `--only nope`
+  still reports an unknown selection. No `next-server` process or test listener
+  survived the document audit or the HTTP suite, and `.local` contains only the
+  pre-existing `dev-pg` directory. The HTTP test's lack of a detached process
+  group remains a hardening note for E4/D4, not a failure.
+- **Integration:** `git merge --ff-only parallel/f2a` fast-forwarded `main` from
+  `7fccd96` to `6262a71`; the review fix was committed as `cd29dbe`. No merge
+  commit, rewrite, force, push or tag; `parallel/f2a` remains at `6262a71`, one
+  review fix behind `main`. No worker checkout was read or modified.
+- **State change:** F2a → DONE (0–0 h) for its authorized implementation slice.
+  Lane F 23–39 h → **20–34 h**; total 139–243 h → **136–238 h**. No dependency
+  edge changed; F2a stopped being a root, leaving roots A2, A3, A5, B1 and C1a.
+  The ten suites, ten cases and three budgets remain unregistered and unapproved;
+  the seven watched records became STALE by design and await re-recording from a
+  clean commit.
+- `python3 docs/parallel/check-plan.py`: PASS — 40 tasks, unique IDs,
+  dependencies, reverse edges, DAG, estimates and local links valid; totals
+  **136–238h**; roots A2 10 unlocks/57h, A3 18/89h, A5 21/97h, B1 11/69h,
+  C1a 11/63h.
+- `npm run qa:validate`: PASS — 31 unique cases (12 manual), 15 suites.
+  `npm run qa:status` at `cd29dbe`: **7 PASS / 0 FAIL / 1 BLOCKED / 11 STALE /
+  12 NOT_RUN**, release readiness **NO**. No result was added, edited or deleted.
+- **Nothing was registered or deployed:** no QA definition, result, evidence
+  directory, budget, dependency, workflow, browser, staging or deployment change
+  occurred, and no new lane was started. Agent 2's C1a authorization is unchanged
+  and was not touched; no Agent-1 development task was assigned.
