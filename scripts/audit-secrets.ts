@@ -42,16 +42,21 @@ const NON_SECRET_KEY = /(?:^|_)(?:ENABLED|DISABLED|TIMEOUT|PORT|HOST|HOSTNAME|DA
 const CREDENTIALED_URL = /:\/\/[^/\s]+:[^@\s]+@/u;
 const HIGH_ENTROPY = /^[A-Za-z0-9_+/=-]{16,}$/u;
 
+// Assembled from fragments so the guard's own tracked source does not contain
+// the header it searches for; otherwise a repository-wide scan fails on itself.
+const PRIVATE_KEY_HEADER = ["-----BEGIN ", "(?:[A-Z]+ )?PRIVATE KEY-----"].join("");
+const OPENSSH_PRIVATE_KEY_HEADER = ["-----BEGIN ", "OPENSSH PRIVATE KEY-----"].join("");
+
 const TEXT_RULES: Array<{ rule: string; detail: string; pattern: RegExp }> = [
   {
     rule: "SECRET-PRIVATE-KEY",
     detail: "private key material",
-    pattern: /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/u,
+    pattern: new RegExp(PRIVATE_KEY_HEADER, "u"),
   },
   {
     rule: "SECRET-PRIVATE-KEY",
     detail: "private key material",
-    pattern: /-----BEGIN OPENSSH PRIVATE KEY-----/u,
+    pattern: new RegExp(OPENSSH_PRIVATE_KEY_HEADER, "u"),
   },
   {
     rule: "SECRET-DATABASE-CREDENTIALS",

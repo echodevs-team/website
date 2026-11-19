@@ -90,12 +90,15 @@ describe("secrets guard", () => {
   });
 
   it("rejects private keys, credentialed URLs, tokens and inline authorization", () => {
+    // Assembled at runtime so this fixture file is not itself a finding when the
+    // guard scans the tracked tree, while the scanner still sees a real header.
+    const authorization = ['Authorization: "Bea', 'rer abcdefghijklmnopqrstuvwxyz012345"'].join("");
     const findings = evaluateText("src/config.ts", [
       privateKey,
       "MIIEowIBAAKCAQEA",
       databaseUrl,
       token,
-      'headers: { Authorization: "Bearer abcdefghijklmnopqrstuvwxyz012345" },',
+      `headers: { ${authorization} },`,
     ].join("\n"));
     expect(findings.map(({ rule, line }) => `${rule}:${line}`)).toEqual([
       "SECRET-PRIVATE-KEY:1",
