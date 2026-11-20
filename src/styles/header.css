@@ -1,18 +1,42 @@
-/* Approved reference header: translucent fixed-height bar, gradient brand mark,
-   coral-tinted chip, quiet nav links, segmented language switch and icon theme control. */
+/* Approved reference header: adaptive glass bar, gradient brand mark,
+   coral-tinted chip, quiet nav links, segmented language switch and icon theme
+   control. The header-scroll-state controller toggles [data-scrolled] on this
+   element, so the top state stays fully transparent until content moves
+   underneath the sticky bar. */
 .site-header {
   position: sticky; inset-block-start: 0; z-index: 5;
-  background: color-mix(in srgb, var(--color-background) 93%, transparent);
-  border-block-end: var(--border-width) solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  background: transparent;
+  border-block-end: var(--border-width) solid transparent;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+/* Readable fallback without backdrop-filter: the scrolled panel becomes
+   near-opaque instead of relying on blur for separation. */
+.site-header[data-scrolled] {
+  background: color-mix(in srgb, var(--color-background) 96%, transparent);
+  border-block-end-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+  box-shadow: 0 .5rem 1.5rem color-mix(in srgb, var(--color-text) 6%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-surface) 45%, transparent);
 }
 @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
   /* Blur lives on a pseudo-element so the header never becomes the containing
      block for fixed descendants (the mobile <dialog> keeps viewport geometry).
-     The fill stays translucent, but 90% plus a stronger blur stops scrolled
-     body copy from ghosting behind the navigation; the base 93% rule remains
-     the readable fallback when the effect is unsupported. */
-  .site-header { background: transparent; }
-  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-background) 90%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+     The VF01 readability floor stays: a near-opaque tint plus a strong blur
+     keeps scrolled copy from ghosting through the navigation, while saturation
+     gives the panel its glass character. Fading opacity rather than the filter
+     itself keeps the transition cheap. */
+  .site-header[data-scrolled] { background: transparent; }
+  .site-header::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: color-mix(in srgb, var(--color-background) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .site-header[data-scrolled]::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-header::before { transition: none; }
 }
 /* Navigation and footer style links by position and focus ring, not underlines. */
 .site-header a { text-decoration: none; }
@@ -53,12 +77,24 @@
 .no-script-navigation { padding-block-end: var(--space-4); }
 @media (min-width: 64rem) {
   .mobile-navigation { display: none; }
-  .desktop-navigation { display: flex; flex: 1; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-4); min-inline-size: 0; }
-  .desktop-navigation .primary-navigation { min-inline-size: 0; }
+  /* The brand and controls occupy equal flexible side tracks, so the middle
+     track is always centred on the header width regardless of their content.
+     `display: contents` lifts the navigation and settings out of the wrapper
+     and into that grid without changing the DOM or mobile drawer. */
+  .header-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .desktop-navigation { display: contents; }
+  .header-brand { grid-column: 1; grid-row: 1; justify-self: start; }
+  .desktop-navigation > .primary-navigation { grid-column: 2; grid-row: 1; justify-self: center; min-inline-size: 0; max-inline-size: 100%; }
+  .desktop-navigation > .header-settings { grid-column: 3; grid-row: 1; justify-self: end; min-inline-size: 0; }
   .header-subtitle, .header-cta { display: none; }
 }
 @media (min-width: 80rem) {
-  .desktop-navigation { gap: var(--space-6); }
+  .header-row { column-gap: var(--space-6); }
   .primary-links { gap: .25rem; }
   .primary-links a { padding-inline: .65rem; font-size: .85rem; }
   .header-subtitle { display: block; }

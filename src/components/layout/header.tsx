@@ -8,6 +8,7 @@ import { LanguageLinks } from "./language-links";
 import { homeContent } from "../../content/home";
 import { chromeContent } from "../../content/chrome";
 import { BrandMark } from "./brand-mark";
+import { HeaderScrollState } from "./header-scroll-state";
 
 /** Reference header composition over the existing locale/theme infrastructure.
  * Six destinations resolve to implemented pages or real homepage sections. */
@@ -34,6 +35,7 @@ export function Header({ locale, path = "/" }: { locale: Locale; path?: string }
     </div>
   </>;
   return <header className="site-header">
+    <HeaderScrollState />
     <Container className="header-row">
       <Link href={`${homePath}#hero`} className="header-brand" aria-label={`${foundation.title} — ${t.home}`}>
         <BrandMark />

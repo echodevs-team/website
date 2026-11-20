@@ -42,6 +42,7 @@ beforeEach(() => {
 afterEach(async () => {
   if (root) await act(() => root?.unmount());
   host?.remove();
+  Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -91,6 +92,16 @@ describe("localized header", () => {
     expect(host.querySelectorAll('.primary-links a[href="/fa/contact"][aria-current="page"]')).toHaveLength(2);
     expect(host.querySelector('.header-cta[href="/fa/contact"]')).not.toBeNull();
     for (const target of locales) expect(host.querySelector(`a[hreflang="${target}"]`)?.getAttribute("href")).toBe(`/${target}/contact`);
+  });
+  it("keeps navigation and the mobile trigger intact while the glass state changes", async () => {
+    await mount(<Header locale="en" />);
+    Object.defineProperty(window, "scrollY", { value: 200, configurable: true });
+    await act(() => { window.dispatchEvent(new Event("scroll")); });
+    expect(host.querySelector("header.site-header")?.hasAttribute("data-scrolled")).toBe(true);
+    expect(host.querySelectorAll(".desktop-navigation .primary-links a")).toHaveLength(6);
+    const trigger = host.querySelector<HTMLButtonElement>(".mobile-navigation > button")!;
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-controls")).toBe(host.querySelector("dialog")?.id);
   });
   it("hydrates the complete header without recoverable mismatches", async () => {
     const node = <Header locale="ar" />;
