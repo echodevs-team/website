@@ -10,6 +10,7 @@ import { TechnicalBackdrop } from "./technical-backdrop";
 import { MarketingFooter } from "./marketing-footer";
 import { inquiryCopy } from "../../content/inquiry";
 import { ConceptVisual } from "./concept-visual";
+import { SectionRail } from "./section-rail";
 
 const iconPaths = {
   code: "M10 20l4-16m4 4 4 4-4 4M6 16l-4-4 4-4",
@@ -99,7 +100,14 @@ function BenefitsAndProcess({ t, locale }: { t: HomeContent; locale: Locale }) {
 export function Homepage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
   const nav = getMessages(locale).Header;
-  const links = [["hero", nav.home], ["services", nav.services], ["demos", nav.work], ["why-us", t.benefitsLabel], ["process", t.processLabel], ["contact", nav.contact]];
+  const links = [
+    { id: "hero", label: nav.home },
+    { id: "services", label: nav.services },
+    { id: "demos", label: nav.work },
+    { id: "why-us", label: t.benefitsLabel },
+    { id: "process", label: t.processLabel },
+    { id: "contact", label: nav.contact },
+  ];
   return <>
     <main id="main" tabIndex={-1} className="homepage">
       <TechnicalBackdrop />
@@ -110,7 +118,7 @@ export function Homepage({ locale }: { locale: Locale }) {
         <InquiryForm content={{ fields: t.fields }} locale={locale} copy={inquiryCopy[locale]} />
       </div></HomeSection>
     </main>
-    <nav className="section-rail" aria-label={t.navigation}>{links.map(([id, label]) => <a key={id} href={`#${id}`} aria-label={label}><span aria-hidden="true" /><span className="rail-label">{label}</span></a>)}</nav>
+    <SectionRail links={links} label={t.navigation} />
     <MarketingFooter locale={locale} onHome />
   </>;
 }

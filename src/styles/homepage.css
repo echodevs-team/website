@@ -216,6 +216,7 @@
   .section-rail a { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; position: relative; text-decoration: none; }
   .section-rail a > span:first-child { inline-size: .625rem; block-size: .625rem; border-radius: 50%; background: color-mix(in srgb, var(--color-on-brand) 55%, transparent); }
   .section-rail a:hover > span:first-child, .section-rail a:focus-visible > span:first-child { background: var(--color-brand); }
+  .section-rail a[aria-current="location"] > span:first-child { background: var(--color-brand); }
   .rail-label { display: none; position: absolute; right: calc(100% + .75rem); left: auto; background: color-mix(in srgb, #181412 92%, transparent); color: var(--color-on-brand); padding: .25rem .625rem; border-radius: .5rem; box-shadow: 0 8px 20px -6px #00000073; white-space: nowrap; font: .6875rem/1.6 var(--font-mono); }
   .section-rail a:hover .rail-label, .section-rail a:focus-visible .rail-label { display: block; }
 }

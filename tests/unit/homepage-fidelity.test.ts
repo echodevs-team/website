@@ -69,9 +69,16 @@ it("uses the reference hero scale, glass secondary action and direction-neutral 
   expect(homepage).not.toMatch(/text-align:\s*(left|right)/);
 });
 
-it("keeps the section rail on an accessible target size without claiming scroll state", () => {
+it("keeps the section rail on an accessible target size with one active indicator", () => {
   const component = readFileSync("src/components/marketing/homepage.tsx", "utf8");
+  const rail = readFileSync("src/components/marketing/section-rail.tsx", "utf8");
   expect(homepage).toContain(".section-rail { display: none; }");
   expect(homepage).toMatch(/\.section-rail a \{[^}]*inline-size: 2\.75rem; block-size: 2\.75rem;/);
-  expect(component + homepage).not.toMatch(/IntersectionObserver|scroll-spy|scrollspy|onScroll|data-section|\.section-rail[^}]*\.active/);
+  // B1-ISSUE-01: the owner-approved active state uses the existing coral token
+  // and leaves every inactive dot on the neutral rail material.
+  expect(homepage).toContain('.section-rail a[aria-current="location"] > span:first-child { background: var(--color-brand); }');
+  expect(rail).toContain('aria-current={active === index ? "location" : undefined}');
+  expect(rail).toContain("IntersectionObserver");
+  expect(component).toContain("<SectionRail links={links} label={t.navigation} />");
+  expect(component + rail).not.toMatch(/scroll-spy|scrollspy/);
 });
