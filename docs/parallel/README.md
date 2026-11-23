@@ -1,9 +1,10 @@
 # Echo Devs V1.0 — dependency-aware coordination
 
-**Reconciled 2026-11-19, source baseline `cd29dbe31304020b6fac0d809711beedba67b1bc`
-(A1, D1, H1, E1, F1, B1a and F2a accepted and integrated; the application source
-is unchanged since `88d123f`).** No lane is active on `main`; the worker branches
-remain separate. See [NOW](NOW.md) for the current wave;
+**Reconciled 2026-11-23, planning baseline `59376c5`, implementation/QA baseline
+`cd29dbe31304020b6fac0d809711beedba67b1bc`
+(A1, D1, H1, E1, F1, B1a, F2a and C1a accepted and integrated; the application
+source is unchanged since `88d123f`).** No lane is active on `main`; the worker
+branches remain separate. See [NOW](NOW.md) for the current wave;
 owner approval is required before assignment or execution. The
 supplied nine-file scaffold was reconciled on 2026-11-14, preserving its lane
 names and task IDs; added subtask IDs separate safe preparation from missing
@@ -13,8 +14,9 @@ acceptance or external authorization. Executed lane tasks so far: A1
 (`docs/parallel/handoffs/H1.md`), the E1 hosting/CI assessment
 (`docs/parallel/handoffs/E1.md`), the F1 QA coverage proposal
 (`docs/parallel/handoffs/F1.md`), the B1a visual-evidence inventory
-(`docs/parallel/handoffs/B1a.md`) and the F2a Tier 1 guard implementation
-(`docs/parallel/handoffs/F2a.md`).
+(`docs/parallel/handoffs/B1a.md`), the F2a Tier 1 guard implementation
+(`docs/parallel/handoffs/F2a.md`) and the C1a localized-content review packet
+(`docs/parallel/handoffs/C1a.md`).
 
 ## Scope and authority
 
@@ -101,20 +103,20 @@ registration batch, never a new test tracker. ROADMAP checkboxes were not change
 |---|---:|---|
 | A | 10–20 | A1 is DONE (0 h); approval and provider/origin decisions remain |
 | B | 18–32 | B1a is DONE (0 h); B1 still needs an owner-side capture path, B2–B4 are unchanged |
-| C | 15–26 | Preview C3 is zero; native review, approved facts, public SEO/disclosure remain |
+| C | 13–23 | Preview C3 is zero; C1a review packet is zero; native review, approved facts, public SEO/disclosure remain |
 | D | 22–38 | D1 audit accepted (0 h); existing P2 reused; production access/lifecycle adaptation for D1's operator/retention/backup blockers, staging and handoff remain |
 | E | 24–39 | E1 options accepted (0 h); target contract, provisioning, secure staging, host controls and hosted verification remain |
 | F | 20–34 | F1 and F2a are DONE (0 h); QA engine reused; registration/revalidation, manual/performance/cross-engine and RC execution remain — see the pending revision below |
 | H | 14–26 | H1 options research accepted (0 h); no provider/implementation/privacy approval exists, so selection, integration and verification remain |
 | G | 13–23 | Integrated release and production/operator validation only; no duplicate lane engineering |
-| Total | 136–238 | Analytics included; excludes costs, vendor/owner waiting and post-launch enhancements |
+| Total | 134–235 | Analytics included; excludes costs, vendor/owner waiting and post-launch enhancements |
 
 **Pending revision, not applied.** The table above is the approved figure. F2a is
 DONE, so its 3–5 h row is removed and its delivered implementation is estimated at
 4–6 h against that row, plus 2–3 h of coordinator registration/revalidation that
 is not a lane row. F1's bottom-up estimate also implied F3 12–21 h; adopting only
-that part takes lane F from 20–34 h to 24–41 h and the plan total from 136–238 h
-to 140–245 h (**+4 to +7 h**), all of it coverage the old F rows never itemised
+that part takes lane F from 20–34 h to 24–41 h and the plan total from 134–235 h
+to 138–242 h (**+4 to +7 h**), all of it coverage the old F rows never itemised
 rather than new features. Adopting it is an owner scope decision, so no lane row
 was changed.
 
@@ -148,7 +150,11 @@ so B1's dependency is met while its execution still needs an owner-side capture
 path. F2a is the seventh: DONE at `6262a71` plus the review fix `cd29dbe` for the
 Tier 1 harness/definition deliverable. Its definitions are validated only on a
 copy, so registration and revalidation remain coordinator work; F2 waits on B2,
-C1, D3 and C5. READY is **computed**, not a completion status: every dependency
+C1, D3 and C5. C1a is the eighth: DONE at `59376c5` for a review-packet
+deliverable. It approves no copy and records no QA result, so it moved C1 from
+`NEEDS_REVALIDATION` to `TODO` — the dependency is met and the only remaining
+prerequisite is a named reviewer set — while C2–C5 stay BLOCKED on their other
+inputs. READY is **computed**, not a completion status: every dependency
 DONE plus available execution resources, approval to perform that kind of work and
 an uncontested file/environment lease. Scheduling eligibility does not authorize
 the next batch.
@@ -196,7 +202,7 @@ another task is in flight.
 |---|---|---|
 | A | `docs/parallel/handoffs/A2.md` | Proposals; coordinator applies approved decisions |
 | B | `docs/parallel/handoffs/B1a.md` | Presentation/styles; shared header/layout/tokens assigned per task |
-| C | `docs/parallel/handoffs/C1a.md` | Localized content, dictionaries, SEO metadata; D/H request disclosure changes |
+| C | `docs/parallel/handoffs/C1a.md` (delivered 2026-11-23) | Localized content, dictionaries, SEO metadata; D/H request disclosure changes. C1's output is named reviewer notes, which only the coordinator records through `qa:manual` |
 | D | `docs/parallel/handoffs/D1.md` | DB/API/validation/ops and approved conversion hook; E supplies host boundary |
 | E | `docs/parallel/handoffs/E1.md` (accepted 2026-11-16) | CI/host configuration/runbooks; exclusive staging deployment lease. E1a's target contract is next, assigned only after the A5 owner decision |
 | F | `docs/parallel/handoffs/F1.md` | Assigned tests/harnesses, QA proposals; coordinator integrates records |
@@ -648,3 +654,73 @@ whitespace checks are the planning-specific validation.
   directory, budget, dependency, workflow, browser, staging or deployment change
   occurred, and no new lane was started. Agent 2's C1a authorization is unchanged
   and was not touched; no Agent-1 development task was assigned.
+
+### Planning verification — 2026-11-23 (C1a integration)
+
+- **C1a verified before integration.** The deliverable arrived as a regenerated
+  `git format-patch` at `/var/tmp/echodevs-c1a-transfer/C1a-b41e579.patch`, not as
+  a branch: Agent 2's `parallel/c1a` never existed in this repository, so there
+  was nothing to merge. Transfer integrity was checked before anything was
+  applied — SHA-256 `7d0bade0c8b86e887c96ce70c646eb5856afa424f4c5b89ec4fe5db8abf68357`
+  and `git patch-id --stable` `d767868416e0bb6232413bc6667f8842fdc181a2`, both
+  matching the values supplied by Agent 2. Author `azhidev`, author date
+  `2026-11-19 15:16:16 +0000`, one file, 578 insertions, no deletions.
+- **Scope was exactly one documentation file:** `docs/parallel/handoffs/C1a.md`.
+  No `src/**`, `qa/registry.json`, `qa/results/**`, `qa/evidence/**`, `.github/**`,
+  package manifest, lockfile or another handoff was touched.
+- **The findings were re-checked against source, not accepted on trust.** The
+  coordinator resolved the cited references at `d968f81` and confirmed: the four
+  description lengths (About 304, Contact 222, Services 216, Privacy 216
+  characters) and their FA/AR counterparts; `اقرأ نطاق الخدمة` at
+  `src/content/about.ts:247` as the only singular Arabic imperative in site copy,
+  distinct from the plural navigation label `راجعوا الخدمات` at line 307, with
+  `اقرأ` genuinely absent from the guard regex at
+  `tests/unit/localization-parity.test.tsx:115`; the four-variant Arabic concept
+  terminology; the work-title badge suffix, the footer back-to-top arrow and the
+  work-detail region label; the FA/AR "opaque UUID" rendering; and every privacy
+  and inquiry implementation claim in §7.1, including the 32 KiB cap, the 30/10
+  minute global cap, the 5-attempt per-network limit, the IPv4/IPv6-64 identity
+  and the `echo_locale` one-year cookie. `qa/results/manual.jsonl` contains exactly
+  one record (`MANUAL-FIREFOX-GLASS`, BLOCKED), so the handoff's claim that no
+  native or legal result exists is correct.
+- **One immaterial citation nit, recorded rather than edited into the worker's
+  handoff:** `src/i18n/preference.ts:6` is a comment line; the one-year constant it
+  describes is on line 5. The claim itself is accurate.
+- **Integration:** `git am --3way` applied the patch on `main` at `d968f81` as
+  `59376c5`, preserving author identity and author date. No merge commit, rebase,
+  rewrite, force, push or tag. The integration was performed on `main`, not on
+  either UI-fix branch.
+- **State change:** C1a → DONE (0–0 h) for its authorized review-packet slice.
+  Lane C 15–26 h → **13–23 h**; total 136–238 h → **134–235 h**. C1 moved from
+  `NEEDS_REVALIDATION` to `TODO`: its dependency is met and its only remaining
+  prerequisite is a named reviewer set. No dependency edge was added, removed or
+  redirected. Roots are now **A2, A3, A5, B1 and C1**, and none of them is
+  assignable to an agent — C1 needs human reviewers, B1 needs an owner-side GPU
+  capture, and A2/A3/A5 are owner decisions. This is the first wave in which no
+  agent-assignable development task remains.
+- **Nothing was approved on the owner's behalf.** The two BLOCKERs are release
+  conditions, not preview defects: C1a-B01 (unapproved controller identity,
+  retention, operators and legal bases) and C1a-B02 (“no analytics” must be
+  rewritten in the same change that enables analytics). The current privacy copy
+  is accurate today and was not softened. No editorial rewrite, legal policy,
+  business fact or native-language judgement was accepted; C1a §9 and §10 remain
+  open owner and reviewer inputs.
+- `python3 docs/parallel/check-plan.py`: PASS — 40 tasks, unique IDs,
+  dependencies, reverse edges, DAG, estimates and local links valid; totals
+  **134–235h**; roots A2 10 unlocks/57h, A3 18/89h, A5 21/97h, B1 11/69h,
+  C1 10/60h.
+- `npm run qa:validate`: PASS — 31 unique cases (12 manual), 15 suites. No result
+  was added, edited or deleted; the registry and every recorded outcome are
+  unchanged by this integration.
+- `npm run verify:reference`: PASS — all four reference SHA-256 values, the ZIP
+  member CRCs and safety checks, the 442×1600 screenshot and the preserved
+  prototype consistency.
+- `git diff --check`: clean on the working tree and on `main..HEAD`.
+- **Both pending UI fixes were left exactly as they were:** `f08d81b`
+  (`fix/b1-active-section-indicator`, B1-ISSUE-01) and `e346bda`
+  (`fix/b1-adaptive-glass-header`, B1-ISSUE-02) remain unmerged, unmodified and
+  unaccepted. Neither was cherry-picked, rebased or previewed together, and
+  `main` does not contain either commit.
+- **Nothing was registered, deployed or activated:** no QA definition, result,
+  evidence directory, budget, workflow, dependency, browser, staging, deployment
+  or analytics change occurred, and no new lane was started.

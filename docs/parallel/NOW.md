@@ -1,30 +1,53 @@
 # NOW — current execution, not authorization
 
-Reviewed **2026-11-19**, implementation/QA baseline
-**`cd29dbe31304020b6fac0d809711beedba67b1bc`** (F2a accepted and integrated;
-the application source is unchanged since `88d123f`). Planning-only changes do
-not complete development tasks. Recompute after each accepted change using
+Reviewed **2026-11-23**, planning baseline **`59376c5`**; implementation/QA
+baseline **`cd29dbe31304020b6fac0d809711beedba67b1bc`** (C1a accepted and
+integrated; the application source is unchanged since `88d123f` and no QA record
+was touched). Planning-only changes do not complete development tasks. Recompute
+after each accepted change using
 [the coordinator refresh procedure](README.md#repeatable-coordinator-refresh).
 
 ## CURRENT
 
-- Coordinator: **F2a accepted and integrated.** F2a arrived as a fast-forward
-  `7fccd96`→`6262a71` with authorship preserved (`3bea71f`, `cdede5e`, `a9028f8`,
-  `6262a71`). One coordinator review fix follows at `cd29dbe`: the secrets guard
-  matched its own committed rule source and test fixture, so
-  `node scripts/audit-secrets.ts` failed on a clean tree until the patterns were
-  assembled from fragments. No lane is active on `main` and no environment lease
-  is held here. `parallel/a1` (`a015c8f`), `parallel/d1` (`d84a17a`),
-  `parallel/h1` (`55b8422`), `parallel/f1` (`d78926b`) and `parallel/f2a`
-  (`6262a71`, one fix behind `main`) remain preserved. Agent 2's C1a work lives on
-  its own branch from `9ed31f4` and was not read or modified.
-- **F2a DONE (implementation):** [`docs/parallel/handoffs/F2a.md`](handoffs/F2a.md)
-  delivers `scripts/audit-documents.ts` (a11y, analytics and gzip bundle budgets
-  over the 27 localized documents), `scripts/audit-secrets.ts`,
-  `scripts/audit-ci-workflow.ts`, their fixture tests, `privacy-parity`,
-  `a11y-motion`, the `describeEmptySelection()` runner correction with
-  regressions, and a 52-line real-HTTP inquiry contract. It registers nothing,
-  records nothing and approves no threshold.
+- Coordinator: **C1a accepted and integrated.** C1a arrived as a regenerated
+  `git format-patch` and was applied with `git am --3way` as `59376c5`, authored
+  `b41e579cb718afc1a8eebbb61ee631f22e08a1ec` by `azhidev`; author identity and
+  author date are preserved. Transfer integrity was verified first: SHA-256
+  `7d0bade0…abf68357` and stable patch id `d7678684…42fdc181a2`, one file,
+  `docs/parallel/handoffs/C1a.md`. Agent 2's `parallel/c1a` branch never existed in
+  this repository; the patch was applied from `/var/tmp`, not merged.
+- **C1a DONE (review packet):** [`docs/parallel/handoffs/C1a.md`](handoffs/C1a.md)
+  inventories all 27 localized routes, names five obsolete claims in the
+  2026-11-14 owner packet, and registers **13 findings — 2 BLOCKER (release),
+  1 HIGH, 3 MEDIUM, 7 LOW** — plus eight owner questions and per-locale reviewer
+  packets. It rewrites no copy, changes no application file, records no QA result
+  and approves no gate. The coordinator re-verified the findings against `d968f81`
+  rather than trusting the handoff: the four measured description lengths
+  (304/222/216/216), the `اقرأ نطاق الخدمة` singular CTA at `src/content/about.ts:247`
+  and the guard omission of `اقرأ` at
+  `tests/unit/localization-parity.test.tsx:115`, the AR concept-term drift, the
+  work-title badge suffix, the footer arrow, the region label, the FA/AR
+  "opaque UUID" wording and the privacy/analytics statements all match source.
+- **The one current copy defect with a clear rule violation** is the Arabic About
+  capability CTA in the C1a handoff §8: it is singular `اقرأ نطاق الخدمة`
+  while `docs/I18N-TERMINOLOGY.md` §3 requires the plural honorific, and the
+  parity guard's singular list omits `اقرأ`. It is distinct from the plural
+  navigation label `راجعوا الخدمات` at `src/content/about.ts:307`. Fix is one word
+  plus a guard extension, but it needs a native AR decision and was **not**
+  applied here.
+- **Two BLOCKERs are not preview defects:** the privacy/legal facts blocker
+  (controller identity, retention, operators and legal bases unapproved) and the
+  analytics-disclosure blocker (“no analytics” must be rewritten in the same
+  change that enables analytics). The current “no analytics” text is accurate
+  today and must not be softened in advance; both are release gates owned by
+  A3/D2/H4/C5.
+- **F2a remains as recorded:** F2a arrived as a fast-forward `7fccd96`→`6262a71`
+  with authorship preserved (`3bea71f`, `cdede5e`, `a9028f8`, `6262a71`); the
+  coordinator review fix `cd29dbe` corrected the secrets guard self-match.
+  `parallel/a1` (`a015c8f`), `parallel/d1` (`d84a17a`), `parallel/h1` (`55b8422`),
+  `parallel/f1` (`d78926b`) and `parallel/f2a` (`6262a71`, one fix behind `main`)
+  remain preserved. **No lane is active on `main` and no environment lease is
+  held here.**
 - **Independent coordinator verification at the integrated revision:** `npm run
   lint`, `npm run typecheck`, `npm test` (38 files / 420 tests) and `npm run
   build` all exit 0; `npm run test:inquiries` 39 passed / 1 skipped,
@@ -75,29 +98,26 @@ Ranking follows the refresh procedure — owner/provider roots first, then quali
 baseline, then shortest ready work — with raw fan-out as a tie-break; any override
 is stated in the row.
 
+**No dependency-eligible task is assignable in this environment right now.** C1a
+was the last such task and it is DONE. Every remaining root needs either an owner
+answer or a human resource no agent can supply, so both agents are idle until one
+of those arrives; that is a genuine stall, not a scheduling choice.
+
 | Rank | Lane / candidate | Remaining effort | Transitive unlocks / longest chain | Owner input | Exclusive output | Why this rank |
 |---|---|---:|---|---|---|---|
-| 1 | C / **C1a** | 2–3h | 11 / 63h | No | `docs/parallel/handoffs/C1a.md` | The only remaining root that needs no owner answer, and it is already authorized to Agent 2. It refreshes the copy-review packet to current source so native review can start when reviewers are named; it writes one handoff file and conflicts with nothing |
+| — | C / **C1** | 4–7h | 10 / 60h | **Yes** | reviewer notes, then `qa:manual` records | Dependency met by C1a, but **not assignable**: requires named native FA/AR reviewers and an editorial EN reviewer. C1a supplies the packets (§10) and a triage order that starts with the Arabic About CTA finding |
 | — | B / **B1** | 3–5h | 11 / 69h | **Yes** | capture set, then `qa/evidence/**` | Dependency met by B1a, but **not assignable in this environment**: no Firefox/Chromium, no GPU and no approved offline reference asset set. This is an owner-side capture session through the loopback tunnel, not agent work |
-| — | A / **A2**, **A3** | 1–3h each | 10 / 57h and 18 / 89h | **Yes** | owner facts and privacy/operator answers | Both are pure owner inputs; no agent can supply public-content facts, retention/consent positions or operator identities |
+| — | A / **A2**, **A3** | 1–3h each | 10 / 57h and 18 / 89h | **Yes** | owner facts and privacy/operator answers | Both are pure owner inputs; no agent can supply public-content facts, retention/consent positions or operator identities. C1a §9 restates the same questions with the exact copy they unblock |
 | — | A / **A5** | 1–2h | 21 / 97h | **Yes** | owner decision record | Largest fan-out in the graph, but it *is* the owner's approval of architecture, provider, region, budget, account ownership, RPO/RTO and named operators. Not assignable as research |
 
-**Root set after F2a:** A2, A3, A5, B1 and C1a. F2a is DONE and no longer a root;
-no dependency edge was added, removed or redirected. **Recommended wave: Agent 2
-continues C1a; Agent 1 has no new independent development task.** Agent 1 must not
-take C1a. The next Agent-1 work is the coordinator's registration/revalidation
-batch, which is coordination rather than a new lane and is not started here.
-
-- **Agent 2 (C1a, continuing)** — branch `parallel/c1a`, worktree
-  `~/projects/echodevs-c1a`, no build or database needed (read-only source and
-  evidence review). Exclusive writable file: `docs/parallel/handoffs/C1a.md`.
-  It must not edit `src/content/**`, `src/i18n/**`, `qa/**`, lane tables or
-  another task's handoff: it prepares the review packet and the reviewer
-  checklist, it does not approve copy. Effort 2–3 h; no owner participation
-  until named FA/AR and editorial EN reviewers exist, which is an owner decision
-  that cannot be delegated. Its `9ed31f4` base predates F2a, but C1a writes one
-  documentation file and F2a changed no `src/content/**`, `src/i18n/**` or
-  copy-review source, so the drift is harmless; the handoff must state its base.
+**Root set after C1a:** A2, A3, A5, B1 and C1. C1a is DONE and no longer a root;
+no dependency edge was added, removed or redirected, and C1's only unmet
+prerequisite is now the human reviewer set. **Recommended wave: no agent
+development task.** Agent 2's C1a authorization is complete. Agent 1's next work is
+the coordinator registration/revalidation batch, which is coordination rather than
+a new lane and is still not started; the alternative is to wait for owner inputs.
+Neither agent may take C1: native and editorial review is a human deliverable, and
+an agent-produced review would be a fabricated acceptance record.
 
 ## NEXT — recompute after acceptance, not pre-authorized
 
@@ -107,7 +127,7 @@ batch, which is coordination rather than a new lane and is not started here.
 | A | A5 | Owner answers the architecture/provider/region/budget/account/RPO/operator questions in E1 §8; costs, DNS, TLS and accounts stay separately authorized |
 | A | A6 | E1a accepted; owner approves the public HTTPS origin, redirect policy and any indexing authorization (indexing stays off) |
 | B | B1 | B1a accepted (satisfied) **and** an owner-side reference/GPU capture path exists |
-| C | C1 | C1a accepted **and** named native FA/AR plus editorial EN reviewers |
+| C | C1 | C1a accepted (satisfied) **and** named native FA/AR plus editorial EN reviewers; C1a §10 is the packet and its §8 Arabic CTA finding is the first triage item |
 | D | D2 | A3 and E1a accepted; retention/backup/operator policies and a real host contract. Must close D1's operator, retention and backup blockers |
 | E | E1a | A5 accepted (E1 and D1 satisfied); write the target contract for ingress, database, CI, secrets and access |
 | E | E2 | E1a and A6 accepted; staging lease, secrets and synthetic-data cleanup plan approved |
@@ -122,8 +142,12 @@ batch, which is coordination rather than a new lane and is not started here.
   indexing authorization.
 - **B2–B4:** B1 capture and confirmed defect fixes; owner visual acceptance is last
   and cannot be replaced by WebKit software output.
-- **C1–C5:** native reviewers, A2 facts, A6 origin, integrated staging and
-  analytics verification (H4); the privacy disclosure cannot be finalized early.
+- **C1:** named native FA/AR and editorial EN reviewers. The dependency and the
+  review packet are satisfied; this is a human-resource gap, not a technical one.
+- **C2–C5:** C1 outcomes, A2 facts, A6 origin, integrated staging and analytics
+  verification (H4); the privacy disclosure cannot be finalized early. The C1a §8
+  privacy/legal and analytics-disclosure blockers are release conditions recorded
+  against C5, not preview defects.
 - **D2–D5:** A3 decisions, E1a target and E2 staging; D2 must also close the D1
   operator, retention and backup blockers listed under CURRENT.
 - **E1a–E4:** A5, the D1 §4 contract (satisfied), A6 origin and explicit
@@ -156,19 +180,24 @@ batch, which is coordination rather than a new lane and is not started here.
    "15–30 % headroom" is wrong for CSS and the number needs a decision.
 3. Decide the pending lane F revision. F2a is DONE, so only F3's 12–21 h remains
    from F1's proposal: adopting it takes lane F from 20–34 h to 24–41 h and the
-   plan total from 136–238 h to 140–245 h. F2a's delivered implementation is
+   plan total from 134–235 h to 138–242 h. F2a's delivered implementation is
    estimated at 4–6 h against its 3–5 h row, plus 2–3 h of pending
    registration/revalidation; completed rows carry 0 remaining hours. Nothing has
    been applied.
 4. Answer the open decisions that gate other lanes: **A2** public-content facts,
    **A3** privacy/operator answers, **A5** (architecture A/B/C, provider,
    country/region, monthly ceiling, account/payment owner, RPO/RTO, named
-   operators) and then **A6** (origin/DNS/TLS and indexing).
+   operators) and then **A6** (origin/DNS/TLS and indexing). C1a §9 restates the
+   eight that block copy directly, including Q1 (is the public identity a
+   collective, a studio or a legal entity?) and Q3 (which contact channels are
+   approved?).
 5. Decide the axe-equivalent dependency for `A11Y-AXE-SCAN`; it stays
    unregistered until that decision exists.
 6. Supply the two human resources no agent can substitute: an owner-side
    Firefox/Chromium-with-GPU capture session through the loopback tunnel for B1,
-   and named native FA/AR plus editorial EN reviewers for C1 and F2.
+   and named native FA/AR plus editorial EN reviewers for C1 and F2. C1 is now
+   blocked only on those names; the `اقرأ` → `اقرأوا` fix on `/ar/about` needs a
+   native AR confirmation, not an agent guess.
 
 The E1 prices remain planning estimates (≈ $27 / $42 / $69–94 per month, excluding
 tax and domain), not quotes, and selecting an option does **not** authorize
