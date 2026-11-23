@@ -29,12 +29,18 @@ export function TechnicalIcon({ name = "code" }: { name?: keyof typeof iconPaths
 function Heading({ id, eyebrow, content, dot = false }: { id: string; eyebrow: string; content: { title: string; description: string }; dot?: boolean }) {
   return <div className="home-heading"><p className={`eyebrow${dot ? " eyebrow-dot" : ""}`}>{eyebrow}</p><SectionHeading id={id} description={content.description}>{content.title}</SectionHeading></div>;
 }
-function HomeSection({ id, children, band = false }: { id: string; children: ReactNode; band?: boolean }) {
-  return <section id={id} aria-labelledby={`${id}-title`} className={`home-section${band ? " home-band" : ""}`}><Container>{children}</Container></section>;
+type SectionSurface = "open" | "veil" | "solid";
+/** B1-ISSUE-04: the fixed dotted backdrop is decorative. Sections opt into a
+ * near-opaque veil where dense text or a form needs calm background, while
+ * open sections keep the dots visible. */
+function HomeSection({ id, children, band = false, surface = "open" }: {
+  id: string; children: ReactNode; band?: boolean; surface?: SectionSurface;
+}) {
+  return <section id={id} aria-labelledby={`${id}-title`} className={`home-section${band ? " home-band" : ""}`} data-surface={surface}><Container>{children}</Container></section>;
 }
 
 function Hero({ t }: { t: HomeContent }) {
-  return <section id="hero" aria-labelledby="hero-title" className="home-hero home-section">
+  return <section id="hero" aria-labelledby="hero-title" className="home-hero home-section" data-surface="open">
     <div className="hero-orbits" aria-hidden="true"><i /><i /><i /></div>
     <Container>
       <div className="hero-composition">
@@ -59,7 +65,7 @@ function Hero({ t }: { t: HomeContent }) {
 }
 
 function Services({ t, locale }: { t: HomeContent; locale: Locale }) {
-  return <HomeSection id="services" band><Heading id="services-title" eyebrow={t.servicesEyebrow} content={t.servicesHeading} dot />
+  return <HomeSection id="services" band surface="veil"><Heading id="services-title" eyebrow={t.servicesEyebrow} content={t.servicesHeading} dot />
     <div className="home-grid three-columns">{t.services.map((item, i) => <article className="home-glass service-card" key={item.title}>
       <div className="card-top"><span className="home-badge">{item.pillar}</span><TechnicalIcon name={(["web", "chip", "ai"] as const)[i]} /></div>
       <h3>{item.title}</h3><p>{item.description}</p>
@@ -82,7 +88,7 @@ function Concepts({ t }: { t: HomeContent }) {
 
 function BenefitsAndProcess({ t, locale }: { t: HomeContent; locale: Locale }) {
   return <>
-    <HomeSection id="why-us" band><Heading id="why-us-title" eyebrow={t.benefitsEyebrow} content={t.benefitsHeading} />
+    <HomeSection id="why-us" band surface="veil"><Heading id="why-us-title" eyebrow={t.benefitsEyebrow} content={t.benefitsHeading} />
       <div className="home-grid four-columns">{t.benefits.map((item, i) => <article className="home-glass benefit-card" key={item.title}>
         <TechnicalIcon name={(["person", "trend", "code", "clock"] as const)[i]} /><h3>{item.title}</h3><p>{item.description}</p>
         <span className="technical-caption" dir="ltr">{["Clear Decisions", "Product Thinking", "Maintainable Code", "Visible Milestones"][i]}</span>
@@ -112,7 +118,7 @@ export function Homepage({ locale }: { locale: Locale }) {
     <main id="main" tabIndex={-1} className="homepage">
       <TechnicalBackdrop />
       <Hero t={t} /><Services t={t} locale={locale} /><Concepts t={t} /><BenefitsAndProcess t={t} locale={locale} />
-      <HomeSection id="contact"><div className="home-glass inquiry-composition">
+      <HomeSection id="contact" surface="solid"><div className="home-glass inquiry-composition">
         <div className="inquiry-copy"><p className="home-badge">{nav.contact}</p><Heading id="contact-title" eyebrow={inquiryCopy[locale].formLabel} content={{ title: t.inquiry.title, description: t.inquiry.description }} />
           <p className="inquiry-notice">{inquiryCopy[locale].note}</p><p className="contacts-pending">{t.contactsPending}</p></div>
         <InquiryForm content={{ fields: t.fields }} locale={locale} copy={inquiryCopy[locale]} />

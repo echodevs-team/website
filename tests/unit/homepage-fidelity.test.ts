@@ -31,15 +31,17 @@ describe("homepage liquid-glass material", () => {
     expect(base).toContain("background: var(--color-surface);");
     expect(base).toContain("border: 1px solid");
     expect(homepage.indexOf(".home-glass {")).toBeLessThan(homepage.indexOf("@supports ((backdrop-filter: blur(4px))"));
-    expect(homepage).toContain("backdrop-filter: blur(4px) saturate(140%)");
-    expect(homepage).toContain("-webkit-backdrop-filter: blur(4px) saturate(140%)");
-    expect(homepage).toContain("background: color-mix(in srgb, var(--color-surface) 28%, transparent)");
-    expect(homepage).toContain("background: color-mix(in srgb, var(--color-background) 35%, transparent)");
+    expect(homepage).toContain("backdrop-filter: blur(6px) saturate(125%)");
+    expect(homepage).toContain("-webkit-backdrop-filter: blur(6px) saturate(125%)");
+    // B1-ISSUE-04: cards are nearly opaque so dotted decoration is suppressed
+    // behind dense copy rather than showing through a 28/35% glass fill.
+    expect(homepage).toContain("background: var(--surface-card)");
     expect(homepage).toMatch(/@supports not \(\(backdrop-filter: blur\(8px\)\) or \(-webkit-backdrop-filter: blur\(8px\)\)\)/);
   });
   it("provides an opaque fallback and removes motion when backdrop filters or motion are unavailable", () => {
     const inquiry = homepage.match(/\.inquiry-form \{[^}]*\}/)?.[0] ?? "";
     expect(inquiry).toContain("background: var(--color-surface);");
+    expect(homepage).toContain(".inquiry-form { background: var(--surface-form); }");
     expect(homepage.slice(homepage.lastIndexOf("@media (prefers-reduced-motion: reduce)"))).toContain("transition: none");
   });
 });

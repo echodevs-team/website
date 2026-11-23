@@ -42,13 +42,13 @@ describe.each(["light", "dark"])("%s semantic palette", (theme) => {
   it("keeps homepage text readable over modeled glass and preview surfaces", () => {
     // sRGB compositing approximation, not a rendered-pixel/browser audit.
     const backdrop = mix(colors.brand, colors.background, .12);
-    const band = mix(colors.surface, backdrop, .18);
     const fill = theme === "light" ? colors.surface : colors.background;
-    const alpha = theme === "light" ? .28 : .35;
-    const glass = mix(fill, backdrop, alpha);
-    const inquiryPanel = mix(colors.surface, glass, .6);
-    const surfaces = [glass, mix(fill, band, alpha), inquiryPanel,
-      mix(colors.surface, inquiryPanel, .82), mix(colors.surface, backdrop, .85),
+    // B1-ISSUE-04 surfaces are nearly opaque, so they model much closer to the
+    // semantic surface than the previous 28-60% glass fills.
+    const card = mix(fill, backdrop, .94);
+    const form = mix(colors.surface, card, .96);
+    const surfaces = [card, mix(colors.background, backdrop, .92),
+      mix(colors.background, backdrop, .72), form, mix(colors.surface, form, .98),
       mix(colors.brand, colors.surface, .1), mix(colors.text, colors.background, .07)];
     for (const surface of surfaces) {
       for (const role of ["text", "muted", "action"]) expect(contrast(colors[role], surface), `${theme}: ${role} over ${surface}`).toBeGreaterThanOrEqual(4.5);

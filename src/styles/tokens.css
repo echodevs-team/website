@@ -59,6 +59,12 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
+  /* Selective section surfaces: the dotted neural backdrop stays visible in
+     open sections and fades behind text-heavy content. Values are nearly
+     opaque, so the pattern is suppressed without becoming a hard panel. */
+  --surface-veil: color-mix(in srgb, var(--color-background) 92%, transparent);
+  --surface-card: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  --surface-form: color-mix(in srgb, var(--color-surface) 96%, transparent);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
