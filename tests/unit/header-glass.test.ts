@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const headerCss = readFileSync("src/styles/header.css", "utf8");
+const headerSource = readFileSync("src/components/layout/header.tsx", "utf8");
 const baseHeader = /(^|\n)\.site-header\s*\{([^}]*)\}/u.exec(headerCss)?.[2] ?? "";
-const scrolledFallback = /\.site-header\[data-scrolled\]\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
+const reveal = /\.site-header:focus-within,\s*\.site-header\[data-scrolled\],\s*\.site-header\[data-nav-visible\]\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
 const glass = /\.site-header::before\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
-const scrolledGlass = /\.site-header\[data-scrolled\]::before\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
+const revealedGlass = /\.site-header:focus-within::before,\s*\.site-header\[data-scrolled\]::before,\s*\.site-header\[data-nav-visible\]::before\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
 const mobileDialog = /\.mobile-dialog\s*\{([^}]*)\}/u.exec(headerCss)?.[1] ?? "";
 const desktop = /@media \(min-width: 64rem\)\s*\{([\s\S]*?)\n\}/u.exec(headerCss)?.[1] ?? "";
 
@@ -14,51 +15,71 @@ function declaration(block: string, property: string): string | undefined {
 }
 
 /**
- * B1-ISSUE-02: the header is transparent at the top of the page and turns into
- * a readable glass panel once the document scrolls. The VF01 legibility floor
- * still applies to the scrolled state; only the permanent top-state panel is
- * intentionally removed.
+ * B1-ISSUE-03: at the top of a scrollable page the entire header is hidden
+ * (content, brand, controls, panel, border and shadow). Scrolling past a small
+ * threshold reveals a lighter glass panel; focus-within and short-page
+ * recovery keep the navigation reachable.
  */
-describe("adaptive glass header", () => {
-  it("renders a fully transparent top state with no panel, blur or visible edge", () => {
+describe("hidden and revealing header", () => {
+  it("renders no visible header at the top of the document", () => {
+    expect(declaration(baseHeader, "position")).toBe("fixed");
+    expect(declaration(baseHeader, "inset-block-start")).toMatch(/calc\(-1 \* var\(--header-hide-offset\)\)/u);
     expect(declaration(baseHeader, "background")).toBe("transparent");
-    expect(baseHeader).not.toContain("backdrop-filter");
     expect(declaration(baseHeader, "border-block-end")).toBe("var(--border-width) solid transparent");
-    expect(declaration(baseHeader, "box-shadow")).toBeUndefined();
-    expect(headerCss).toContain("position: sticky");
+    expect(declaration(baseHeader, "box-shadow")).toBe("none");
+    expect(declaration(baseHeader, "opacity")).toBe("0");
+    expect(declaration(baseHeader, "pointer-events")).toBe("none");
+    expect(baseHeader).not.toContain("backdrop-filter");
   });
 
-  it("keeps a readable near-opaque fallback when backdrop-filter is unavailable", () => {
-    const alpha = /color-mix\(in srgb, var\(--color-background\) (\d+)%, transparent\)/u.exec(scrolledFallback)?.[1];
-    expect(alpha).toBeDefined();
-    expect(Number(alpha)).toBeGreaterThanOrEqual(94);
-    expect(Number(alpha)).toBeLessThan(100);
-    expect(declaration(scrolledFallback, "border-block-end-color")).toBeDefined();
-    expect(declaration(scrolledFallback, "box-shadow")).toBeDefined();
+  it("reveals the full header on scroll, focus, or short-page recovery", () => {
+    expect(declaration(reveal, "inset-block-start")).toBe("0");
+    expect(declaration(reveal, "opacity")).toBe("1");
+    expect(declaration(reveal, "pointer-events")).toBe("auto");
+    expect(headerCss).toContain(".site-header:focus-within,");
+    expect(headerCss).toContain(".site-header[data-nav-visible] {");
   });
 
-  it("uses a restrained glass fill while preserving the VF01 readability floor", () => {
-    const alpha = /color-mix\(in srgb, var\(--color-background\) (\d+)%, transparent\)/u.exec(glass)?.[1];
+  it("keeps a readable near-opaque fallback without backdrop-filter", () => {
+    const alpha = /color-mix\(in srgb, var\(--color-background\) (\d+)%, transparent\)/u.exec(reveal)?.[1];
     expect(alpha).toBeDefined();
     expect(Number(alpha)).toBeGreaterThanOrEqual(90);
     expect(Number(alpha)).toBeLessThan(100);
-    expect(Number(/blur\((\d+)px\)/u.exec(glass)?.[1])).toBeGreaterThanOrEqual(16);
+    expect(declaration(reveal, "border-block-end-color")).toBeDefined();
+    expect(declaration(reveal, "box-shadow")).toBeDefined();
+  });
+
+  it("uses a lighter restrained glass surface for the scrolled state", () => {
+    const alpha = /color-mix\(in srgb, var\(--color-background\) (\d+)%, transparent\)/u.exec(glass)?.[1];
+    expect(alpha).toBeDefined();
+    expect(Number(alpha)).toBeGreaterThanOrEqual(64);
+    expect(Number(alpha)).toBeLessThanOrEqual(74);
+    expect(Number(/blur\((\d+)px\)/u.exec(glass)?.[1])).toBeGreaterThanOrEqual(12);
     expect(glass).toContain("saturate(");
+    expect(glass).toContain("linear-gradient(");
     expect(glass).toContain("-webkit-backdrop-filter:");
     expect(glass).toContain("backdrop-filter:");
     expect(declaration(glass, "opacity")).toBe("0");
-    expect(declaration(scrolledGlass, "opacity")).toBe("1");
+    expect(declaration(revealedGlass, "opacity")).toBe("1");
   });
 
-  it("transitions only for a short window and turns the motion off when requested", () => {
-    const transition = declaration(glass, "transition") ?? "";
+  it("transitions the reveal and turns the motion off when requested", () => {
+    const transition = declaration(baseHeader, "transition") ?? "";
+    expect(transition).toMatch(/(?:^|\s)(?:\.)?28s\b/u);
     expect(transition).toMatch(/(?:^|\s)(?:\.)?2s\b/u);
     expect(headerCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.site-header, \.site-header::before \{ transition: none; \}\s*\}/u);
   });
 
-  it("keeps the mobile drawer opaque and the header height stable", () => {
-    expect(declaration(mobileDialog, "background")).toBe("var(--color-surface)");
+  it("does not depend on the hidden header for layout", () => {
+    expect(baseHeader).not.toContain("position: sticky");
     expect(headerCss).toMatch(/\.header-row\s*\{[^}]*min-block-size:\s*5rem/u);
+    expect(declaration(mobileDialog, "background")).toBe("var(--color-surface)");
+    expect(declaration(mobileDialog, "pointer-events")).toBe("auto");
+  });
+
+  it("keeps a visible no-script fallback", () => {
+    expect(headerSource).toContain("<noscript>");
+    expect(headerSource).toContain(".site-header{inset-block-start:0;opacity:1;pointer-events:auto;");
   });
 });
 
@@ -78,9 +99,8 @@ describe("centred desktop navigation", () => {
   });
 
   it("keeps the brand and settings DOM order for RTL and LTR", () => {
-    const header = readFileSync("src/components/layout/header.tsx", "utf8");
-    const brand = header.indexOf('className="header-brand"');
-    const navigation = header.indexOf('className="desktop-navigation"');
+    const brand = headerSource.indexOf('className="header-brand"');
+    const navigation = headerSource.indexOf('className="desktop-navigation"');
     expect(brand).toBeGreaterThan(-1);
     expect(navigation).toBeGreaterThan(brand);
   });

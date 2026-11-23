@@ -47,15 +47,21 @@ export function Header({ locale, path = "/" }: { locale: Locale; path?: string }
       <div className="desktop-navigation">{navigation}</div>
       <MobileNav labels={{ open: t.open, close: t.close, title: t.primary }}>{navigation}</MobileNav>
     </Container>
-    <noscript><Container className="no-script-navigation">
-      <nav aria-label={t.primary}><ul className="primary-links">
-        {([[`${homePath}#hero`, t.home], [localePath(locale, "/services"), t.services], [localePath(locale, "/work"), t.work], [localePath(locale, "/about"), t.about], [`${homePath}#process`, home.processLabel], [localePath(locale, "/contact"), t.contact]] as const).map(([href, label]) =>
-          <li key={href}><Link href={href}>{label}</Link></li>)}
-      </ul></nav>
-      <nav aria-label={foundation.languages}><ul className="language-links">
-        {locales.map((target) => <li key={target}><Link href={localePath(target, path)}
-          hrefLang={target} lang={target}><bdi>{localeNames[target]}</bdi></Link></li>)}
-      </ul></nav>
-    </Container></noscript>
+    <noscript>
+      {/* Without JavaScript the scroll controller cannot reveal the header,
+          so the server-rendered fallback keeps the full header visible and
+          opaque. The style lives inside the existing noscript block. */}
+      <style>{".site-header{inset-block-start:0;opacity:1;pointer-events:auto;background:var(--color-background);border-block-end-color:var(--color-border);}"}</style>
+      <Container className="no-script-navigation">
+        <nav aria-label={t.primary}><ul className="primary-links">
+          {([[`${homePath}#hero`, t.home], [localePath(locale, "/services"), t.services], [localePath(locale, "/work"), t.work], [localePath(locale, "/about"), t.about], [`${homePath}#process`, home.processLabel], [localePath(locale, "/contact"), t.contact]] as const).map(([href, label]) =>
+            <li key={href}><Link href={href}>{label}</Link></li>)}
+        </ul></nav>
+        <nav aria-label={foundation.languages}><ul className="language-links">
+          {locales.map((target) => <li key={target}><Link href={localePath(target, path)}
+            hrefLang={target} lang={target}><bdi>{localeNames[target]}</bdi></Link></li>)}
+        </ul></nav>
+      </Container>
+    </noscript>
   </header>;
 }
