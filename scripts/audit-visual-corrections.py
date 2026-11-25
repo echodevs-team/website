@@ -1,8 +1,12 @@
 """Targeted visual-correction evidence harness (ECHO-VF01 / ECHO-VF01-R1).
 
 Captures genuinely comparable before/after viewport PNGs for the owner-confirmed
-findings (mobile sticky-header bleed, Work-page hierarchy, About copy) using the
-already installed WebKitGTK/Xvfb stack.
+findings (mobile header legibility, Work-page hierarchy, About copy) using the
+already installed WebKitGTK/Xvfb stack. The header checks follow the approved B1
+contract: `position: fixed`, fully hidden at the top of a scrollable page, a
+24 px/16 px hysteresis reveal, keyboard-focus recovery and reduced-motion
+support. This is a WebKitGTK software-rendered check, not native Firefox
+acceptance.
 
 Each run writes test-results/<task>-<phase>-<timestamp>/ with screenshots/,
 manifest.json, metrics.json and the private loopback server log. It never
@@ -132,20 +136,76 @@ def settle(web):
     raise RuntimeError('Settle timeout')
 
 
+def wait_until(web, code, label, timeout=8.0):
+    """Poll a real browser condition instead of sleeping for a fixed duration."""
+    deadline = time.monotonic()+timeout
+    while time.monotonic() < deadline:
+        if evaluate(web, code):
+            return
+        pump(.03)
+    raise RuntimeError(label+' timeout')
+
+
+def finish_header_animations(web):
+    """Finish the header CSS transitions so computed state is deterministic.
+
+    WebKitGTK advances compositor transitions erratically in software mode, so
+    the harness completes the running animations instead of sleeping. This
+    changes no CSS and hides no missing transition: the transition duration and
+    reduced-motion contracts are asserted separately.
+    """
+    return evaluate(web, """
+      const header=document.querySelector('.site-header');
+      if(!header)return 0;
+      let finished=0;
+      header.getAnimations({subtree:true}).forEach(animation=>{
+        try{animation.finish();finished+=1;}catch(error){}
+      });
+      return finished;
+    """)
+
+
+def settle_header(web):
+    finish_header_animations(web)
+    pump(.02)
+    finish_header_animations(web)
+    settle(web)
+
+
+def scroll_to(web, top):
+    """Scroll to an absolute position and wait for the header controller state."""
+    evaluate(web, f"window.scrollTo({{top:{top},behavior:'instant'}});return scrollY;")
+    target = evaluate(web, f"return +Math.min({top},Math.max(0,document.documentElement.scrollHeight-innerHeight)).toFixed(1);")
+    wait_until(web, f"return Math.abs(scrollY-{target})<=1;", f'scroll position {top}')
+    # The controller mirrors the approved 24 px enter / 16 px exit hysteresis.
+    wait_until(web, """
+      const header=document.querySelector('.site-header');
+      if(!header)return true;
+      const expected=header.hasAttribute('data-scrolled')?scrollY>16:scrollY>=24;
+      return header.hasAttribute('data-scrolled')===expected;
+    """, f'header state at {top}')
+    settle_header(web)
+    return evaluate(web, 'return +scrollY.toFixed(1);')
+
+
 def scroll_mode(web, mode):
     if mode == 'top':
-        evaluate(web, "window.scrollTo({top:0,behavior:'instant'});return scrollY;")
+        scroll_to(web, 0)
     elif mode.startswith('under:'):
         selector = mode.split(':', 1)[1]
-        evaluate(web, f"const el=document.querySelector({json.dumps(selector)});if(!el)return false;"
-                      "window.scrollTo({top:el.getBoundingClientRect().top+scrollY-24,behavior:'instant'});return scrollY;")
+        target = evaluate(web, f"const el=document.querySelector({json.dumps(selector)});if(!el)return null;"
+                               "return +(el.getBoundingClientRect().top+scrollY-24).toFixed(1);")
+        if target is None:
+            raise RuntimeError('Scroll target not found: '+selector)
+        scroll_to(web, target)
     elif mode == 'error':
-        evaluate(web, "const el=document.querySelector('.inquiry-errors,[role=alert]');"
-                      "if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-24,behavior:'instant'});return scrollY;")
+        target = evaluate(web, "const el=document.querySelector('.inquiry-errors,[role=alert]');"
+                               "if(!el)return null;return +(el.getBoundingClientRect().top+scrollY-24).toFixed(1);")
+        if target is None:
+            raise RuntimeError('Error surface not found')
+        scroll_to(web, target)
     else:
         raise ValueError(mode)
-    pump(.15)
-    settle(web)
 
 
 def luma(data, stride, channels, x, y):
@@ -209,29 +269,74 @@ def header_state(web):
       const row=header.querySelector('.header-row');
       const ui=[...header.querySelectorAll('.header-brand,.desktop-navigation,.header-settings,.mobile-navigation,.header-cta,.header-subtitle')]
         .filter(el=>{const s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0});
-      const rect=el=>{const r=el.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
+      const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
       const cs=getComputedStyle(header);
-      return {position:cs.position,top:cs.top,zIndex:cs.zIndex,
-        background:cs.backgroundColor,height:+row.getBoundingClientRect().height.toFixed(1),
-        beforeBackground:before.backgroundColor,beforeOpacity:before.opacity,
+      const box=header.getBoundingClientRect();
+      const main=document.querySelector('main');
+      const hit=document.elementFromPoint(Math.min(8,innerWidth-1),8);
+      return {position:cs.position,top:cs.top,insetBlockStart:cs.insetBlockStart,zIndex:cs.zIndex,
+        background:cs.backgroundColor,borderColor:cs.borderBlockEndColor,boxShadow:cs.boxShadow,
+        opacity:+cs.opacity,pointerEvents:cs.pointerEvents,
+        height:+row.getBoundingClientRect().height.toFixed(1),
+        beforeBackground:before.backgroundColor,beforeOpacity:+before.opacity,
         backdropFilter:before.backdropFilter||before.getPropertyValue('-webkit-backdrop-filter'),
-        headerBackdrop:cs.backdropFilter,scrollY:+scrollY.toFixed(1),
+        headerBackdrop:cs.backdropFilter,supportsBackdrop:CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)'),
+        scrollY:+scrollY.toFixed(1),scrollHeight:document.documentElement.scrollHeight,
+        maxScroll:+(document.documentElement.scrollHeight-innerHeight).toFixed(1),
         theme:document.documentElement.dataset.theme,dialogOpen:!!document.querySelector('.mobile-dialog[open]'),
+        scrolled:header.hasAttribute('data-scrolled'),navVisible:header.hasAttribute('data-nav-visible'),
+        focusWithin:header.matches(':focus-within'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+        rect:{top:+box.top.toFixed(1),bottom:+box.bottom.toFixed(1),height:+box.height.toFixed(1)},
+        hiddenHit:!!(hit&&hit.closest('.site-header')),
+        contentTop:main?+(main.getBoundingClientRect().top+scrollY).toFixed(1):null,
+        brand:rect(header.querySelector('.header-brand')),nav:rect(header.querySelector('.primary-navigation')),
+        settings:rect(header.querySelector('.header-settings')),
         ui:ui.map(rect),width:innerWidth,docWidth:document.documentElement.scrollWidth};
     """)
 
 
 def capture(web, name, route, locale, theme, viewport, mode, extra=None):
+    settle_header(web)
     header = header_state(web)
     path = SHOTS/(name+'.png')
     snapshot = SnapshotAPI().snapshot(web, path, pump)
     check([snapshot['width'], snapshot['height']] == [header['width'], evaluate(web, 'return innerHeight;')], name+': complete viewport snapshot')
     check(path.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n', name+': valid PNG header')
     check(header['docWidth'] <= header['width']+1, name+': no horizontal overflow '+json.dumps(header))
-    if route != '/contact-drawer':
-        check(header['position'] == 'sticky', name+': header stays sticky')
+    check(header['position'] == 'fixed', name+': header uses the approved fixed positioning')
+    revealed = header['scrolled'] or header['navVisible'] or header['focusWithin']
+    if revealed:
+        check(header['opacity'] >= .99, name+': revealed header is opaque')
+        check(header['pointerEvents'] == 'auto', name+': revealed header accepts pointer input')
+        check(abs(header['rect']['top']) <= .5, name+': revealed header sits at the viewport edge '+json.dumps(header['rect']))
+        check(header['borderColor'] != 'rgba(0, 0, 0, 0)', name+': revealed header paints its border')
+        check(header['boxShadow'] != 'none', name+': revealed header paints its shadow')
+        if header['supportsBackdrop']:
+            check(header['beforeOpacity'] >= .99, name+': revealed glass layer is visible')
+            check('blur(' in (header['backdropFilter'] or '') and 'saturate(' in (header['backdropFilter'] or ''),
+                  name+': revealed glass keeps blur and saturation')
+        else:
+            check(header['background'] != 'rgba(0, 0, 0, 0)', name+': revealed fallback panel is readable')
+    else:
+        check(header['opacity'] <= .01, name+': hidden header is transparent')
+        check(header['pointerEvents'] == 'none', name+': hidden header ignores pointer input')
+        check(header['rect']['bottom'] <= .5, name+': hidden header is outside the viewport '+json.dumps(header['rect']))
+        check(header['background'] == 'rgba(0, 0, 0, 0)', name+': hidden header has no panel fill')
+        check(header['borderColor'] == 'rgba(0, 0, 0, 0)', name+': hidden header has no border')
+        check(header['boxShadow'] == 'none', name+': hidden header has no shadow')
+        if header['supportsBackdrop']:
+            check(header['beforeOpacity'] <= .01, name+': hidden glass layer is invisible')
+        check(not header['hiddenHit'], name+': hidden header does not intercept pointer hits')
+        if header['contentTop'] is not None:
+            check(abs(header['contentTop']) <= 1, name+': hidden header reserves no document-flow space')
+    if header['width'] >= 1024 and header['brand'] and header['settings'] and header['nav']:
+        follows_inline_axis = (header['brand']['x'] < header['settings']['x'] if locale == 'en'
+                               else header['brand']['x'] > header['settings']['x'])
+        check(follows_inline_axis, name+': navigation follows the document inline axis')
+        nav_center = header['nav']['x'] + header['nav']['w']/2
+        check(abs(nav_center-header['width']/2) <= 2, name+': desktop navigation stays centred '+str(nav_center))
     metrics = None
-    if route != '/contact-drawer':
+    if route != '/contact-drawer' and revealed:
         metrics = band_metrics(path, header['height'], [(b['x'], b['y'], b['w'], b['h']) for b in header['ui']])
     record = {
         'file': str(path.relative_to(OUT)), 'phase': args.phase, 'route': route, 'locale': locale,
@@ -239,7 +344,10 @@ def capture(web, name, route, locale, theme, viewport, mode, extra=None):
         'url': page_url(origin, locale, route),
         'engine': engine, 'testedSourceRevision': tested_revision, 'worktreeDirty': worktree_dirty,
         'deviceScaleFactor': 1,
-        'header': {k: header[k] for k in ('position', 'top', 'zIndex', 'background', 'height', 'beforeBackground', 'beforeOpacity', 'backdropFilter', 'headerBackdrop')},
+        'header': {k: header[k] for k in ('position', 'top', 'zIndex', 'background', 'borderColor', 'boxShadow', 'opacity',
+                                          'pointerEvents', 'height', 'beforeBackground', 'beforeOpacity', 'backdropFilter',
+                                          'headerBackdrop', 'supportsBackdrop', 'scrolled', 'navVisible', 'focusWithin',
+                                          'rect', 'hiddenHit', 'contentTop', 'reducedMotion')},
         'band': metrics, 'snapshot': snapshot,
     }
     if extra is not None:
@@ -249,6 +357,7 @@ def capture(web, name, route, locale, theme, viewport, mode, extra=None):
         metric_rows.append({'file': record['file'], 'phase': args.phase, 'route': route, 'locale': locale,
                             'theme': theme, 'viewport': list(viewport), **metrics})
     print('CAPTURE', record['file'], {'viewport': list(viewport), 'scrollY': header['scrollY'],
+          'header': {k: header[k] for k in ('scrolled', 'opacity', 'pointerEvents')},
           'band': metrics and {k: metrics[k] for k in ('spread', 'edgeRatio', 'inkRatio')}})
     return record
 
@@ -278,7 +387,7 @@ def page_metrics(web, kind):
     return None
 
 
-def open_page(locale, theme, width, height, route):
+def open_page(locale, theme, width, height, route, focus=True):
     manager = WebKit2.UserContentManager()
     manager.add_script(WebKit2.UserScript.new(
         'localStorage.setItem("echo_theme",'+json.dumps(theme)+');',
@@ -290,8 +399,9 @@ def open_page(locale, theme, width, height, route):
     window.add(web)
     window.show_all()
     window.move(0, 0)
-    window.get_window().focus(Gdk.CURRENT_TIME)
-    web.grab_focus()
+    if focus:
+        window.get_window().focus(Gdk.CURRENT_TIME)
+        web.grab_focus()
     web.load_uri(origin+'/'+locale+route)
     wait_ready(web)
     check(evaluate(web, 'return document.documentElement.dataset.theme === '+json.dumps(theme)+';'),
@@ -356,6 +466,142 @@ def set_viewport(window, web, width, height):
     raise RuntimeError('Viewport did not apply')
 
 
+def reduced_motion_state(locale, route, theme, width, height):
+    """Load the page with GTK animations disabled and read its motion state.
+
+    WebKitGTK maps `gtk-enable-animations=false` to `prefers-reduced-motion:
+    reduce` when the document loads, so a fresh view is used instead of toggling
+    the already-loaded page. The previous GTK value is always restored.
+    """
+    settings = Gtk.Settings.get_default()
+    previous = settings.get_property('gtk-enable-animations')
+    window = web = None
+    try:
+        settings.set_property('gtk-enable-animations', False)
+        # Never focus this throwaway window: the page under test must keep the
+        # X keyboard focus for the later drawer and focus checks.
+        window, web = open_page(locale, theme, width, height, route, focus=False)
+        return evaluate(web, """
+          const header=document.querySelector('.site-header');
+          return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+            header:getComputedStyle(header).transitionDuration,
+            before:getComputedStyle(header,'::before').transitionDuration};
+        """)
+    finally:
+        if window is not None:
+            window.destroy()
+            pump()
+        settings.set_property('gtk-enable-animations', previous)
+
+
+def verify_header_contract(web, label, locale, route, theme, width, height):
+    """Exercise the approved hidden-at-top fixed glass header in a real browser.
+
+    Every state is reached by scrolling and waiting for the controller's
+    attribute, then the CSS transitions are finished programmatically so the
+    computed values are the final ones. The reduced-motion contract is checked
+    in a fresh view because WebKitGTK applies the media feature at load.
+    """
+    scroll_to(web, 0)
+    state = header_state(web)
+    check(state['maxScroll'] >= 48, label+': page can scroll past both header thresholds')
+    check(state['position'] == 'fixed', label+': header uses fixed positioning')
+    check(state['contentTop'] is not None and abs(state['contentTop']) <= 1,
+          label+': fixed header reserves no document-flow space '+json.dumps(state['rect']))
+    check(not state['scrolled'] and not state['navVisible'] and not state['focusWithin'],
+          label+': header starts hidden at the top')
+    check(state['opacity'] <= .01, label+': hidden header is fully transparent')
+    check(state['pointerEvents'] == 'none', label+': hidden header ignores pointer input')
+    check(state['rect']['bottom'] <= .5, label+': hidden header is outside the viewport '+json.dumps(state['rect']))
+    check(state['background'] == 'rgba(0, 0, 0, 0)', label+': hidden header has no panel fill')
+    check(state['borderColor'] == 'rgba(0, 0, 0, 0)', label+': hidden header has no border')
+    check(state['boxShadow'] == 'none', label+': hidden header has no shadow')
+    if state['supportsBackdrop']:
+        check(state['beforeOpacity'] <= .01, label+': hidden glass layer is invisible')
+    check(not state['hiddenHit'], label+': hidden header does not intercept pointer hits')
+    content_top = state['contentTop']
+    document_height = state['scrollHeight']
+
+    # Entry threshold: hidden below 24 px, revealed at 24 px.
+    scroll_to(web, 23)
+    state = header_state(web)
+    check(not state['scrolled'] and state['opacity'] <= .01 and state['pointerEvents'] == 'none',
+          label+': header stays hidden below the 24px entry threshold')
+
+    scroll_to(web, 24)
+    state = header_state(web)
+    check(state['scrolled'], label+': header reveals at the 24px entry threshold')
+    check(state['opacity'] >= .99, label+': revealed header is opaque')
+    check(state['pointerEvents'] == 'auto', label+': revealed header accepts pointer input')
+    check(abs(state['rect']['top']) <= .5, label+': revealed header sits at the viewport edge '+json.dumps(state['rect']))
+    check(state['borderColor'] != 'rgba(0, 0, 0, 0)', label+': revealed header paints its border')
+    check(state['boxShadow'] != 'none', label+': revealed header paints its shadow')
+    if state['supportsBackdrop']:
+        check(state['beforeOpacity'] >= .99, label+': revealed glass layer is visible')
+        check('blur(' in (state['backdropFilter'] or '') and 'saturate(' in (state['backdropFilter'] or ''),
+              label+': revealed glass has blur and saturation')
+    else:
+        check(state['background'] != 'rgba(0, 0, 0, 0)', label+': revealed fallback panel is readable')
+    check(state['hiddenHit'], label+': revealed header receives pointer hits')
+    check(abs(state['contentTop']-content_top) <= 1, label+': revealing the header does not shift content')
+    check(abs(state['scrollHeight']-document_height) <= 1, label+': revealing the header does not change document height')
+
+    # Hysteresis: 20 px keeps a revealed header visible, but a hidden header
+    # stays hidden until 24 px. 16 px is the exit threshold.
+    scroll_to(web, 20)
+    state = header_state(web)
+    check(state['scrolled'] and state['opacity'] >= .99,
+          label+': revealed header persists inside the 16-24px hysteresis band')
+
+    scroll_to(web, 16)
+    state = header_state(web)
+    check(not state['scrolled'] and state['opacity'] <= .01,
+          label+': header hides at the 16px exit threshold')
+
+    scroll_to(web, 20)
+    state = header_state(web)
+    check(not state['scrolled'] and state['opacity'] <= .01,
+          label+': hidden header stays hidden at 20px because entry needs 24px')
+
+    # Return to the top hides it again.
+    scroll_to(web, 0)
+    state = header_state(web)
+    check(not state['scrolled'] and state['opacity'] <= .01 and state['pointerEvents'] == 'none',
+          label+': returning to the top hides the header again')
+
+    # Keyboard focus must reveal the navigation even at the top.
+    evaluate(web, "const brand=document.querySelector('.header-brand');if(!brand)return false;brand.focus();return document.activeElement===brand;")
+    wait_until(web, "const header=document.querySelector('.site-header');return header.matches(':focus-within') && +getComputedStyle(header).opacity>=.99;",
+               label+': focus reveal')
+    settle_header(web)
+    state = header_state(web)
+    check(state['focusWithin'], label+': keyboard focus is inside the header')
+    check(state['opacity'] >= .99 and state['pointerEvents'] == 'auto',
+          label+': keyboard focus reveals the header at the top')
+    check(abs(state['rect']['top']) <= .5, label+': focus-revealed header sits at the viewport edge')
+    evaluate(web, "const brand=document.querySelector('.header-brand');if(brand)brand.blur();return true;")
+    wait_until(web, "const header=document.querySelector('.site-header');return !header.matches(':focus-within') && +getComputedStyle(header).opacity<=.01;",
+               label+': focus hide')
+    settle_header(web)
+
+    # Reduced motion removes the reveal/hide animation.
+    motion = reduced_motion_state(locale, route, theme, width, height)
+    check(motion['reduced'], label+': reduced-motion media query is active')
+    check(motion['header'] in ('0s', '0.0s') and motion['before'] in ('0s', '0.0s'),
+          label+': reduced motion disables header transitions '+json.dumps(motion))
+
+
+contract_verified = [False]
+
+
+def ensure_header_contract(web, locale, route, theme, viewport):
+    if contract_verified[0]:
+        return
+    verify_header_contract(web, f'/{locale}{route}', locale, route, theme, *viewport)
+    contract_verified[0] = True
+    scroll_mode(web, 'top')
+
+
 with socket.socket() as reserved:
     reserved.bind(('127.0.0.1', 0))
     port = reserved.getsockname()[1]
@@ -380,9 +626,10 @@ with tempfile.TemporaryFile(mode='w+') as log:
 
         engine = 'WebKitGTK '+'.'.join(str(v) for v in (WebKit2.get_major_version(), WebKit2.get_minor_version(), WebKit2.get_micro_version()))+' / Cairo snapshot'
 
-        # Fix A: mobile/tablet/desktop sticky-header legibility.
+        # Fix A: mobile/tablet/desktop fixed glass-header legibility.
         for locale, route, viewport, theme, mode, name in (HEADER_CASES if 'header' in groups else []):
             window, web = open_page(locale, theme, *viewport, route)
+            ensure_header_contract(web, locale, route, theme, viewport)
             if mode == 'error':
                 submit_and_wait_error(web)
             elif mode == 'top':
@@ -417,6 +664,7 @@ with tempfile.TemporaryFile(mode='w+') as log:
         work_metrics = {}
         for locale, route, viewport, theme, name in (WORK_CASES if 'work' in groups else []):
             window, web = open_page(locale, theme, *viewport, route)
+            ensure_header_contract(web, locale, route, theme, viewport)
             scroll_mode(web, 'top')
             metrics = page_metrics(web, 'work')
             work_metrics[name] = metrics
@@ -431,6 +679,7 @@ with tempfile.TemporaryFile(mode='w+') as log:
         about_text = {}
         for locale, route, viewport, theme, name in (ABOUT_CASES if 'about' in groups else []):
             window, web = open_page(locale, theme, *viewport, route)
+            ensure_header_contract(web, locale, route, theme, viewport)
             scroll_mode(web, 'top')
             metrics = page_metrics(web, 'about')
             about_text[name] = metrics
