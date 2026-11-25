@@ -60,3 +60,8 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: QA registry and reference guards
+        run: |
+          npm run qa:validate
+          npm run verify:reference
