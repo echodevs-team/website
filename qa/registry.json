@@ -146,9 +146,69 @@
       "timeoutMs": 1800000,
       "optIn": true,
       "requiresPath": [
-        ".local/dev-pg/app.env"
+        "node_modules/@embedded-postgres/linux-x64/native/bin/initdb"
       ],
-      "note": "Development PostgreSQL only. Never point this at production or shared data."
+      "note": "Creates its own disposable embedded PostgreSQL cluster under .local; never points at a supplied or shared database."
+    },
+    "ci-workflow": {
+      "command": "node scripts/audit-ci-workflow.ts",
+      "timeoutMs": 120000,
+      "note": "Line-oriented review of the single workflow: pinned action SHAs, contents: read only, exact Node/npm pins matching engines and packageManager, per-job timeout, no pull_request_target, no expression interpolation or fail-open in run blocks, and required qa:validate plus verify:reference steps. No YAML dependency, no network."
+    },
+    "secrets": {
+      "command": "node scripts/audit-secrets.ts",
+      "timeoutMs": 300000,
+      "note": "Read-only scan of tracked files; additionally scans .next/static when a build exists and reports the scan as skipped when it does not. Findings name rule, path and line only, never the matched text."
+    },
+    "privacy-parity": {
+      "command": "npx vitest run tests/unit/privacy-parity.test.ts",
+      "timeoutMs": 300000,
+      "note": "Static claim-to-code parity for the FA/EN/AR privacy disclosure; no build, browser or database."
+    },
+    "a11y-dom": {
+      "command": "node scripts/audit-documents.ts --check=a11y",
+      "timeoutMs": 600000,
+      "requiresPath": [
+        ".next/BUILD_ID"
+      ],
+      "note": "Starts its own production server on a random loopback port, crawls the 27 localized documents with jsdom and stops the whole process group afterwards. No browser and no remote origin."
+    },
+    "a11y-contrast": {
+      "command": "npx vitest run tests/unit/tokens.test.ts",
+      "timeoutMs": 300000,
+      "note": "Contrast computed from the declared token palette in both themes, including modeled glass surfaces; not a rendered-pixel measurement."
+    },
+    "a11y-motion": {
+      "command": "npx vitest run tests/unit/a11y-motion.test.ts",
+      "timeoutMs": 300000,
+      "note": "Static reduced-motion contract over src/styles and the animated backdrop component; no browser emulation."
+    },
+    "analytics": {
+      "command": "node scripts/audit-documents.ts --check=analytics",
+      "timeoutMs": 600000,
+      "requiresPath": [
+        ".next/BUILD_ID"
+      ],
+      "note": "Same document crawl, asserting no analytics, advertising, social or third-party resource in rendered HTML or application source."
+    },
+    "postgres-http": {
+      "command": "npm run test:inquiries -- --http",
+      "timeoutMs": 1800000,
+      "optIn": true,
+      "requiresPath": [
+        ".next/BUILD_ID",
+        "node_modules/@embedded-postgres/linux-x64/native/bin/initdb"
+      ],
+      "note": "Disposable embedded PostgreSQL created under .local/test-pg-* and removed afterwards; then the inquiry integration files plus the real production HTTP route. Never points at a supplied or shared database."
+    },
+    "postgres-operations": {
+      "command": "npm run test:operations",
+      "timeoutMs": 1800000,
+      "optIn": true,
+      "requiresPath": [
+        "node_modules/@embedded-postgres/linux-x64/native/bin/initdb"
+      ],
+      "note": "Disposable embedded PostgreSQL; migration, capability, snapshot/restore, erasure and cleanup tooling only. No build or browser."
     }
   },
   "tests": [
@@ -1036,6 +1096,246 @@
       "releaseRelevant": true,
       "gate": "owner",
       "watch": []
+    },
+    {
+      "id": "CI-WORKFLOW-INTEGRITY",
+      "title": "CI workflow stays pinned, read-only and gated",
+      "category": "build",
+      "type": "automated",
+      "suite": "ci-workflow",
+      "milestones": [
+        "ECHO-QA01",
+        "ECHO-603"
+      ],
+      "locales": [],
+      "expected": "The workflow pins every action to a 40-character commit SHA, declares contents: read with no job-level elevation, pins Node and npm to the exact versions the manifest requires and proves them at runtime, sets a job timeout, never interpolates expressions into a run block, never swallows a failure, disables persisted checkout credentials and runs the QA registry and reference-integrity guards. Any violation names the rule and line.",
+      "evidence": "Command output listing rule, line and detail, or the PASS summary line.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        ".github/**",
+        "package.json",
+        "scripts/audit-ci-workflow.ts"
+      ]
+    },
+    {
+      "id": "SECRETS-HYGIENE-SCAN",
+      "title": "No credential material in tracked files or built output",
+      "category": "security",
+      "type": "automated",
+      "suite": "secrets",
+      "milestones": [
+        "ECHO-QA01",
+        "ECHO-603"
+      ],
+      "locales": [],
+      "expected": "No private key block, key or keystore file, credentialed database URL, provider token, inline bearer/basic credential or tracked .env file (other than .env.example) exists in the tracked tree, and no value from the local environment file reappears in the built client output. The report contains no matched value.",
+      "evidence": "Command output with the scanned file counts and the build-output status; never a matched value.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        ".github/**",
+        ".gitignore",
+        ".env.example",
+        "package.json",
+        "package-lock.json",
+        "src/**",
+        "public/**",
+        "scripts/**",
+        "tests/**",
+        "db/**",
+        "docs/**"
+      ]
+    },
+    {
+      "id": "PRIVACY-DISCLOSURE-PARITY",
+      "title": "Privacy disclosure matches implemented behavior",
+      "category": "security",
+      "type": "automated",
+      "suite": "privacy-parity",
+      "milestones": [
+        "ECHO-406",
+        "ECHO-606",
+        "ECHO-QA01"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Each reviewed claim in all three locales is still present and still true of the code: no analytics dependency or host, no automatic inquiry-deletion job, insert-only application grant, budget accepted by the API but absent from the public form, description bounds 20-5000, 32 KiB body cap, homepage/contact-only source page, the echo_locale and echo_theme preference keys and a one-year cookie lifetime. Copy-only or code-only divergence fails.",
+      "evidence": "Vitest summary and assertion names; the claim table in the test is the review record.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "db/**",
+        ".github/**",
+        "package.json",
+        "scripts/local-postgres.mjs",
+        "scripts/audit-documents.ts",
+        "tests/unit/privacy-parity.test.ts"
+      ]
+    },
+    {
+      "id": "A11Y-DOM-CONTRACT",
+      "title": "Server-rendered accessibility contract on all 27 documents",
+      "category": "accessibility",
+      "type": "automated",
+      "suite": "a11y-dom",
+      "milestones": [
+        "ECHO-601",
+        "ECHO-QA01"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Every localized document has the correct lang and dir, exactly one h1 and one main#main that is programmatically focusable, no duplicate ids, no positive tabindex, a resolvable skip link placed before the header, an accessible name on every labelled control, link, button and form, an alt/aria-hidden policy for images and graphics, resolvable aria references and a live status region for the inquiry form. Client-only error markup is covered by the inquiry form unit test, not this crawl.",
+      "evidence": "Command output listing rule, path and detail, or the PASS line with the 27-document count.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "public/**",
+        "scripts/audit-documents.ts",
+        "next.config.ts"
+      ]
+    },
+    {
+      "id": "A11Y-CONTRAST-TOKENS",
+      "title": "Declared palette meets AA contrast in both themes",
+      "category": "accessibility",
+      "type": "automated",
+      "suite": "a11y-contrast",
+      "milestones": [
+        "ECHO-601",
+        "ECHO-QA01"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Every text, muted and action role reaches at least 4.5:1 on the declared background and surface roles in light and dark themes, focus and control borders reach at least 3:1, filled action states keep on-action text legible, and text stays readable over the modeled glass surfaces. Computed from src/styles tokens, not from rendered pixels.",
+      "evidence": "Vitest summary naming the failing role pair when it fails.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/styles/**",
+        "tests/unit/tokens.test.ts"
+      ]
+    },
+    {
+      "id": "A11Y-REDUCED-MOTION",
+      "title": "Decorative motion is optional",
+      "category": "accessibility",
+      "type": "automated",
+      "suite": "a11y-motion",
+      "milestones": [
+        "ECHO-601",
+        "ECHO-QA01"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "No motion-bearing transition, animation or smooth scroll applies outside a prefers-reduced-motion gate without a reduce override for the same selector; content gated behind no-preference has a reduce counterpart; the backdrop checks the media query before starting, stops on a runtime change and server-renders a static fallback. A fixture proves the rule fails on a removed override, so the shipped files are not parsed vacuously.",
+      "evidence": "Vitest summary plus the fixture-regression assertion.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/styles/**",
+        "src/components/**",
+        "tests/unit/a11y-motion.test.ts"
+      ]
+    },
+    {
+      "id": "PG-INQUIRY-HTTP-E2E",
+      "title": "Inquiry persists through the real HTTP route exactly once",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-http",
+      "milestones": [
+        "ECHO-202",
+        "ECHO-204",
+        "ECHO-208"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Against a disposable database and the production build: a valid POST returns 201 and exactly one committed row with the submitted values; a replayed key returns 200 with the same reference and still one row; a cross-site or origin-less request is refused; wrong content type, oversized body and malformed or invalid bodies return 415/413/400 with zero rows; five concurrent identical submissions create one inquiry; the throttle returns 429 with retry-after and no row; no public readback exists.",
+      "evidence": "Vitest summary for the four integration files, the log privacy check and the command line.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "db/**",
+        "tests/integration/**",
+        "scripts/test-inquiries.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "package.json",
+        "next.config.ts"
+      ]
+    },
+    {
+      "id": "PG-OPERATIONS-RECOVERY",
+      "title": "Migration, capability, restore and erasure tooling",
+      "category": "operations",
+      "type": "automated",
+      "suite": "postgres-operations",
+      "milestones": [
+        "ECHO-204",
+        "ECHO-208",
+        "ECHO-607"
+      ],
+      "locales": [],
+      "expected": "Against a disposable database: migrations apply and verify, drift and checksum mismatch are rejected, snapshot restore into an empty target succeeds, a wrong key or mismatched migration set is refused, erasure dry-run shows the target before a confirmed cascade and refuses while an outer retry is active, cleanup rolls back safely, and unrelated rows are preserved. Capability groups stay least-privilege and no membership is created.",
+      "evidence": "Vitest summary, the log privacy check and the command line.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        "db/**",
+        "tests/integration/**",
+        "scripts/test-inquiries.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "scripts/inquiry-ops.mjs",
+        "scripts/cleanup-submissions.mjs",
+        "scripts/provision-inquiry-roles.mjs",
+        "package.json"
+      ]
+    },
+    {
+      "id": "ANALYTICS-001",
+      "title": "No analytics or third-party tracking with configuration unset",
+      "category": "security",
+      "type": "automated",
+      "suite": "analytics",
+      "milestones": [
+        "ECHO-603",
+        "ECHO-606"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "With analytics configuration unset, none of the 27 documents contains an analytics script, beacon, pixel, inline tracker marker or external advertising/social resource, and application source plus dependencies reference no analytics provider. This proves absence, not that a future opt-in implementation is correct.",
+      "evidence": "Command output listing rule and path, or the PASS line with the 27-document count.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "public/**",
+        "package.json",
+        "scripts/audit-documents.ts"
+      ]
     }
   ]
 }
