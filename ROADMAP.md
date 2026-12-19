@@ -1,6 +1,6 @@
 # Echo Devs — Agent-Executable Roadmap
 
-**Version:** 1.8 · **Status:** Approved HTML fidelity governs implementation. Foundation/homepage browser and hosted CI gates remain open. P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.**
+**Version:** 1.8 · **Status:** Approved HTML fidelity governs implementation. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.**
 **Source of truth:** `SCOPE.md`. **Operating rules:** `AGENTS.md`.  
 **Progress:** Mark `[x]` only with verified acceptance evidence. Record concise verification in task notes/reports. Agents may create focused local commits for completed, verified changes; they must never push. Git commits are review evidence, not completion requirements.
 
@@ -104,7 +104,7 @@ P0 is **not fully signed off**; its remaining browser gate has a narrow owner ex
 
 - [x] **ECHO-101 [P1]** Scaffold minimal Next.js App Router + TypeScript app, package lock, `.env.example`, README local commands. **Accept:** cold install and production build reproducible.
 - [x] **ECHO-102 [P1]** Establish folder boundaries: app routes, components, content, i18n, validation, DB, tests. **Accept:** simple structure documented; no premature abstractions.
-- [ ] **ECHO-103 [P1]** Add basic CI pipeline: lint, typecheck, unit tests, build. **Accept:** intentional lint/type failure breaks CI.
+- [x] **ECHO-103 [P1]** Add basic CI pipeline: lint, typecheck, unit tests, build. **Accept:** intentional lint/type failure breaks CI.
 - [x] **ECHO-104 [P1]** Create semantic design tokens for Coral & Charcoal light/dark and typography scales. **Accept:** no hard-coded one-off theme duplication in new primitives; key colors contrast-tested.
 - [ ] **ECHO-105 [P1]** Build accessible shared Button, Link, Field, Container, SectionHeading, Card, Header, Footer; avoid unnecessary design-system framework. **Accept:** keyboard and visual states demonstrated.
 - [x] **ECHO-106 [P1]** Implement locale URL skeleton and basic dictionaries; default `fa` assumption documented. **Accept:** route-specific `lang`/`dir`, route-safe locale links.
@@ -122,16 +122,22 @@ P0 is **not fully signed off**; its remaining browser gate has a narrow owner ex
 
 ### ECHO-103 evidence — 2026-11-04 (updated 2026-12-19)
 
-**PARTIAL (implementation/local verification complete; hosted GitHub Actions runs on `main` and PR #1 pass, hosted observation of the failure-propagation step added on `feat/echo-103-ci` pending).** Checkbox remains unchecked until the hosted run for that step is observed and recorded.
+**DONE (local and hosted verification complete).** Checked on 2026-12-19 after observing GitHub Actions `CI` run `50546043718` (job `155964330043`) at commit `5bd815130bf1959a3b74c3656bcd87a9c026d69e` on `feat/echo-103-ci`:
+
+- Hosted run completed **success**; step 8 `Failure propagation check` logged `PASS negative lint: exit 1, expected @typescript-eslint/no-explicit-any` and `PASS negative typecheck: exit 2, expected TS2322`, and all jobs steps 1–11 (checkout, Node/npm guards, locked install, ESLint, TypeScript, failure propagation, unit tests, production build, QA/reference guards) succeeded. No disposable failing branch or PR was created; the deliberate fixtures run inside the passing CI job.
+- Focused clean-tree QA at `5bd8151`: `BUILD`, `LINT`, `REFERENCE-INTEGRITY`, `TYPECHECK`, `UNIT-SUITE` all **PASS** (41 files / 455 tests), recorded in `qa/results/automated.jsonl` (commit `02a345c`).
+- Hosted runs also pass on `main`/PR #1: `8ad7b9a` run `50541985294`; `ea413d8` runs `50460113678` and `50463306246`; `f810c0e` run `46597202724`, including the `qa:validate`/`verify:reference` guards added at `9afc551`.
+- `scripts/check-ci-failures.mjs` was also re-run locally: PASS (lint exit 1 `@typescript-eslint/no-explicit-any`; typecheck exit 2 `TS2322`; disposable copy removed). `node scripts/audit-ci-workflow.ts` PASS. Full details in `docs/CI.md`.
+
+Original implementation evidence (2026-11-04):
 
 - Added `.github/workflows/ci.yml`: one Ubuntu 24.04 job for branch push/PR/manual dispatch; Node 24.21.0 + bundled npm 11.19.0 guards; locked install with lifecycle scripts disabled, lint, typecheck, unit tests, production build. Official actions pinned to reviewed commit SHAs; npm-download cache, contents:read only, timeout/concurrency, no credentials persisted, custom secrets, artifact uploads, deploys or external services.
 - All five CI commands **PASS locally** in CI environment: install (409 packages), ESLint, typecheck, six unit tests and production build. Existing ESLint deprecation/global-not-found warnings are not newly introduced changes.
 - Disposable-copy negative checks **PASS**: lint exits 1 with no-explicit-any, typecheck exits 2 with TS2322. Temporary copy removed; no fixtures or application edits left behind. No workflow step suppresses failure.
 - YAML parsed and SchemaStore GitHub workflow schema validated using existing js-yaml/Ajv; targeted trigger/permission/SHA/version/cache/command checks pass. Ajv emitted draft-07 $ref-sibling warnings; actionlint unavailable. This is local structural validation, not the GitHub runner/expression evaluator.
 - Build/dependency outputs are ignored and not tracked/staged. Package/lockfile, application, prototype and visual design unchanged. Exact verification/security notes: `docs/CI.md`.
-- **2026-12-19 update:** hosted `CI` runs pass on `8ad7b9a` (`50541985294`), `ea413d8` (`50460113678`, `50463306246`) and `f810c0e` (`46597202724`), including `qa:validate`/`verify:reference` added at `9afc551`. `feat/echo-103-ci` adds `node scripts/check-ci-failures.mjs` as a blocking workflow step; `TMPDIR=/tmp/opencode node scripts/check-ci-failures.mjs` PASS locally (lint exit 1 `@typescript-eslint/no-explicit-any`; typecheck exit 2 `TS2322`; disposable copy removed) and `node scripts/audit-ci-workflow.ts` PASS. `tests/standalone/inquiry-hosted.test.mjs` hosted coverage is outside this task and registered as ECHO-211.
 
-Next: observe the hosted run for `feat/echo-103-ci` and record its run ID before marking ECHO-103 complete; then ECHO-211 (standalone hosted-inquiry test in CI) or owner-side browser gates, subject to fresh authorization.
+`tests/standalone/inquiry-hosted.test.mjs` hosted coverage was outside this task's scope and is registered as **ECHO-211** (P2). Next recommendation: ECHO-211 or owner-side browser gates, subject to fresh authorization.
 
 ### ECHO-104/105 evidence — 2026-11-04
 

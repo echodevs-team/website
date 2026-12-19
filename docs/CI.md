@@ -1,6 +1,6 @@
 # ECHO-103 — CI foundation
 
-2026-11-04; updated 2026-12-19. **Implementation and local verification complete; hosted acceptance pending observation of the failure-propagation step added on this branch.** This report does not claim a hosted result before it is observed. No application, architecture, visual, prototype, package-script or lockfile changes.
+2026-11-04; updated 2026-12-19. **DONE — implementation, local verification and hosted acceptance are complete.** GitHub Actions `CI` run `50546043718` (job `155964330043`) on `feat/echo-103-ci` at `5bd815130bf1959a3b74c3656bcd87a9c026d69e` completed **success**, including the hosted failure-propagation step with intentional lint exit 1 and typecheck exit 2. No application, architecture, visual, prototype, package-script or lockfile changes were made by ECHO-103.
 
 ## Workflow
 
@@ -56,10 +56,15 @@ The repository remote is `https://github.com/echodevs-team/website.git`. Observe
 - `ea413d85b7e09c1596613ef378002f97ae510708` (PR #1 head): push run `50460113678` and pull_request run `50463306246` — both completed / success.
 - `f810c0ee977259c454e1288ac98aad58c7b75734` (`main` before PR #1): push run `46597202724` — completed / success.
 
-Hosted verification of the failure-propagation step added on `feat/echo-103-ci` is pending push/observation. No disposable failing branch or PR was created; the deliberate lint/type fixtures run inside the successful CI job through `scripts/check-ci-failures.mjs`.
+Hosted verification of the failure-propagation step was observed on `feat/echo-103-ci`:
+
+- `5bd815130bf1959a3b74c3656bcd87a9c026d69e` (`ci(ECHO-103): wire failure propagation check into CI`): push run `50546043718`, job `155964330043` — completed / **success**. Steps 1–11 all succeeded: checkout, Node/npm setup and version guards, locked install, ESLint, TypeScript, **Failure propagation check**, unit tests, production build, QA registry and reference guards. The hosted step log records `PASS negative lint: exit 1, expected @typescript-eslint/no-explicit-any` and `PASS negative typecheck: exit 2, expected TS2322`.
+- Focused clean-tree QA at `5bd8151`: `BUILD`, `LINT`, `REFERENCE-INTEGRITY`, `TYPECHECK` and `UNIT-SUITE` (41 files / 455 tests) all PASS; records appended to `qa/results/automated.jsonl` and committed as `02a345c`.
+
+No disposable failing branch or PR was created; the deliberate lint/type fixtures run inside the passing CI job through `scripts/check-ci-failures.mjs`.
 
 ## Files / stopping point
 
-Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, and post-merge tracking was reconciled. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103.
+Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, post-merge tracking was reconciled, hosted run `50546043718` was observed and ECHO-103 was marked complete. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103.
 
-`tests/standalone/inquiry-hosted.test.mjs` remains outside ECHO-103's basic pipeline scope and is registered separately as ECHO-211 in `ROADMAP.md`. Next implementation recommendation after hosted verification: ECHO-211 (hosted CI coverage for the standalone inquiry test), subject to fresh authorization. Suggested commit message: `ci(ECHO-103): verify CI failure propagation hosted`.
+`tests/standalone/inquiry-hosted.test.mjs` remains outside ECHO-103's basic pipeline scope and is registered separately as ECHO-211 in `ROADMAP.md`. Next implementation recommendation: ECHO-211 (hosted CI coverage for the standalone inquiry test), or owner-side browser acceptance gates, subject to fresh authorization.

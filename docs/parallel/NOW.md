@@ -10,10 +10,14 @@
 > change lane states, estimates or approvals: D2/D3/D4, E1a/E2/E3/E4,
 > ECHO-603/606/607/702/703/705 and G1 remain BLOCKED/PARTIAL. Hosted CI has
 > completed successfully on `main` (`8ad7b9a` push run `50541985294`; earlier
-> runs `46597202724`, `44535642677`, `43871539440`, `43756483503`); the added
-> hosted failure-propagation step is being verified on `feat/echo-103-ci`, and
-> the standalone inquiry test is registered separately as ECHO-211 and is not
-> yet in CI. Separately, ECHO-109 remains isolated and uncommitted on
+> runs `46597202724`, `44535642677`, `43871539440`, `43756483503`). On
+> `feat/echo-103-ci`, hosted run `50546043718` (job `155964330043`, commit
+> `5bd8151`) passed with the failure-propagation step executing deliberate lint
+> exit 1 / typecheck exit 2, completing ECHO-103; focused clean-tree QA at
+> `5bd8151` recorded five PASS results (`BUILD`, `LINT`, `REFERENCE-INTEGRITY`,
+> `TYPECHECK`, `UNIT-SUITE` 455 tests; status 12 PASS / 0 FAIL / 1 BLOCKED /
+> 7 STALE / 11 NOT_RUN). The standalone inquiry test is registered separately
+> as ECHO-211 and is not yet in CI. Separately, ECHO-109 remains isolated and uncommitted on
 > `b1/echo-109-homepage-compare` (two modified files: mobile hero
 > inset/intrinsic CTA sizing plus regression test; reported
 > build/lint/typecheck/456 tests and browser comparison evidence captured;
@@ -95,10 +99,12 @@ dated to their stated revisions; recompute QA01 rather than assuming freshness.
   gap against a hard kill. The registry proposal itself was merged into a copy
   and validates as **41 tests / 25 suites / 41 unique ids**, no collisions.
 - **Registration and official revalidation are pending, not done.**
-  `qa/registry.json`, `qa/results/**` and `qa/evidence/**` are unchanged. The 10
+  `qa/registry.json` and `qa/evidence/**` are unchanged. The 10
   approved definitions and their 10 suites remain a proposal; the budgets stay
   PROPOSED and unapproved; `PG-INQUIRY-INTEGRATION` is still NOT_RUN in QA01 even
-  though its disposable-database suite passes. `CI-WORKFLOW-INTEGRITY` is still
+  though its disposable-database suite passes. `qa/results/automated.jsonl` now
+  contains the 2026-12-19 focused automated run at `5bd8151` (`BUILD`, `LINT`,
+  `REFERENCE-INTEGRITY`, `TYPECHECK`, `UNIT-SUITE` all PASS). `CI-WORKFLOW-INTEGRITY` is still
   unregistered; the two steps the guard requires (`qa:validate` and
   `verify:reference`) were added to the workflow at `9afc551`, and
   `node scripts/audit-ci-workflow.ts` now passes locally, but registration stays
@@ -180,10 +186,11 @@ an agent-produced review would be a fabricated acceptance record.
   operator, retention and backup blockers listed under CURRENT.
 - **E1a–E4:** A5, the D1 §4 contract (satisfied), A6 origin and explicit
   external-action authorization for provisioning, staging, TLS, secrets and
-  hosted CI verification. The signed ingress component and managed-database
+  broader hosted/staging verification. The signed ingress component and managed-database
   operator path are now merged preparatory code (`8ad7b9a`), not purchase or
   staging approvals. The `qa:validate` and `verify:reference` CI steps required
-  by the guard were added at `9afc551`; E4 still needs migration/deploy/rollback,
+  by the guard were added at `9afc551`; hosted failure propagation passed in run
+  `50546043718` (completing ECHO-103). E4 still needs migration/deploy/rollback,
   environment and broader hosted/staging checks.
 - **F2:** B2, C1, D3 and C5 fixes must land before final human acceptance; F2a is
   satisfied, but the assistive-technology, native-language and cross-engine

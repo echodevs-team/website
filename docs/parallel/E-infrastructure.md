@@ -3,9 +3,9 @@
 Reviewed 2026-11-15 at `d84a17a` (D1 integrated; E1a's D1 prerequisite is
 satisfied); status reconciled 2026-12-19 after PR #1 merge (`8ad7b9a`). No
 deployed staging/hosting acceptance is evidenced. Hosted CI runs succeed on
-`main` and PR #1 with the QA/reference guards; hosted verification of the
-failure-propagation step added on `feat/echo-103-ci` is pending observation.
-Keep the safe repository inventory separate from
+`main` and PR #1 with the QA/reference guards, and ECHO-103's hosted
+failure-propagation verification passed in run `50546043718` on
+`feat/echo-103-ci` (commit `5bd8151`). Keep the safe repository inventory separate from
 purchasing/provisioning or remote operations. D1's host contract is
 [`docs/parallel/handoffs/D1.md`](handoffs/D1.md) §4 and must be consumed by E1a.
 
@@ -15,7 +15,7 @@ purchasing/provisioning or remote operations. D1's host contract is
 | E1a | Select owner-approved target and specify ingress/DB/CI/access contract | E1, A5, D1 | 2–3 | BLOCKED | D1 satisfied: use the §4 hard/optional contract (Node runtime, PostgreSQL ≥17 + TLS, signed ingress and edge limits, secret inventory, off-host backups, operator access, logging). E1 satisfied: consumes its §3 constraints, §4 option shapes, §6 CI gap list and §7 ingress requirement. **Still blocked on A5/D4**: owner approval of architecture, provider, country/region, monthly ceiling, account/payment owner and operator identities. Portable Node runtime plus private PostgreSQL required; local-only ops limitation must be resolved before provisioning. **2026-12-19:** hosted-inquiry staging candidate merged to `main` via PR #1 (`8ad7b9a`) is preparatory code only, not target/provider approval | A6, E2, D2 |
 | E2 | Approved private staging, isolated synthetic DB, secrets/TLS and origin configuration | E1a, A6 | 10–16 | BLOCKED | ECHO-702 not implemented/accepted. Requires explicit external-action permission, no non-loopback service in this VM, no production secrets imported. Staging remains noindex/intake private. **2026-12-19:** merged `staging/hosted-inquiries` candidate (PR #1 / `8ad7b9a`) adds ingress/TLS/readback code and runbook, but no staging lease, origin, secrets, Runflare route/peer contract or deployment was approved or verified; E2 stays BLOCKED | D3, E3, H3, C5 |
 | E3 | Host health/log redaction/alerts, cleanup scheduler and backup monitoring | E2, A3 | 6–10 | BLOCKED | No staging operational evidence; D1 HC-L1–L5 and HC-B1–B7 define the required controls. E implements host scheduling/config, D owns data cleanup semantics; provider log retention must be approved | E4, D4 |
-| E4 | Hosted CI negative checks, migration/deploy/rollback and environment acceptance | E3 | 6–10 | BLOCKED | ECHO-103 workflow exists (pinned actions, locked install, lint/type/unit/build) and now includes `qa:validate`/`verify:reference` from `9afc551`; hosted runs succeed on `main` (`8ad7b9a`, run `50541985294`) and PR #1. The failure-propagation step added on `feat/echo-103-ci` is pending hosted observation; broader migration/deploy/rollback, environment acceptance and ECHO-607/702 staging restore/rollback remain unproved | A4, F3, H4, G1, G3, G4 |
+| E4 | Hosted CI negative checks, migration/deploy/rollback and environment acceptance | E3 | 6–10 | BLOCKED | ECHO-103 workflow exists (pinned actions, locked install, lint/type/unit/build) and includes `qa:validate`/`verify:reference` from `9afc551`; hosted runs succeed on `main` (`8ad7b9a`, run `50541985294`) and PR #1. Hosted failure-propagation verification passed in run `50546043718` (commit `5bd8151`, step log lint exit 1 / typecheck exit 2), completing ECHO-103; broader migration/deploy/rollback, environment acceptance and ECHO-607/702 staging restore/rollback remain unproved | A4, F3, H4, G1, G3, G4 |
 
 ## Ownership / approvals
 
