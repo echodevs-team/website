@@ -224,7 +224,7 @@ Estimates exclude waiting, infrastructure costs and monitoring elapsed time.
 
 | ID | Scope / remaining deliverable | Exact dependencies | Hours | State | Evidence / acceptance still needed | Unlocks |
 |---|---|---|---:|---|---|---|
-| G1 | Integrated staging: site, secure inquiry and approved analytics | B4, C5, D4, E4, F3, H4 | 4–7 | BLOCKED | Synthetic browser→DB/replay/failure/analytics proof on one clean RC, no real users | G2 |
+| G1 | Integrated staging: site, secure inquiry and approved analytics | B4, C5, D4, E4, F3, H4 | 4–7 | BLOCKED | Synthetic browser→DB/replay/failure/analytics proof on one clean RC, no real users. **2026-12-19:** unmerged hosted-inquiry staging candidate is undeployed and does not satisfy G1 | G2 |
 | G2 | Explicit owner/legal release approval at exact RC | A4, G1, F4 | 2–4 | BLOCKED | Current QA release gates and written decision; no safety gate waived by aggregate PASS | G3 |
 | G3 | Separately authorized production deploy, controlled inquiry/indexing enablement | G2, D4, E4, C5, H4 | 3–5 | BLOCKED | ECHO-703/704/705: TLS, approved origins, live controlled TEST readback/cleanup, public/search checks; no automatic env flip | G4 |
 | G4 | Production smoke, recovery proof, operator handoff and monitoring ownership | G3, D5, E4 | 4–7 | BLOCKED | ECHO-706 launch/rollback version, synthetic test cleanup, backup/recovery and first-week checklist | — |
