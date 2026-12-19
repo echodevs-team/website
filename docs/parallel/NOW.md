@@ -1,26 +1,37 @@
 # NOW — current execution, not authorization
 
-> **2026-12-19 staging-candidate addendum (not integrated):** Branch
-> `staging/hosted-inquiries` (base `f810c0e`) carries an unmerged staging-only
-> hosted-inquiry candidate (`docs/INQUIRY-HOSTED-STAGING.md`): optional
-> managed-TLS DB/readback, reader-only operator mode, signed ingress and
+> **2026-12-19 post-merge addendum:** PR #1 merged `staging/hosted-inquiries`
+> (base `f810c0e`) into `main` as `8ad7b9a323113afde80caae8ed1ae64f78f73e9a`
+> with the candidate tree unchanged. The integrated hosted-inquiry staging
+> candidate (`docs/INQUIRY-HOSTED-STAGING.md`) adds optional managed-TLS
+> DB/readback, reader-only operator mode, signed ingress and
 > standalone/local-fixture validation. It is not deployed, leaves
-> `INQUIRIES_ENABLED=false`, records no QA acceptance PASS, and does not change
-> lane states, estimates or approvals: D2/D3/D4, E1a/E2/E3/E4,
-> ECHO-603/606/607/702/703/705 and G1 remain BLOCKED/PARTIAL. Separately,
-> ECHO-109 remains isolated and uncommitted on `b1/echo-109-homepage-compare`
-> (two modified files: mobile hero inset/intrinsic CTA sizing plus regression
-> test; reported build/lint/typecheck/456 tests and browser comparison evidence
-> captured; residual runtime frame-height difference pending review; owner
-> visual acceptance pending; no QA acceptance PASS; not merged). No ECHO-109
-> worktree was modified, and no lane/QA/owner record was otherwise changed.
+> `INQUIRIES_ENABLED=false`, records no staging QA acceptance PASS, and does not
+> change lane states, estimates or approvals: D2/D3/D4, E1a/E2/E3/E4,
+> ECHO-603/606/607/702/703/705 and G1 remain BLOCKED/PARTIAL. Hosted CI has
+> completed successfully on `main` (`8ad7b9a` push run `50541985294`; earlier
+> runs `46597202724`, `44535642677`, `43871539440`, `43756483503`); the added
+> hosted failure-propagation step is being verified on `feat/echo-103-ci`, and
+> the standalone inquiry test is registered separately as ECHO-211 and is not
+> yet in CI. Separately, ECHO-109 remains isolated and uncommitted on
+> `b1/echo-109-homepage-compare` (two modified files: mobile hero
+> inset/intrinsic CTA sizing plus regression test; reported
+> build/lint/typecheck/456 tests and browser comparison evidence captured;
+> residual runtime frame-height difference pending review; owner visual
+> acceptance pending; no QA acceptance PASS; not merged). No ECHO-109 worktree
+> was modified, and no lane/owner acceptance record was otherwise changed.
 
 Reviewed **2026-11-23**, planning baseline **`59376c5`**; implementation/QA
 baseline **`cd29dbe31304020b6fac0d809711beedba67b1bc`** (C1a accepted and
-integrated; the application source is unchanged since `88d123f` and no QA record
-was touched). Planning-only changes do not complete development tasks. Recompute
+integrated). Planning-only changes do not complete development tasks. Recompute
 after each accepted change using
 [the coordinator refresh procedure](README.md#repeatable-coordinator-refresh).
+**Post-merge reconciliation 2026-12-19:** `origin/main` is `8ad7b9a` (PR #1
+integrated managed-TLS client/operator readback, signed ingress, standalone
+tests and runbook); the application source now includes `src/lib/db/client.ts`,
+`src/lib/db/managed-tls.mjs` and the inquiry scripts, superseding the
+"unchanged since `88d123f`" historical note. Verification bullets below remain
+dated to their stated revisions; recompute QA01 rather than assuming freshness.
 
 ## CURRENT
 
@@ -87,9 +98,11 @@ after each accepted change using
   `qa/registry.json`, `qa/results/**` and `qa/evidence/**` are unchanged. The 10
   approved definitions and their 10 suites remain a proposal; the budgets stay
   PROPOSED and unapproved; `PG-INQUIRY-INTEGRATION` is still NOT_RUN in QA01 even
-  though its disposable-database suite passes; `CI-WORKFLOW-INTEGRITY` must be
-  registered NOT_RUN, never PASS, until E4 adds `qa:validate` and
-  `verify:reference` to the workflow.
+  though its disposable-database suite passes. `CI-WORKFLOW-INTEGRITY` is still
+  unregistered; the two steps the guard requires (`qa:validate` and
+  `verify:reference`) were added to the workflow at `9afc551`, and
+  `node scripts/audit-ci-workflow.ts` now passes locally, but registration stays
+  pending the coordinator batch and must not be replaced with a fabricated PASS.
 - QA01 is authoritative at `cd29dbe`: **7 PASS / 0 FAIL / 1 BLOCKED /
   11 STALE / 12 NOT_RUN**. The freshness drop from 14/4 at `d5c78b1` is the
   designed effect of adding files under watched paths: `LINT`, `TYPECHECK`,
@@ -167,9 +180,11 @@ an agent-produced review would be a fabricated acceptance record.
   operator, retention and backup blockers listed under CURRENT.
 - **E1a–E4:** A5, the D1 §4 contract (satisfied), A6 origin and explicit
   external-action authorization for provisioning, staging, TLS, secrets and
-  hosted CI verification. The signed ingress component and the managed-database
-  operator path are unbuilt work, not purchase decisions. E4 must add the
-  `qa:validate` and `verify:reference` steps the new CI guard requires.
+  hosted CI verification. The signed ingress component and managed-database
+  operator path are now merged preparatory code (`8ad7b9a`), not purchase or
+  staging approvals. The `qa:validate` and `verify:reference` CI steps required
+  by the guard were added at `9afc551`; E4 still needs migration/deploy/rollback,
+  environment and broader hosted/staging checks.
 - **F2:** B2, C1, D3 and C5 fixes must land before final human acceptance; F2a is
   satisfied, but the assistive-technology, native-language and cross-engine
   capability is still missing.
