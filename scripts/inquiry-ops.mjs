@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import pg from "pg";
+import { managedTlsOptions } from "../src/lib/db/managed-tls.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const local = resolve(root, ".local");
@@ -80,20 +81,37 @@ async function readPrivate(path) {
 async function connect(role) {
   const configured = process.env[envNames[role]];
   if (!configured) throw new Error("Dedicated credential required");
-  const url = new URL(configured);
-  const socket = url.searchParams.get("host");
-  if (!["postgres:", "postgresql:"].includes(url.protocol) || !socket || !socket.startsWith(local + sep) || !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) throw new Error("Private local socket required");
-  const actual = await realpath(socket);
-  if (!actual.startsWith(local + sep) || (await stat(actual)).mode & 0o077) throw new Error("Unsafe socket directory");
-  const client = new pg.Client({ connectionString: configured, connectionTimeoutMillis: 3000,
+  let connection;
+  const managed = process.env.INQUIRY_OPERATOR_MODE === "managed-tls";
+  if (managed) {
+    if (role !== "reader") throw new Error("Managed TLS supports readback only");
+    connection = managedTlsOptions(configured, {
+      host: process.env.INQUIRY_DB_TLS_HOST, caFile: process.env.INQUIRY_DB_TLS_CA_FILE,
+    });
+    connection.options = "-c default_transaction_read_only=on -c search_path=pg_catalog,public";
+  } else {
+    if (process.env.INQUIRY_OPERATOR_MODE) throw new Error("Unsupported operator connection mode");
+    const url = new URL(configured);
+    const socket = url.searchParams.get("host");
+    if (!["postgres:", "postgresql:"].includes(url.protocol) || !socket || !socket.startsWith(local + sep) || !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) throw new Error("Private local socket required");
+    const actual = await realpath(socket);
+    if (!actual.startsWith(local + sep) || (await stat(actual)).mode & 0o077) throw new Error("Unsafe socket directory");
+    connection = { connectionString: configured };
+  }
+  const client = new pg.Client({ ...connection, connectionTimeoutMillis: 3000,
     statement_timeout: 5000, lock_timeout: 2000, idle_in_transaction_session_timeout: 10000 });
   await client.connect();
   try {
     const identity = (await client.query(`SELECT r.rolsuper,r.rolcreatedb,r.rolcreaterole,r.rolbypassrls,
       pg_has_role(current_user,$1,'USAGE') AS authorized,
-      pg_get_userbyid(c.relowner)=current_user AS owns_data
+      pg_get_userbyid(c.relowner)=current_user AS owns_data,
+      pg_has_role(current_user,c.relowner,'MEMBER') AS can_assume_owner,
+      (has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,MAINTAIN')
+        OR has_any_column_privilege(current_user,c.oid,'INSERT,UPDATE')) AS can_write,
+      current_setting('transaction_read_only') = 'on' AS read_only
       FROM pg_roles r JOIN pg_class c ON c.oid='public.inquiries'::regclass WHERE r.rolname=current_user`, [`echo_inquiry_${role}`])).rows[0];
     if (!identity?.authorized || identity.rolsuper || identity.rolcreatedb || identity.rolcreaterole || identity.rolbypassrls || identity.owns_data) throw new Error("Least-privilege membership required");
+    if (managed && (!identity.read_only || identity.can_assume_owner || identity.can_write)) throw new Error("Read-only login required");
     return client;
   } catch (error) { await client.end(); throw error; }
 }
