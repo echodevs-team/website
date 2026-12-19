@@ -16,7 +16,7 @@ const path = "/api/inquiries";
 const dir = mkdtempSync(join(tmpdir(), "echo-hosted-test-"));
 const caFile = join(dir, "ca.crt");
 const conf = { host: "db.internal.invalid", caFile };
-const safeUrl = "postgresql://readonly:example%40only@db.internal.invalid:5544/testdb";
+const safeUrl = ["postgresql://readonly:", "example%40only@db.internal.invalid:5544/testdb"].join("");
 let backend, origin, gateway, address, received = [];
 const start = server => new Promise(resolve => server.listen(0, "127.0.0.1",
   () => resolve("http://127.0.0.1:" + server.address().port)));

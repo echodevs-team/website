@@ -27,7 +27,7 @@ Validated again on the `staging/hosted-inquiries` branch based on `f810c0e` (202
 - `npm run build`: PASS (35 static pages); `npm run lint`, `npm run typecheck`: PASS; `npm test`: PASS, 41 files / 455 tests.
 - `npm run test:inquiries -- --http`: PASS, 4 files / 40 tests, database log privacy check PASS.
 - `npm run test:operations`: PASS, 1 file / 14 tests, database log privacy check PASS.
-- `node scripts/audit-secrets.ts`: PASS, 272 tracked text files and 13 build output files clean.
+- `node scripts/audit-secrets.ts` (clean tree): PASS, 277 tracked text files and 13 build output files clean.
 - Disposable local PostgreSQL 18.6 TLS fixture (loopback only, synthetic self-signed CA/server certificate, removed afterwards): verified a real `managedTlsOptions` connection with `pg_stat_ssl.ssl = true` as reader, private 0600 `inquiries:ops list` readback, refusal of managed deletion, refusal of a reader login with a column-level write grant, and refusal of host mismatch and non-CA certificate.
 
 No deployment, DNS, Runflare or server-credential change was performed. The deployed browser-to-database flow, real staging certificate/CA, Runflare route/header/trusted-peer contract and staging migrations/readback/cleanup remain unverified; `INQUIRIES_ENABLED` stays `false` until authorized staging checks pass.
