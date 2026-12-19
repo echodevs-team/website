@@ -55,6 +55,9 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
+      - name: Failure propagation check
+        run: node scripts/check-ci-failures.mjs
+
       - name: Unit tests
         run: npm test
 

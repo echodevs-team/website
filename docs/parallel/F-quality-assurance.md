@@ -121,9 +121,12 @@ as a fast-forward to `6262a71`.
 4. **The registry proposal itself is sound.** Merged into a copy of
    `qa/registry.json`, it parses and validates as **41 tests / 25 suites / 41
    unique ids** with no collisions; the shipped registry was not modified.
-5. **The CI failure is preserved, not concealed.** `.github/**` was read-only for
+5. **The CI failure was preserved, not concealed.** `.github/**` was read-only for
    F2a and was not modified. `CI-WORKFLOW-INTEGRITY` must be registered NOT_RUN
-   until E4 adds the two steps; its harness is correct.
+   until E4 adds the two steps; its harness is correct. **Later status
+   (2026-12-19):** the two required steps (`qa:validate`, `verify:reference`) were
+   added to `.github/workflows/ci.yml` at `9afc551`, the guard now exits 0 on the
+   reviewed workflow, and the case remains unregistered with no PASS recorded.
 6. **Residual robustness gap [P].** `tests/integration/inquiry-http.test.ts`
    spawns `next start` without a detached process group, unlike the document
    audit. No child survived any observed run, but a hard kill could leave one.

@@ -1,6 +1,6 @@
 # Hosted inquiry staging candidate
 
-This is a candidate for the existing EchoDevs staging environment, not a production or deployment approval. Leave public intake disabled until the checks below pass. No secrets belong in Git, CLI arguments, URLs shown in tickets, or logs.
+This is a candidate for the existing EchoDevs staging environment, not a production or deployment approval. It was merged into `main` via PR #1 (`8ad7b9a323113afde80caae8ed1ae64f78f73e9a`, 2026-12-19) as undeployed preparatory code; merge is not staging acceptance. Leave public intake disabled until the checks below pass. No secrets belong in Git, CLI arguments, URLs shown in tickets, or logs.
 
 ## Services and trust
 
@@ -20,7 +20,7 @@ This is a candidate for the existing EchoDevs staging environment, not a product
 
 From a checkout with the patch applied: `node --test tests/standalone/inquiry-hosted.test.mjs`; this covers signing, spoofed headers, proxy trust, bounded bodies and TLS configuration using an isolated backend fixture, not the live site. A separate disposable PostgreSQL 18.6 fixture also validated authenticated CLI list/show and private output, rejection of a TLS downgrade, refusal of remote deletion, and rejection of a reader login with a column-level write grant. The full deployed browser-to-database flow and Runflare ingress are not yet verified.
 
-Validated again on the `staging/hosted-inquiries` branch based on `f810c0e` (2026-12-19):
+Validated again on the `staging/hosted-inquiries` branch based on `f810c0e` (2026-12-19); PR #1 merged that tree unchanged into `main` as `8ad7b9a`:
 
 - `git diff --check`: PASS.
 - `node --test tests/standalone/inquiry-hosted.test.mjs`: PASS, 6/6 tests.
@@ -30,4 +30,4 @@ Validated again on the `staging/hosted-inquiries` branch based on `f810c0e` (202
 - `node scripts/audit-secrets.ts` (clean tree): PASS, 277 tracked text files and 13 build output files clean.
 - Disposable local PostgreSQL 18.6 TLS fixture (loopback only, synthetic self-signed CA/server certificate, removed afterwards): verified a real `managedTlsOptions` connection with `pg_stat_ssl.ssl = true` as reader, private 0600 `inquiries:ops list` readback, refusal of managed deletion, refusal of a reader login with a column-level write grant, and refusal of host mismatch and non-CA certificate.
 
-No deployment, DNS, Runflare or server-credential change was performed. The deployed browser-to-database flow, real staging certificate/CA, Runflare route/header/trusted-peer contract and staging migrations/readback/cleanup remain unverified; `INQUIRIES_ENABLED` stays `false` until authorized staging checks pass.
+No deployment, DNS, Runflare or server-credential change was performed. The deployed browser-to-database flow, real staging certificate/CA, Runflare route/header/trusted-peer contract and staging migrations/readback/cleanup remain unverified; `INQUIRIES_ENABLED` stays `false` until authorized staging checks pass. The standalone test is not yet part of hosted CI; that follow-up is registered separately as ECHO-211.

@@ -1,6 +1,6 @@
 # ECHO-103 — CI foundation
 
-2026-11-04. **Implementation and local verification complete; hosted acceptance pending.** ECHO-103 remains unchecked/PARTIAL because no remote is configured and no GitHub Actions run has occurred. This report does not claim hosted CI passed. No application, architecture, visual, prototype, package-script or lockfile changes.
+2026-11-04; updated 2026-12-19. **DONE — implementation, local verification and hosted acceptance are complete.** GitHub Actions `CI` run `50546043718` (job `155964330043`) on `feat/echo-103-ci` at `5bd815130bf1959a3b74c3656bcd87a9c026d69e` completed **success**, including the hosted failure-propagation step with intentional lint exit 1 and typecheck exit 2. No application, architecture, visual, prototype, package-script or lockfile changes were made by ECHO-103.
 
 ## Workflow
 
@@ -10,23 +10,24 @@
 - Concurrency cancels obsolete runs for the same workflow/PR/ref; no scheduled work or self-hosted runner.
 - Node **24.21.0**, bundled npm **11.19.0**. Official Node release index confirms that pairing; local version guards also pass. No global npm/system installation needed. Keep the pin/guards synchronized with future reviewed runtime upgrades.
 - Official actions resolved from GitHub release/tag metadata and their pinned action manifests reviewed: checkout **v7.0.1** at `3d3c42e5aac5ba805825da76410c181273ba90b1`; setup-node **v7.1.0** at `949feb2413d6458794dcd2491c4babbbce0c15c1`. Both actions use Node 24. No floating tag or extra validation/cache action.
-- setup-node caches **npm downloads** with `package-lock.json` as the dependency key. `npm ci` always runs; neither node_modules nor `.next` is cached/restored. Cache hit/miss behavior itself is not yet observed on GitHub.
-- Steps: version guards, `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then the QA registry and reference guards (`npm run qa:validate`, `npm run verify:reference`) in one multi-line step. Commands use ordinary failure exits and default success dependencies; no continue-on-error, catch/ignore, `|| true` or fail-open wrapping. Explicit Bash shell uses Actions' fail-fast/pipefail behavior. The two guards are ordinary blocking steps, not warnings, and they are reached on every push and `pull_request` run because there is no path filter or extra job condition.
+- setup-node caches **npm downloads** with `package-lock.json` as the dependency key. `npm ci` always runs; neither node_modules nor `.next` is cached/restored.
+- Steps: version guards, `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `node scripts/check-ci-failures.mjs`, `npm test`, `npm run build`, then the QA registry and reference guards (`npm run qa:validate`, `npm run verify:reference`) in one multi-line step. Commands use ordinary failure exits and default success dependencies; no continue-on-error, catch/ignore, `|| true` or fail-open wrapping. Explicit Bash shell uses Actions' fail-fast/pipefail behavior. The guards and the failure-propagation check are ordinary blocking steps, not warnings, and they are reached on every push and `pull_request` run because there is no path filter or extra job condition.
+- `scripts/check-ci-failures.mjs` now runs as a blocking CI step. It copies only an explicit source/config allowlist into its own disposable directory, links the installed dependencies for reads, injects deliberate lint and type errors, and requires the same `npm run lint` / `npm run typecheck` scripts used above to exit nonzero with the expected diagnostics before removing the copy. A passing hosted job therefore proves intentional lint/type failures propagate on the hosted runner, while the preceding lint/typecheck steps remain blocking.
 - `CI=true`, `NEXT_TELEMETRY_DISABLED=1`. No browser/DB/audit-service job or deploy; those are not this task. HTTP smoke remains available locally but is not presented as browser testing.
 
 ## Security choices
 
 Only `contents: read` requested; other workflow token permissions are not elevated. Checkout does not persist credentials, run destructive pre-fetch cleaning or modify global safe-directory config; the job uses a fresh GitHub-hosted runner. No submodule/LFS checkout requested. No custom secrets, registry authentication, OIDC, write permission, artifact upload, privileged command, container/service or external-party notification. The platform's short-lived read token is used only through normal official checkout/setup actions, not copied into shell commands or files by project steps.
 
-No `pull_request_target`, workflow_run privilege bridge or interpolation of untrusted PR text into run scripts. No application code, inquiry data or credentials are transmitted by local validation; public action metadata/schema/Node release reads were the only CI-tooling lookups. The workflow file is prepared locally, not published/activated here. Owner-controlled GitHub publication/enablement is still needed; no remote service was modified.
+No `pull_request_target`, workflow_run privilege bridge or interpolation of untrusted PR text into run scripts. No application code, inquiry data or credentials are transmitted by local validation; public action metadata/schema/Node release reads were the only CI-tooling lookups.
 
 Lifecycle scripts stay disabled on install. Existing lockfile install-script flags on optional watcher/SWC/fsevents packages were reviewed; packaged native binaries work locally. No dependency or package-manager changes. Existing ESLint 9 deprecation, dev minimatch override and experimental global-not-found limitation remain as documented in P1-FOUNDATION; not silently fixed/expanded as part of CI.
 
 ## Local verification evidence
 
-The exact workflow commands were run with `CI=true NEXT_TELEMETRY_DISABLED=1`:
+The original workflow commands were run with `CI=true NEXT_TELEMETRY_DISABLED=1` on 2026-11-04:
 
-| Check | Actual result |
+| Check | Actual result (2026-11-04) |
 |---|---|
 | Node/npm equality guards | PASS: v24.21.0 / 11.19.0 |
 | Clean `npm ci --ignore-scripts --no-audit --no-fund` | PASS, 409 packages; existing ESLint deprecation warning |
@@ -40,24 +41,30 @@ The exact workflow commands were run with `CI=true NEXT_TELEMETRY_DISABLED=1`:
 
 `scripts/check-ci-failures.mjs` is dependency-free test infrastructure, not application code. It copies only an explicit source/config allowlist into its own mkdtemp directory, symlinks installed project dependencies for reads, inserts each fixture in the copy and calls the **same** npm lint/typecheck scripts as CI. Expected diagnostics and nonzero normal exits are required: a crash, timeout or unrelated missing-config failure does not count as success. The helper removes its owned directory in finally, including generated .next and the dependency symlink without following its target. It never edits working-tree application files or copies `.env`, `.git` or reference assets. Install dependencies before running it. On other systems, omit TMPDIR to use the ordinary local temp directory; Windows-specific behavior was not tested.
 
-README has the local pre-submission sequence. Positive checks passed before injecting errors; injected errors were isolated, not hidden or committed as real source defects.
+### 2026-12-19 update
 
-### Workflow configuration validation
+- Re-ran `TMPDIR=/tmp/opencode node scripts/check-ci-failures.mjs` from the clean checkout: PASS, lint exit 1 with `@typescript-eslint/no-explicit-any`, typecheck exit 2 with `TS2322`; disposable copy removed.
+- `node scripts/audit-ci-workflow.ts`: PASS, `.github/workflows/ci.yml` satisfies every reviewed rule, including the required `qa:validate` and `verify:reference` steps added at `9afc551`.
+- `python3 docs/parallel/check-plan.py`: PASS, 40 tasks; planning metadata and local links valid.
+- The workflow now executes the failure-propagation helper as a hosted step; no `continue-on-error`, interpolation or fail-open wrapping was added.
 
-No actionlint executable was available; no privileged/downloaded standalone validator installed. Used existing **js-yaml 4.3.2** to parse YAML and **Ajv 6.15.0** against `https://json.schemastore.org/github-workflow.json` (draft-07) for structural validation. Result **PASS**, with Ajv warnings about sibling keywords next to schema `$ref` entries. Those warnings are recorded, not suppressed or confused with workflow errors; this older validator is not a complete GitHub expression/runtime validator.
+## Hosted acceptance
 
-Additional explicit assertions passed for the exact triggers, one Ubuntu job, timeout, contents-only permissions, both full action SHAs, Node pin, npm-lockfile caching, credentials disabled, seven npm commands in order, absence of custom secret expressions and absence of continue-on-error. Reviewed concurrency expression uses documented GitHub workflow/PR/ref contexts and never enters shell scripts. No package was added merely to validate YAML. Hosted workflow parsing, runner action execution, expression evaluation and cache lifecycle remain pending.
+The repository remote is `https://github.com/echodevs-team/website.git`. Observed GitHub Actions `CI` runs before this branch:
 
-## Hosted acceptance / owner handoff
+- `8ad7b9a323113afde80caae8ed1ae64f78f73e9a` (`main` after PR #1 merge): push run `50541985294` — completed / success.
+- `ea413d85b7e09c1596613ef378002f97ae510708` (PR #1 head): push run `50460113678` and pull_request run `50463306246` — both completed / success.
+- `f810c0ee977259c454e1288ac98aad58c7b75734` (`main` before PR #1): push run `46597202724` — completed / success.
 
-Local Git configuration has no remote section; no remote URLs/credentials were inspected or configured. Baseline files are now tracked (one existing human-controlled commit); this task leaves its work unstaged/uncommitted. No stage, commit, tag, reset or push performed.
+Hosted verification of the failure-propagation step was observed on `feat/echo-103-ci`:
 
-To finish acceptance, a human must review/publish the workflow to the intended GitHub repository, enable Actions if needed, and observe the normal check run. Hosted runner/download/cache behavior must be recorded rather than inferred from local commands. If testing deliberate failures on GitHub, use an owner-approved disposable PR/branch: observe the lint/type check fail and restore those fixtures before merging. Local exit propagation is proven; hosted failure propagation is not yet observed. Repository branch-protection/required-check settings are external owner actions, not configured by this file or agent.
+- `5bd815130bf1959a3b74c3656bcd87a9c026d69e` (`ci(ECHO-103): wire failure propagation check into CI`): push run `50546043718`, job `155964330043` — completed / **success**. Steps 1–11 all succeeded: checkout, Node/npm setup and version guards, locked install, ESLint, TypeScript, **Failure propagation check**, unit tests, production build, QA registry and reference guards. The hosted step log records `PASS negative lint: exit 1, expected @typescript-eslint/no-explicit-any` and `PASS negative typecheck: exit 2, expected TS2322`.
+- Focused clean-tree QA at `5bd8151`: `BUILD`, `LINT`, `REFERENCE-INTEGRITY`, `TYPECHECK` and `UNIT-SUITE` (41 files / 455 tests) all PASS; records appended to `qa/results/automated.jsonl` and committed as `02a345c`.
 
-No live runtime, browser screenshots, DB/inquiry tests, deployment or P0 re-audit was attempted. ECHO-003 and existing D1–D8 gates remain unchanged.
+No disposable failing branch or PR was created; the deliberate lint/type fixtures run inside the passing CI job through `scripts/check-ci-failures.mjs`.
 
 ## Files / stopping point
 
-Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md`. Updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged.
+Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, post-merge tracking was reconciled, hosted run `50546043718` was observed and ECHO-103 was marked complete. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103.
 
-Next action: ECHO-103 hosted verification. Next implementation recommendation after that gate and fresh authorization: **ECHO-104/105**, not begun here. Suggested human commit message: `ci(ECHO-103): add verified GitHub Actions checks`.
+`tests/standalone/inquiry-hosted.test.mjs` remains outside ECHO-103's basic pipeline scope and is registered separately as ECHO-211 in `ROADMAP.md`. Next implementation recommendation: ECHO-211 (hosted CI coverage for the standalone inquiry test), or owner-side browser acceptance gates, subject to fresh authorization.
