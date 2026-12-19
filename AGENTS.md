@@ -23,6 +23,14 @@
 8. Record test outcomes in the QA registry: `npm run qa:run` for automated suites (clean tree, focused selection while iterating), and `npm run qa:manual` for human acceptance you were authorized to perform. Do not report status from console output alone.
 9. Report with ROADMAP's task report format and name next task.
 
+## Task tracking (permanent)
+- Every development session must map its work to existing task IDs in `ROADMAP.md` and/or `docs/parallel/**` before editing, and update the applicable records in the same batch. Never create a separate status tracker.
+- `ROADMAP.md` is authoritative for product task checkboxes, PARTIAL/BLOCKED status, evidence, limitations and the next recommended task. `docs/parallel/**` lane tables, handoffs and `NOW.md` are authoritative for lane scheduling, dependencies and evidence; update them when the work affects their tasks or statuses and run `python3 docs/parallel/check-plan.py`.
+- `qa/registry.json`, `qa/results/*.jsonl` and `qa/evidence/**` remain the QA source of truth. Record automated results through `npm run qa:run` from a clean commit when QA recording is in scope; manual/owner/legal records require the actual reviewer and evidence. Never fabricate or self-approve owner/legal gates, and never substitute roadmap prose for QA records.
+- Never mark a checkbox `[x]`, task `DONE`, or QA test `PASS` without actual acceptance evidence. Keep implementation PARTIAL while browser, hosted, owner, legal, operational or other acceptance criteria remain unverified, and state explicitly which gates remain open.
+- Record concrete evidence: exact commands and outcomes actually observed, changed/added files, branch/worktree and commit, test limitations, and remaining checks. Do not report unperformed validation or historical results as current.
+- After each batch, report the updated task IDs/statuses, remaining blockers and next unblocked task. Leave unrelated work and other task worktrees/branches untouched; record isolated/uncommitted work as reported status without editing it.
+
 ## QA tracking
 - `qa/registry.json` and `qa/results/*.jsonl` are the source of truth for test definitions and recorded outcomes; `docs/QA-SYSTEM.md` describes the workflow.
 - Never write a PASS for something that was not executed, never fabricate a reviewer or timestamp, and never delete a failed or stale record. Corrections are new records that supersede the old one.

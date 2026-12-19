@@ -1,5 +1,20 @@
 # NOW — current execution, not authorization
 
+> **2026-12-19 staging-candidate addendum (not integrated):** Branch
+> `staging/hosted-inquiries` (base `f810c0e`) carries an unmerged staging-only
+> hosted-inquiry candidate (`docs/INQUIRY-HOSTED-STAGING.md`): optional
+> managed-TLS DB/readback, reader-only operator mode, signed ingress and
+> standalone/local-fixture validation. It is not deployed, leaves
+> `INQUIRIES_ENABLED=false`, records no QA acceptance PASS, and does not change
+> lane states, estimates or approvals: D2/D3/D4, E1a/E2/E3/E4,
+> ECHO-603/606/607/702/703/705 and G1 remain BLOCKED/PARTIAL. Separately,
+> ECHO-109 remains isolated and uncommitted on `b1/echo-109-homepage-compare`
+> (two modified files: mobile hero inset/intrinsic CTA sizing plus regression
+> test; reported build/lint/typecheck/456 tests and browser comparison evidence
+> captured; residual runtime frame-height difference pending review; owner
+> visual acceptance pending; no QA acceptance PASS; not merged). No ECHO-109
+> worktree was modified, and no lane/QA/owner record was otherwise changed.
+
 Reviewed **2026-11-23**, planning baseline **`59376c5`**; implementation/QA
 baseline **`cd29dbe31304020b6fac0d809711beedba67b1bc`** (C1a accepted and
 integrated; the application source is unchanged since `88d123f` and no QA record
