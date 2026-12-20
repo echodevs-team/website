@@ -112,12 +112,12 @@ P0 is **not fully signed off**; its remaining browser gate has a narrow owner ex
 - [ ] **ECHO-108 [P1]** Implement desktop nav and accessible mobile menu with keyboard/focus behavior. **Accept:** all primary routes accessible at 320px and by keyboard.
 - [ ] **ECHO-109 [P1]** Compare the reconstructed homepage's first 1–2 screens with approved HTML; no alternative-design exercise or prerequisite preview build. **Accept:** actual comparison screenshots, targeted deviations/revisions recorded; significant departures approved. May run alongside P3; pending browser evidence does not block implementation.
 
-### ECHO-109 homepage comparison candidate report — 2026-12-19
+### ECHO-109 homepage comparison candidate report — 2026-12-19 (updated 2026-12-20)
 
-**PARTIAL; checkbox intentionally remains unchecked.** The ECHO-109 work is isolated in the `b1/echo-109-homepage-compare` worktree (`/home/worker1/projects/echodevs-b1-109`) with uncommitted changes and has not been merged into this branch.
+**PARTIAL; checkbox intentionally remains unchecked.** The ECHO-109 changes (mobile hero inset and intrinsic CTA sizing in `src/styles/homepage.css`, plus the regression assertion in `tests/unit/homepage-fidelity.test.ts`) are now consolidated with the B1-ISSUE-03-R1 header revision on the isolated integration branch `review/visual-integration`, created from latest `origin/main` (`a3c3ef6`). The original uncommitted worktrees (`/home/worker1/projects/echodevs-b1-109` and `/home/worker1/projects/echodevs`) were preserved untouched; the overlapping `src/styles/homepage.css` edits were reconciled so the mobile hero keeps its 1.5rem inset and intrinsic CTA widths while non-homepage first sections keep 7rem top clearance.
 
-- Reported ECHO-109 changes: mobile hero inset and intrinsic CTA sizing in `src/styles/homepage.css` (removing the mobile `padding-inline: 0` and forced full-width hero-action override) plus a matching regression assertion in `tests/unit/homepage-fidelity.test.ts`; the worktree status showed only those two modified files.
-- Reported verification from that isolated work: build, lint, typecheck and 456 tests passed; browser comparison evidence was captured for the homepage comparison. Those checks were not re-run or accepted in this batch.
+- Consolidated integration validation: `npm test` PASS (41 files / 456 tests), `npm run lint` PASS, `npm run typecheck` PASS, `npm run qa:validate` PASS (31 tests, 12 manual, 15 suites, 31 unique ids), `npm run build` PASS, `npm run test:http` PASS (27 localized documents, 73 destinations), `python3 -m py_compile scripts/audit-visual-corrections.py` PASS, `git diff --check` PASS.
+- WebKitGTK consolidated visual-review captures (FA/EN, desktop 1440×900 and mobile 375×812, light/dark, homepage top and scrolled states, mobile hero/CTA layout, and About top clearance): PASS — 24 PNGs, 602 checks at `test-results/visual-review-after-20261220-175157/` in the integration worktree. Manifest records the capture ran on a dirty worktree before commit.
 - Residual runtime frame height difference remains pending review; owner visual acceptance remains pending. No QA acceptance PASS is recorded for ECHO-109, and no approval, merge or release sign-off is implied.
 
 ### ECHO-103 evidence — 2026-11-04 (updated 2026-12-19)
@@ -520,6 +520,10 @@ harness tests. Evidence ZIP:
 `docs/ECHO-VF01-R1.md`. No header CSS change: WebKitGTK software rendering cannot
 prove backdrop blur, so `MANUAL-FIREFOX-GLASS` stays NOT_RUN with an owner-ready
 procedure instead of a claimed pass.
+
+### B1-ISSUE-03-R1 owner-requested header revision — 2026-12-20
+
+**IMPLEMENTED and consolidated for visual review; owner visual acceptance pending (unchecked).** The owner superseded the B1-ISSUE-03 hide-at-top behavior: at `scrollY = 0` the complete header is visible as a transparent boxless overlay, and scrolling transitions smoothly to the Liquid Glass surface at 88% background opacity (initial 85–90% tuning range) with 24/16 px hysteresis, never hiding the header or its controls. Non-homepage first sections clear the fixed header at 7rem; the homepage hero is unchanged. Reduced motion disables transitions, the no-script fallback remains opaque with duplicated navigation, and ECHO-109 work was preserved and consolidated on the isolated `review/visual-integration` branch from `origin/main` (`a3c3ef6`). **Validation on the consolidated branch:** `npm test` PASS (41 files/456 tests), lint, typecheck, production build, `test:http` PASS (27 documents/73 destinations), `qa:validate` PASS (31 tests/12 manual/15 suites), `py_compile` PASS, `git diff --check` PASS; WebKitGTK consolidated review captures PASS (24 screenshots/602 checks at `test-results/visual-review-after-20261220-175157/` in the integration worktree). Prior B1-only evidence from the original worktree remains at `test-results/b1-issue-03-r1-before-20261220-082944/`, `test-results/b1-issue-03-r1-after-20261220-084230/`, and `test-results/b1-issue-03-r1-after-20261220-084132/`. Report: `docs/B1-ISSUE-03-R1.md`. Limitations: WebKitGTK software rendering only; no Firefox/Chromium/GPU, so `MANUAL-FIREFOX-GLASS` stays NOT_RUN; capture manifest records the pre-commit dirty tree and no QA result was recorded against it. Owner review of the top/scrolled screenshots and Firefox glass check remain open.
 
 ### ECHO-QA01 repository QA tracking system — 2026-11-13
 

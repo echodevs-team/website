@@ -92,7 +92,7 @@
       "note": "WebKitGTK locale-switch harness with its own loopback server."
     },
     "browser-visual": {
-      "command": "xvfb-run -a -s '-screen 0 1500x1100x24 -nolisten tcp' /usr/bin/python3 scripts/audit-visual-corrections.py --task ECHO-VF01-R1 --phase after --only about",
+      "command": "xvfb-run -a -s '-screen 0 1500x1100x24 -nolisten tcp' /usr/bin/python3 scripts/audit-visual-corrections.py --task ECHO-VF01-R1 --phase after --only header,work,about",
       "timeoutMs": 1200000,
       "optIn": true,
       "requiresCommand": [
@@ -363,7 +363,8 @@
       "suite": "browser-visual",
       "milestones": [
         "ECHO-VF01",
-        "ECHO-VF01-R1"
+        "ECHO-VF01-R1",
+        "B1-ISSUE-03-R1"
       ],
       "routes": [
         "/contact",
@@ -382,7 +383,7 @@
         "768x900",
         "1024x900"
       ],
-      "expected": "Captures succeed with correct URLs, header band thresholds, Work ordering and size-neutral About copy.",
+      "expected": "Captures succeed with correct URLs, the complete header visible as a transparent boxless overlay at scrollY 0, a smooth transition to an 85-90% Liquid Glass surface at 24px (16px exit), no hidden header or controls, no content shift, header band thresholds, Work ordering and size-neutral About copy.",
       "evidence": "Run folder under test-results/ plus manifest with tested revision.",
       "criticality": "high",
       "releaseRelevant": true,
@@ -668,12 +669,13 @@
     },
     {
       "id": "MANUAL-FIREFOX-GLASS",
-      "title": "Firefox GPU check: sticky header legibility and backdrop blur",
+      "title": "Firefox GPU check: visible header top state, scrolled Liquid Glass legibility and backdrop blur",
       "category": "visual",
       "type": "manual",
       "milestones": [
         "ECHO-VF01",
-        "ECHO-VF01-R1"
+        "ECHO-VF01-R1",
+        "B1-ISSUE-03-R1"
       ],
       "routes": [
         "/contact"
@@ -689,22 +691,25 @@
       ],
       "procedure": [
         "Open http://127.0.0.1:3210/en/contact in Firefox on the Fedora host.",
-        "Set a 375x812 viewport (responsive mode), light theme, and scroll so the inquiry form sits behind the sticky header.",
-        "Toggle dark theme and scroll the same form behind the header.",
+        "Set a 375x812 viewport (responsive mode) and light theme. At the top of the page confirm the complete header is visible as a transparent, boxless overlay and the page heading clears the header.",
+        "Scroll so the inquiry form sits behind the header and confirm the header transitions smoothly to the Liquid Glass surface (about 85-90% background opacity) without hiding or shifting content.",
+        "Toggle dark theme and repeat the top and scrolled checks.",
         "Submit the empty form to show the validation-error state and scroll it behind the header.",
-        "Repeat the light-theme scrolled-form check at 320x720.",
+        "Repeat the light-theme top and scrolled-form checks at 320x720.",
         "Open the mobile drawer, confirm it is opaque, focused on Close, and Escape restores focus.",
-        "Record whether the header surface visibly blurs the scrolled content behind it, and whether header text stays legible.",
-        "Save screenshots to test-results/manual/firefox/ and record this test with those evidence paths."
+        "Record whether the scrolled header surface visibly blurs the content behind it, whether header text stays legible, and whether the header remains visible throughout.",
+        "Save screenshots of the top and scrolled states to test-results/manual/firefox/ and record this test with those evidence paths."
       ],
-      "expected": "Header navigation remains legible over scrolled content in both themes; the glass surface visibly blurs rather than showing doubled text; sticky and drawer behaviour are unchanged.",
-      "evidence": "Firefox screenshots for light/dark, scrolled form, error state, 320 and 375 widths, plus the open drawer.",
+      "expected": "At scrollY 0 the complete header is visible with no fill, border, shadow or glass over the hero/page top; on scroll it transitions smoothly to an 85-90% Liquid Glass surface, never hides, keeps navigation legible in both themes, and visibly blurs rather than showing doubled text; layout, fixed positioning and drawer behaviour are unchanged.",
+      "evidence": "Firefox screenshots for light/dark top and scrolled states, error state, 320 and 375 widths, plus the open drawer.",
       "criticality": "high",
       "releaseRelevant": true,
       "gate": "technical",
       "watch": [
         "src/styles/header.css",
+        "src/styles/homepage.css",
         "src/components/layout/header.tsx",
+        "src/components/layout/header-scroll-state.tsx",
         "src/styles/tokens.css",
         "src/content/home.ts",
         "src/content/contact.ts",

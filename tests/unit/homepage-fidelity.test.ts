@@ -71,6 +71,18 @@ it("uses the reference hero scale, glass secondary action and direction-neutral 
   expect(homepage).not.toMatch(/text-align:\s*(left|right)/);
 });
 
+it("keeps the reference mobile hero inset and intrinsic action sizing", () => {
+  const start = homepage.indexOf("@media (max-width: 39.99rem)");
+  const mobile = homepage.slice(start, homepage.indexOf("/* Hover is progressive enhancement", start));
+  const composition = homepage.match(/\.hero-composition \{[^}]*\}/)?.[0] ?? "";
+  expect(composition).toContain("padding: 1.5rem;");
+  expect(composition).toContain("padding-block-end: 3rem;");
+  // Mobile keeps the reference card inset (20px gutter + 24px card) and lets
+  // the RTL CTAs size to their content instead of forcing full-width rows.
+  expect(mobile).not.toContain("padding-inline: 0");
+  expect(mobile).not.toMatch(/\.hero-actions a \{[^}]*inline-size:\s*100%/);
+});
+
 it("keeps the section rail on an accessible target size with one active indicator", () => {
   const component = readFileSync("src/components/marketing/homepage.tsx", "utf8");
   const rail = readFileSync("src/components/marketing/section-rail.tsx", "utf8");

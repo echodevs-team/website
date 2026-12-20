@@ -113,16 +113,22 @@ the host can settle it.
    `http://127.0.0.1:3210` or a tunnel to it). Do not open a public deployment.
 2. In Firefox, open `http://127.0.0.1:3210/en/contact`.
 3. Press **Ctrl+Shift+M** (responsive design mode) and set **375 × 812**.
-4. Scroll until the inquiry form sits behind the header. Look at the header:
-   is the text crisp, or is doubled/blurred content visible behind it?
-5. Click the theme control to switch to dark and repeat.
-6. Submit the empty form, then scroll so the error text sits behind the header.
-7. Set the width to **320** and repeat the light-theme check.
-8. Open the mobile menu, confirm it is opaque, focus is on Close, and Escape
+4. At the top of the page, confirm the complete header is visible as a
+   transparent, boxless overlay and the page heading clears it. Take a top-state
+   screenshot.
+5. Scroll until the inquiry form sits behind the header. Confirm the header
+   transitions smoothly to the Liquid Glass surface (about 85–90% background
+   opacity) without hiding or shifting content, and look at the header text:
+   is it crisp, or is doubled/blurred content visible behind it?
+6. Click the theme control to switch to dark and repeat the top and scrolled
+   checks.
+7. Submit the empty form, then scroll so the error text sits behind the header.
+8. Set the width to **320** and repeat the light-theme top and scrolled checks.
+9. Open the mobile menu, confirm it is opaque, focus is on Close, and Escape
    returns focus to the trigger.
-9. Take a screenshot for each state (light, dark, error, 320, open drawer) and
-   save them under `test-results/manual/firefox/`.
-10. Record the outcome:
+10. Take a screenshot for each state (light/dark top and scrolled, error, 320,
+    open drawer) and save them under `test-results/manual/firefox/`.
+11. Record the outcome:
 
 ```bash
 npm run qa:manual -- --id MANUAL-FIREFOX-GLASS --result PASS \

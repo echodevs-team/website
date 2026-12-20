@@ -1,5 +1,11 @@
 # B1 visual refinement — owner approval and integration
 
+> **Header revision note:** `B1-ISSUE-03` below recorded the original
+> hide-at-top header. The owner later requested [`B1-ISSUE-03-R1`](B1-ISSUE-03-R1.md):
+> the header stays visible as a boxless transparent overlay at the top and
+> transitions to an 85–90% Liquid Glass surface on scroll. The approval and
+> integration history below is preserved unchanged.
+
 Status: **integrated into `main`** on 2026-11-23 after owner review of the
 combined visual-refinement preview.
 
