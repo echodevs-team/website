@@ -114,6 +114,8 @@ P0 is **not fully signed off**; its remaining browser gate has a narrow owner ex
 
 ### ECHO-109 homepage comparison candidate report — 2026-12-19 (updated 2026-12-20)
 
+**Hero copy review (ECHO-301):** The visual review branch includes revised FA/EN/AR landing headlines, an explicit automation mention in the existing lead, a delivery-process panel, concrete capability cards, and a concept-studies CTA. Layout and CTA destinations are unchanged. Staging browser acceptance is pending.
+
 **PARTIAL; checkbox intentionally remains unchecked.** The ECHO-109 changes (mobile hero inset and intrinsic CTA sizing in `src/styles/homepage.css`, plus the regression assertion in `tests/unit/homepage-fidelity.test.ts`) are now consolidated with the B1-ISSUE-03-R1 header revision on the isolated integration branch `review/visual-integration`, created from latest `origin/main` (`a3c3ef6`). The original uncommitted worktrees (`/home/worker1/projects/echodevs-b1-109` and `/home/worker1/projects/echodevs`) were preserved untouched; the overlapping `src/styles/homepage.css` edits were reconciled so the mobile hero keeps its 1.5rem inset and intrinsic CTA widths while non-homepage first sections keep 7rem top clearance.
 
 - Consolidated integration validation: `npm test` PASS (41 files / 456 tests), `npm run lint` PASS, `npm run typecheck` PASS, `npm run qa:validate` PASS (31 tests, 12 manual, 15 suites, 31 unique ids), `npm run build` PASS, `npm run test:http` PASS (27 localized documents, 73 destinations), `python3 -m py_compile scripts/audit-visual-corrections.py` PASS, `git diff --check` PASS.

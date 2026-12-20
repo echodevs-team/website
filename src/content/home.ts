@@ -5,7 +5,7 @@ type Service = Item & { pillar: string; areas: readonly string[]; detail: string
 export type Concept = Item & { kind: "client" | "internal" | "concept"; visual: "analytics" | "chat" | "booking"; badge: string; stack: readonly string[] };
 export type HomeContent = {
   badge: string; title: string; lead: string; start: string; examples: string;
-  engineering: Item; capabilities: readonly (Item & { label: string })[];
+  engineering: Item & { label: string; discovery: string; delivery: string }; capabilities: readonly (Item & { label: string })[];
   servicesHeading: Item; servicesEyebrow: string; services: readonly Service[];
   request: string; details: string; areas: string;
   conceptsHeading: Item; conceptsEyebrow: string; concepts: readonly Concept[];
@@ -18,15 +18,15 @@ export type HomeContent = {
 };
 
 const en: HomeContent = {
-  badge: "Echo Devs · Software engineering studio", title: "Your ideas. Our engineering expertise.",
-  lead: "Design and engineering for modern websites, custom software and practical AI solutions, shaped around your business needs.",
-  start: "Start a project", examples: "Explore concepts and demos",
-  engineering: { title: "Engineering with purpose", description: "Clean code meets product thinking to shape useful, maintainable solutions." },
+  badge: "Echo Devs · Software engineering studio", title: "Websites, custom software and automation for your business",
+  lead: "Design and engineering for modern websites, custom software, process automation and practical AI solutions, shaped around your business needs.",
+  start: "Start a project", examples: "Explore concept studies",
+  engineering: { title: "From problem to a testable build", description: "We define the need, review a prototype with you, then deliver the final version with a user guide.", label: "How we work", discovery: "Discovery & prototype", delivery: "Testing & handoff" },
   capabilities: [
-    { label: "Product lifecycle", title: "End-to-End", description: "Explore the path from discovery and design to delivery." },
-    { label: "Software architecture", title: "Quality by design", description: "Discuss modular code, testing and maintainability." },
-    { label: "Focused services", title: "3 service pillars", description: "Websites, custom software and practical AI." },
-    { label: "Deployment planning", title: "Cloud-Native", description: "Choose infrastructure to suit the project's constraints." },
+    { label: "Digital presence", title: "Multilingual websites", description: "Showcase your services and give customers a way to get in touch." },
+    { label: "Business tools", title: "Custom software", description: "Internal tools, dashboards and integrations." },
+    { label: "Workflows", title: "AI & automation", description: "Automate repetitive work with the option of human review." },
+    { label: "Delivery", title: "Testing & handoff", description: "Test core user journeys and deliver with documentation." },
   ],
   servicesEyebrow: "Three complementary service pillars",
   servicesHeading: { title: "Software solutions at the scale of your business", description: "Explore possible scopes below. Deliverables, feasibility and operating requirements are agreed for each project." },
@@ -68,13 +68,13 @@ const en: HomeContent = {
 };
 
 const fa: HomeContent = {
-  badge: "استودیو تخصصی اکو دوز (Echo Devs)", title: "ایده‌های شما، تخصص مهندسی ما.", lead: "طراحی و مهندسی وب‌سایت‌های مدرن، نرم‌افزارهای سفارشی و راهکارهای هوش مصنوعی کاربردی، متناسب با نیاز کسب‌وکار شما.", start: "شروع پروژه", examples: "مشاهده نمونه‌ها و دموها",
-  engineering: { title: "مهندسی هدفمند", description: "تلفیق کدنویسی تمیز با تفکر محصولی برای راهکارهای کاربردی و قابل نگهداری" },
+  badge: "استودیو تخصصی اکو دوز (Echo Devs)", title: "وب‌سایت، نرم‌افزار سفارشی و اتوماسیون برای کسب‌وکار شما", lead: "طراحی و مهندسی وب‌سایت‌های مدرن، نرم‌افزارهای سفارشی، اتوماسیون فرایندها و راهکارهای هوش مصنوعی کاربردی، متناسب با نیاز کسب‌وکار شما.", start: "شروع پروژه", examples: "دیدن طرح‌های مفهومی",
+  engineering: { title: "از مسئله تا نسخهٔ قابل‌تست", description: "اول نیاز را مشخص می‌کنیم، بعد نمونه را با شما بررسی می‌کنیم و نسخهٔ نهایی را با راهنمای استفاده تحویل می‌دهیم.", label: "روش همکاری", discovery: "شناخت و نمونهٔ اولیه", delivery: "آزمون و تحویل" },
   capabilities: [
-    { label: "چرخه محصول", title: "End-to-End", description: "مسیر شناخت و طراحی تا توسعه و تحویل" },
-    { label: "معماری نرم‌افزار", title: "کیفیت در طراحی", description: "بررسی کد ماژولار، آزمون و نگهداری" },
-    { label: "خدمات متمرکز", title: "۳ حوزه تخصصی", description: "وب‌سایت، نرم‌افزار سفارشی و هوش مصنوعی" },
-    { label: "برنامه‌ریزی استقرار", title: "Cloud-Native", description: "انتخاب زیرساخت متناسب با محدودیت‌های پروژه" },
+    { label: "حضور دیجیتال", title: "وب‌سایت چندزبانه", description: "معرفی خدمات و مسیر تماس مشتری" },
+    { label: "ابزارهای کسب‌وکار", title: "نرم‌افزار سفارشی", description: "پنل، داشبورد و اتصال ابزارها" },
+    { label: "فرایندهای کاری", title: "هوش مصنوعی و اتوماسیون", description: "انجام کارهای تکراری با امکان بازبینی انسانی" },
+    { label: "تحویل پروژه", title: "آزمون و تحویل", description: "تست مسیرهای اصلی و تحویل همراه با مستندات" },
   ],
   servicesEyebrow: "۳ حوزه تخصصی خدمات اکو دوز", servicesHeading: { title: "راهکارهای نرم‌افزاری متناسب با مقیاس کسب‌وکار شما", description: "دامنه‌های پیشنهادی را بررسی کنید. خروجی‌ها، امکان‌پذیری و نیازهای عملیاتی برای هر پروژه جداگانه توافق می‌شوند." }, areas: "زمینه‌های تخصصی", request: "درخواست این خدمت", details: "جزئیات خدمات",
   services: [
@@ -108,13 +108,13 @@ const fa: HomeContent = {
 };
 
 const ar: HomeContent = {
-  badge: "استوديو إيكو ديفز لهندسة البرمجيات", title: "أفكاركم، وخبرتنا الهندسية.", lead: "تصميم وهندسة مواقع حديثة وبرمجيات مخصصة وحلول ذكاء اصطناعي عملية، وفق احتياجات أعمالكم.", start: "ابدأوا مشروعًا", examples: "استكشفوا النماذج المفاهيمية",
-  engineering: { title: "هندسة هادفة", description: "برمجة واضحة وتفكير بالمنتج لبناء حلول مفيدة وقابلة للصيانة." },
+  badge: "استوديو إيكو ديفز لهندسة البرمجيات", title: "مواقع إلكترونية وبرمجيات مخصصة وأتمتة لأعمالكم", lead: "تصميم وهندسة مواقع حديثة وبرمجيات مخصصة وأتمتة العمليات وحلول ذكاء اصطناعي عملية، وفق احتياجات أعمالكم.", start: "ابدأوا مشروعًا", examples: "استكشفوا الدراسات التصورية",
+  engineering: { title: "من المشكلة إلى نسخة قابلة للاختبار", description: "نحدد الحاجة أولًا، ثم نراجع نموذجًا أوليًا معكم، ونسلّم النسخة النهائية مع دليل للاستخدام.", label: "كيف نعمل", discovery: "الاستكشاف والنموذج الأولي", delivery: "الاختبار والتسليم" },
   capabilities: [
-    { label: "دورة المنتج", title: "End-to-End", description: "مسار من الاستكشاف والتصميم إلى التطوير والتسليم." },
-    { label: "معمارية البرمجيات", title: "الجودة في التصميم", description: "مناقشة الوحدات البرمجية والاختبارات والصيانة." },
-    { label: "خدمات مركزة", title: "٣ محاور للخدمات", description: "المواقع والبرمجيات المخصصة والذكاء الاصطناعي." },
-    { label: "تخطيط النشر", title: "Cloud-Native", description: "اختيار البنية التحتية وفق قيود المشروع." },
+    { label: "الحضور الرقمي", title: "مواقع متعددة اللغات", description: "عرض الخدمات وتوفير وسيلة تواصل للعملاء." },
+    { label: "أدوات الأعمال", title: "برمجيات مخصصة", description: "لوحات إدارة ولوحات معلومات وتكامل بين الأدوات." },
+    { label: "سير العمل", title: "الذكاء الاصطناعي والأتمتة", description: "أتمتة العمل المتكرر مع إمكانية المراجعة البشرية." },
+    { label: "تسليم المشروع", title: "الاختبار والتسليم", description: "اختبار المسارات الأساسية والتسليم مع الوثائق." },
   ],
   servicesEyebrow: "ثلاثة محاور متكاملة للخدمات", servicesHeading: { title: "حلول برمجية تناسب حجم أعمالكم", description: "استكشفوا النطاقات المقترحة. يجري الاتفاق على المخرجات والجدوى والمتطلبات التشغيلية لكل مشروع." }, areas: "مجالات التركيز", request: "ناقشوا هذه الخدمة", details: "تفاصيل النطاق",
   services: [
