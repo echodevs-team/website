@@ -61,6 +61,12 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Standalone hosted-inquiry tests
+        run: node --test tests/standalone/inquiry-hosted.test.mjs
+
+      - name: Standalone failure propagation check
+        run: node scripts/check-standalone-ci-failures.mjs
+
       - name: Production build
         run: npm run build
 

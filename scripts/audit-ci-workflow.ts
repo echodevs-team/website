@@ -140,9 +140,14 @@ export function evaluateWorkflow(workflow: string, manifest: PackageManifest): W
     report("CI-CHECKOUT-CREDENTIALS", 0, "checkout must not persist credentials");
   }
 
-  // The QA registry and reference hashes must be guarded in the pipeline.
-  for (const [command, label] of [["npm run qa:validate", "qa:validate"], ["npm run verify:reference", "verify:reference"]] as const) {
-    const single = new RegExp(`^\\s+(?:-\\s+)?${command.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*$`, "mu");
+  // The QA registry, reference hashes and standalone hosted-inquiry checks must be guarded in the pipeline.
+  for (const [command, label] of [
+    ["npm run qa:validate", "qa:validate"],
+    ["npm run verify:reference", "verify:reference"],
+    ["node --test tests/standalone/inquiry-hosted.test.mjs", "standalone hosted-inquiry tests"],
+    ["node scripts/check-standalone-ci-failures.mjs", "standalone failure-propagation check"],
+  ] as const) {
+    const single = new RegExp(`^\\s+(?:-\\s+)?(?:run:\\s+)?${command.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*$`, "mu");
     if (!single.test(workflow)) report("CI-REQUIRED-GUARD", 0, `workflow has no ${label} step`);
   }
 

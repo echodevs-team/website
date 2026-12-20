@@ -2,6 +2,8 @@
 
 2026-11-04; updated 2026-12-19. **DONE — implementation, local verification and hosted acceptance are complete.** GitHub Actions `CI` run `50546043718` (job `155964330043`) on `feat/echo-103-ci` at `5bd815130bf1959a3b74c3656bcd87a9c026d69e` completed **success**, including the hosted failure-propagation step with intentional lint exit 1 and typecheck exit 2. No application, architecture, visual, prototype, package-script or lockfile changes were made by ECHO-103.
 
+**2026-12-20 addendum (ECHO-211 — implementation and local verification complete; hosted observation pending):** the workflow now runs the standalone hosted-inquiry test suite and its negative failure-propagation helper as two separate blocking steps. See [ECHO-211 standalone hosted-inquiry coverage](#echo-211-standalone-hosted-inquiry-coverage-2026-12-20) below. ECHO-211 remains incomplete/unchecked in `ROADMAP.md` until the hosted `feat/echo-211` run is observed.
+
 ## Workflow
 
 `.github/workflows/ci.yml`:
@@ -11,7 +13,7 @@
 - Node **24.21.0**, bundled npm **11.19.0**. Official Node release index confirms that pairing; local version guards also pass. No global npm/system installation needed. Keep the pin/guards synchronized with future reviewed runtime upgrades.
 - Official actions resolved from GitHub release/tag metadata and their pinned action manifests reviewed: checkout **v7.0.1** at `3d3c42e5aac5ba805825da76410c181273ba90b1`; setup-node **v7.1.0** at `949feb2413d6458794dcd2491c4babbbce0c15c1`. Both actions use Node 24. No floating tag or extra validation/cache action.
 - setup-node caches **npm downloads** with `package-lock.json` as the dependency key. `npm ci` always runs; neither node_modules nor `.next` is cached/restored.
-- Steps: version guards, `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `node scripts/check-ci-failures.mjs`, `npm test`, `npm run build`, then the QA registry and reference guards (`npm run qa:validate`, `npm run verify:reference`) in one multi-line step. Commands use ordinary failure exits and default success dependencies; no continue-on-error, catch/ignore, `|| true` or fail-open wrapping. Explicit Bash shell uses Actions' fail-fast/pipefail behavior. The guards and the failure-propagation check are ordinary blocking steps, not warnings, and they are reached on every push and `pull_request` run because there is no path filter or extra job condition.
+- Steps: version guards, `npm ci --ignore-scripts --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `node scripts/check-ci-failures.mjs`, `npm test`, `node --test tests/standalone/inquiry-hosted.test.mjs`, `node scripts/check-standalone-ci-failures.mjs`, `npm run build`, then the QA registry and reference guards (`npm run qa:validate`, `npm run verify:reference`) in one multi-line step. Commands use ordinary failure exits and default success dependencies; no continue-on-error, catch/ignore, `|| true` or fail-open wrapping. Explicit Bash shell uses Actions' fail-fast/pipefail behavior. The guards and the failure-propagation checks are ordinary blocking steps, not warnings, and they are reached on every push and `pull_request` run because there is no path filter or extra job condition.
 - `scripts/check-ci-failures.mjs` now runs as a blocking CI step. It copies only an explicit source/config allowlist into its own disposable directory, links the installed dependencies for reads, injects deliberate lint and type errors, and requires the same `npm run lint` / `npm run typecheck` scripts used above to exit nonzero with the expected diagnostics before removing the copy. A passing hosted job therefore proves intentional lint/type failures propagate on the hosted runner, while the preceding lint/typecheck steps remain blocking.
 - `CI=true`, `NEXT_TELEMETRY_DISABLED=1`. No browser/DB/audit-service job or deploy; those are not this task. HTTP smoke remains available locally but is not presented as browser testing.
 
@@ -48,6 +50,29 @@ The original workflow commands were run with `CI=true NEXT_TELEMETRY_DISABLED=1`
 - `python3 docs/parallel/check-plan.py`: PASS, 40 tasks; planning metadata and local links valid.
 - The workflow now executes the failure-propagation helper as a hosted step; no `continue-on-error`, interpolation or fail-open wrapping was added.
 
+## ECHO-211 standalone hosted-inquiry coverage (2026-12-20)
+
+Implementation and local verification are complete; hosted observation on `feat/echo-211` is pending. ECHO-211 remains unchecked in `ROADMAP.md` until that run succeeds.
+
+Two separate blocking steps were added after `Unit tests` and before `Production build`:
+
+1. `Standalone hosted-inquiry tests` — `node --test tests/standalone/inquiry-hosted.test.mjs`. The suite uses only loopback-only HTTP fixtures, synthetic test values, a local stub backend/ingress pair and a temporary OpenSSL CA that is removed in its `after` hook. It requires no hosted database, staging/production endpoint, custom secret or application environment file; it preserves strict TLS/pinned-CA/hostname validation and signed-ingress/header-stripping/trusted-peer checks.
+2. `Standalone failure propagation check` — `node scripts/check-standalone-ci-failures.mjs`. The helper copies only the standalone test and its two local modules (`src/lib/db/managed-tls.mjs`, `scripts/inquiry-ingress.mjs`) into disposable directories, injects five targeted regressions (managed-TLS refusal, signing key, origin rejection, supplied identity header stripping, trusted-proxy-peer enforcement), requires `node --test` to exit nonzero with the expected failure diagnostics, and removes each copy. It never edits project source, reads `.env`/`.git` or contacts external services. It runs with the workflow's default environment and ordinary failure exit, so a regressed expectation fails the hosted job.
+
+`scripts/audit-ci-workflow.ts` (`CI-REQUIRED-GUARD`) now requires both ECHO-211 commands in the workflow; `tests/unit/audit-guards.test.ts` covers removal of each guard. Local verification on 2026-12-20:
+
+| Check | Actual result |
+|---|---|
+| `node --test tests/standalone/inquiry-hosted.test.mjs` | PASS, 6/6 tests |
+| `TMPDIR=/tmp/opencode node scripts/check-standalone-ci-failures.mjs` | PASS, 5/5 negative cases; no leftover temp copies |
+| `node scripts/audit-ci-workflow.ts` | PASS |
+| `npx vitest run tests/unit/audit-guards.test.ts` | PASS, 21 tests |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 41 files / 455 tests |
+
+Hosted acceptance evidence for this change is still pending and will be recorded here after observing the `feat/echo-211` GitHub Actions run and its job-step logs.
+
 ## Hosted acceptance
 
 The repository remote is `https://github.com/echodevs-team/website.git`. Observed GitHub Actions `CI` runs before this branch:
@@ -67,4 +92,4 @@ No disposable failing branch or PR was created; the deliberate lint/type fixture
 
 Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, post-merge tracking was reconciled, hosted run `50546043718` was observed and ECHO-103 was marked complete. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103.
 
-`tests/standalone/inquiry-hosted.test.mjs` remains outside ECHO-103's basic pipeline scope and is registered separately as ECHO-211 in `ROADMAP.md`. Next implementation recommendation: ECHO-211 (hosted CI coverage for the standalone inquiry test), or owner-side browser acceptance gates, subject to fresh authorization.
+`tests/standalone/inquiry-hosted.test.mjs` is now executed by the hosted pipeline as the separate `Standalone hosted-inquiry tests` step (ECHO-211, implementation/local verification complete, hosted observation pending). Next implementation recommendation: ECHO-211 hosted confirmation, or owner-side browser acceptance gates, subject to fresh authorization.

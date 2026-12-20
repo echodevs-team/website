@@ -1,6 +1,6 @@
 # Echo Devs — Website foundation
 
-Implemented foundation, trilingual reference-based homepage (visual acceptance pending), P2-A backend, P2-B1 form/abuse controls and **P2-B2 private operations/recovery tooling** (owner/deployment/browser acceptance partial). ECHO-105/107/108 browser acceptance remains pending; ECHO-103 CI is complete with hosted GitHub Actions verification (run `50546043718`). The hydrated form is interactive; API remains disabled by default until explicitly configured for local testing. No deployment. Preview routes are `noindex, nofollow`. Latest evidence: `docs/P2-B2.md`.
+Implemented foundation, trilingual reference-based homepage (visual acceptance pending), P2-A backend, P2-B1 form/abuse controls and **P2-B2 private operations/recovery tooling** (owner/deployment/browser acceptance partial). ECHO-105/107/108 browser acceptance remains pending; ECHO-103 CI is complete with hosted GitHub Actions verification (run `50546043718`). ECHO-211 adds separate hosted CI coverage for the standalone hosted-inquiry tests (implementation/local verification complete; hosted observation pending). The hydrated form is interactive; API remains disabled by default until explicitly configured for local testing. No deployment. Preview routes are `noindex, nofollow`. Latest evidence: `docs/P2-B2.md`.
 
 ## Local setup (Ubuntu VM)
 
@@ -54,7 +54,18 @@ TMPDIR=/tmp/opencode node scripts/check-ci-failures.mjs
 
 The helper copies only known source/config inputs to a disposable directory, links installed dependencies, confirms intentional lint/type errors exit nonzero with the expected diagnostics, then removes the copy. It does not modify project source. Outside this VM, omit the TMPDIR override to use the platform temporary directory.
 
-CI caches npm downloads keyed by the lockfile, never node_modules or `.next`. It has read-only repository permissions, no custom secrets, no artifact upload or deployment. Both action versions are SHA-pinned. Hosted GitHub Actions `CI` runs succeed on `main` (including `8ad7b9a`, run `50541985294`) and on PR #1; on `feat/echo-103-ci` run `50546043718` executed `scripts/check-ci-failures.mjs` as a blocking step and passed with intentional lint exit 1 and typecheck exit 2. See `docs/CI.md` for evidence, security notes and hosted run details. `tests/standalone/inquiry-hosted.test.mjs` is not part of the CI pipeline; hosted coverage is tracked separately as ECHO-211.
+### Standalone hosted-inquiry checks (ECHO-211)
+
+These tests use only loopback servers, synthetic values and a temporary OpenSSL CA; no hosted database, staging/production endpoint or production secrets are used. Run them locally with:
+
+```sh
+node --test tests/standalone/inquiry-hosted.test.mjs
+TMPDIR=/tmp/opencode node scripts/check-standalone-ci-failures.mjs
+```
+
+The negative helper copies only the standalone test and its two local modules into disposable directories, injects targeted signing, origin, header-stripping, trusted-peer and managed-TLS regressions, requires `node --test` to exit nonzero with the expected failure, then removes the copies. It does not modify project source.
+
+CI caches npm downloads keyed by the lockfile, never node_modules or `.next`. It has read-only repository permissions, no custom secrets, no artifact upload or deployment. Both action versions are SHA-pinned. Hosted GitHub Actions `CI` runs succeed on `main` (including `8ad7b9a`, run `50541985294`) and on PR #1; on `feat/echo-103-ci` run `50546043718` executed `scripts/check-ci-failures.mjs` as a blocking step and passed with intentional lint exit 1 and typecheck exit 2. ECHO-211 adds separate blocking steps `node --test tests/standalone/inquiry-hosted.test.mjs` and `node scripts/check-standalone-ci-failures.mjs`; hosted observation on `feat/echo-211` is pending. See `docs/CI.md` for evidence, security notes and hosted run details.
 
 ## Structure and boundaries
 
@@ -96,4 +107,4 @@ at 80rem; the stable sticky Header uses anchor clearance. See `docs/P1-SHELL.md`
 API guidance and the browser verification gap. Native translations still need
 owner review.
 
-Agents may create focused local commits for completed, verified changes; pushing, tagging, amending shared history or starting a new batch requires explicit owner authorization. No deploys, host/network/security changes or real service operations without approval. P2-B2 stops here with owner/ingress/maintenance/browser gates open. Next product milestone is separately authorized P4, starting ECHO-401; no automatic work. Browser/reference checks remain open alongside implementation (existing Fedora browser through localhost-only SSH when needed), not blockers to feature work. ECHO-103 hosted CI is verified (run `50546043718`, recorded in `docs/CI.md`); `tests/standalone/inquiry-hosted.test.mjs` hosted CI coverage is ECHO-211. Significant visual departures require explicit approval; no redesign or extra design-system project.
+Agents may create focused local commits for completed, verified changes; pushing, tagging, amending shared history or starting a new batch requires explicit owner authorization. No deploys, host/network/security changes or real service operations without approval. P2-B2 stops here with owner/ingress/maintenance/browser gates open. Next product milestone is separately authorized P4, starting ECHO-401; no automatic work. Browser/reference checks remain open alongside implementation (existing Fedora browser through localhost-only SSH when needed), not blockers to feature work. ECHO-103 hosted CI is verified (run `50546043718`, recorded in `docs/CI.md`); ECHO-211 standalone hosted-inquiry CI steps are implemented and pending hosted observation. Significant visual departures require explicit approval; no redesign or extra design-system project.

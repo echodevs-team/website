@@ -37,6 +37,8 @@ jobs:
           test "$(npm --version)" = '11.19.0'
           npm run qa:validate
           npm run verify:reference
+          node --test tests/standalone/inquiry-hosted.test.mjs
+          node scripts/check-standalone-ci-failures.mjs
 `;
 
 const rules = (text: string) => evaluateWorkflow(text, manifest).map((violation) => violation.rule);
@@ -66,9 +68,11 @@ describe("CI workflow guard", () => {
     expect(rules(workflow.replace("    timeout-minutes: 10\n", ""))).toContain("CI-JOB-TIMEOUT");
   });
 
-  it("rejects missing QA and reference guards", () => {
+  it("rejects missing QA, reference and standalone inquiry guards", () => {
     expect(rules(workflow.replace("          npm run qa:validate\n", ""))).toContain("CI-REQUIRED-GUARD");
     expect(rules(workflow.replace("          npm run verify:reference\n", ""))).toContain("CI-REQUIRED-GUARD");
+    expect(rules(workflow.replace("          node --test tests/standalone/inquiry-hosted.test.mjs\n", ""))).toContain("CI-REQUIRED-GUARD");
+    expect(rules(workflow.replace("          node scripts/check-standalone-ci-failures.mjs\n", ""))).toContain("CI-REQUIRED-GUARD");
   });
 
   it("rejects an unverifiable runtime pin", () => {
