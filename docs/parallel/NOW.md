@@ -19,8 +19,11 @@
 > 7 STALE / 11 NOT_RUN). ECHO-211 now adds two separate blocking steps for the
 > standalone hosted-inquiry tests and their negative failure-propagation helper;
 > local verification passed (standalone 6/6, five injected regressions failing
-> as expected, lint/typecheck and 41 files / 455 unit tests PASS). Hosted
-> observation on `feat/echo-211` is pending, so ECHO-211 remains unchecked.
+> as expected, lint/typecheck and 41 files / 455 unit tests PASS). Hosted run
+> `50587953745` (job `156095305788`, commit `9de52ec`) verified both steps
+> successfully, so ECHO-211 is marked complete. Clean-tree automated QA at
+> `9de52ec` recorded 14 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN
+> (`qa/results/automated.jsonl`, commit `f3e2b55`).
 > Separately, ECHO-109 remains isolated and uncommitted on
 > `b1/echo-109-homepage-compare` (two modified files: mobile hero
 > inset/intrinsic CTA sizing plus regression test; reported
@@ -195,8 +198,8 @@ an agent-produced review would be a fabricated acceptance record.
   staging approvals. The `qa:validate` and `verify:reference` CI steps required
   by the guard were added at `9afc551`; hosted failure propagation passed in run
   `50546043718` (completing ECHO-103); ECHO-211 adds separate standalone
-  hosted-inquiry test and negative-failure-propagation steps (local verification
-  complete, hosted observation pending). E4 still needs migration/deploy/rollback,
+  hosted-inquiry test and negative-failure-propagation steps, verified in
+  hosted run `50587953745` (job `156095305788`, commit `9de52ec`). E4 still needs migration/deploy/rollback,
   environment and broader hosted/staging checks.
 - **F2:** B2, C1, D3 and C5 fixes must land before final human acceptance; F2a is
   satisfied, but the assistive-technology, native-language and cross-engine

@@ -2,7 +2,7 @@
 
 2026-11-04; updated 2026-12-19. **DONE — implementation, local verification and hosted acceptance are complete.** GitHub Actions `CI` run `50546043718` (job `155964330043`) on `feat/echo-103-ci` at `5bd815130bf1959a3b74c3656bcd87a9c026d69e` completed **success**, including the hosted failure-propagation step with intentional lint exit 1 and typecheck exit 2. No application, architecture, visual, prototype, package-script or lockfile changes were made by ECHO-103.
 
-**2026-12-20 addendum (ECHO-211 — implementation and local verification complete; hosted observation pending):** the workflow now runs the standalone hosted-inquiry test suite and its negative failure-propagation helper as two separate blocking steps. See [ECHO-211 standalone hosted-inquiry coverage](#echo-211-standalone-hosted-inquiry-coverage-2026-12-20) below. ECHO-211 remains incomplete/unchecked in `ROADMAP.md` until the hosted `feat/echo-211` run is observed.
+**2026-12-20 addendum (ECHO-211 — implementation, local verification and hosted acceptance complete):** the workflow runs the standalone hosted-inquiry test suite and its negative failure-propagation helper as two separate blocking steps. Hosted run `50587953745` (job `156095305788`) on `feat/echo-211` at `9de52ec` completed **success** with both steps passing. See [ECHO-211 standalone hosted-inquiry coverage](#echo-211-standalone-hosted-inquiry-coverage-2026-12-20) below.
 
 ## Workflow
 
@@ -52,7 +52,7 @@ The original workflow commands were run with `CI=true NEXT_TELEMETRY_DISABLED=1`
 
 ## ECHO-211 standalone hosted-inquiry coverage (2026-12-20)
 
-Implementation and local verification are complete; hosted observation on `feat/echo-211` is pending. ECHO-211 remains unchecked in `ROADMAP.md` until that run succeeds.
+Implementation, local verification and hosted acceptance are complete. Run `50587953745` (job `156095305788`) on `feat/echo-211` at `9de52ec` succeeded with both steps passing; ECHO-211 is marked complete in `ROADMAP.md`.
 
 Two separate blocking steps were added after `Unit tests` and before `Production build`:
 
@@ -71,7 +71,9 @@ Two separate blocking steps were added after `Unit tests` and before `Production
 | `npm run typecheck` | PASS |
 | `npm test` | PASS, 41 files / 455 tests |
 
-Hosted acceptance evidence for this change is still pending and will be recorded here after observing the `feat/echo-211` GitHub Actions run and its job-step logs.
+Hosted acceptance evidence (2026-12-20): GitHub Actions `CI` run `50587953745` (job `156095305788`, push on `feat/echo-211` at `9de52ecd1f21ce5d7c468d48d9d03d707054ac78`) completed **success**, with all 16 job steps successful. The `Standalone hosted-inquiry tests` log records 6 tests / 6 pass / 0 fail across the managed-TLS, signed-ingress/header/trusted-peer and bounded-request cases. The `Standalone failure propagation check` log records `PASS negative standalone managed-TLS refusal: exit 1`, `PASS negative standalone signing: exit 1`, `PASS negative standalone origin rejection: exit 1`, `PASS negative standalone header stripping: exit 1`, `PASS negative standalone trusted peer: exit 1`, and `Removed disposable standalone negative-check copies; project source was not edited`. No custom secret, hosted DB, staging/production endpoint or credential was used.
+
+Focused clean-tree QA at `9de52ec` ran the full non-opt-in automated QA suites and recorded 14 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN; the 13 newly recorded tests include `BUILD`, `LINT`, `TYPECHECK`, `UNIT-SUITE` (41 files / 455 tests), `REFERENCE-INTEGRITY`, `HTTP-SMOKE`, typography and SEO suites. Records were appended to `qa/results/automated.jsonl` and committed as `f3e2b55`. Remaining STALE/BLOCKED/NOT_RUN entries are the pre-existing browser/manual/release gates.
 
 ## Hosted acceptance
 
@@ -86,10 +88,15 @@ Hosted verification of the failure-propagation step was observed on `feat/echo-1
 - `5bd815130bf1959a3b74c3656bcd87a9c026d69e` (`ci(ECHO-103): wire failure propagation check into CI`): push run `50546043718`, job `155964330043` — completed / **success**. Steps 1–11 all succeeded: checkout, Node/npm setup and version guards, locked install, ESLint, TypeScript, **Failure propagation check**, unit tests, production build, QA registry and reference guards. The hosted step log records `PASS negative lint: exit 1, expected @typescript-eslint/no-explicit-any` and `PASS negative typecheck: exit 2, expected TS2322`.
 - Focused clean-tree QA at `5bd8151`: `BUILD`, `LINT`, `REFERENCE-INTEGRITY`, `TYPECHECK` and `UNIT-SUITE` (41 files / 455 tests) all PASS; records appended to `qa/results/automated.jsonl` and committed as `02a345c`.
 
+Hosted verification of ECHO-211 was observed on `feat/echo-211`:
+
+- `9de52ecd1f21ce5d7c468d48d9d03d707054ac78` (`ci(ECHO-211): run standalone hosted-inquiry tests in CI`): push run `50587953745`, job `156095305788` — completed / **success**. All 16 job steps succeeded, including step 10 `Standalone hosted-inquiry tests` (6/6 PASS) and step 11 `Standalone failure propagation check` (5/5 injected regressions exited 1 with expected diagnostics; disposable copies removed).
+- Clean-tree QA at `9de52ec`: full non-opt-in automated suites recorded 14 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN; records appended to `qa/results/automated.jsonl` and committed as `f3e2b55`.
+
 No disposable failing branch or PR was created; the deliberate lint/type fixtures run inside the passing CI job through `scripts/check-ci-failures.mjs`.
 
 ## Files / stopping point
 
-Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, post-merge tracking was reconciled, hosted run `50546043718` was observed and ECHO-103 was marked complete. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103.
+Created `.github/workflows/ci.yml`, `scripts/check-ci-failures.mjs`, `docs/CI.md` originally; updated `README.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`. On 2026-12-19 the workflow gained the hosted failure-propagation step, post-merge tracking was reconciled, hosted run `50546043718` was observed and ECHO-103 was marked complete. On 2026-12-20 ECHO-211 added `.github/workflows/ci.yml` standalone hosted-inquiry test and negative failure-propagation steps, `scripts/check-standalone-ci-failures.mjs`, the `audit-ci-workflow` guard and `audit-guards` tests, updated documentation, observed hosted run `50587953745` and marked ECHO-211 complete. No .gitignore change was needed; build outputs were already excluded. Package/lockfile and application source unchanged by ECHO-103/ECHO-211.
 
-`tests/standalone/inquiry-hosted.test.mjs` is now executed by the hosted pipeline as the separate `Standalone hosted-inquiry tests` step (ECHO-211, implementation/local verification complete, hosted observation pending). Next implementation recommendation: ECHO-211 hosted confirmation, or owner-side browser acceptance gates, subject to fresh authorization.
+`tests/standalone/inquiry-hosted.test.mjs` is executed by the hosted pipeline as separate blocking steps and verified in run `50587953745`. Next implementation recommendation: owner-side browser acceptance gates or the next authorized roadmap task, subject to fresh authorization.
