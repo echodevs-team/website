@@ -58,6 +58,22 @@
 > now consolidated on `review/visual-integration`/the local integration candidate.
 > No ECHO-109 worktree was modified, and no lane/owner acceptance record was
 > otherwise changed.
+> **Staging readiness and local browser rehearsal (2026-12-25):** a clean push
+> attempt of `2f6e7d0` to
+> `origin refs/heads/integration/v1-staging-candidate` failed before transfer
+> because this VM has no GitHub HTTPS credentials; no remote branch, PR or
+> hosted Actions run exists (API `total_count: 0`), and `origin/main` remains
+> `a3c3ef6`. Added `npm run rehearse:inquiry` (loopback-only installed
+> WebKitGTK/Xvfb form fill against an ephemeral production server and unique
+> disposable PostgreSQL cluster) and the owner/provider readiness checklist in
+> `docs/INQUIRY-HOSTED-STAGING.md`. Actual local rehearsal passed three
+> localized synthetic submissions, replay-metadata match, unauthenticated
+> readback refusal, HTTP/PostgreSQL log privacy and disposable-cluster removal.
+> Runflare contract details remain UNKNOWN; route/header-overwrite/trusted-peer/
+> backend-isolation, hostname/CA-verified staging TLS, migrations and separate
+> writer/reader grants, staging cleanup/rollback and D5 plus owner privacy/retention decisions remain
+> open. Public intake and indexing stay disabled; no lane state or acceptance
+> changed.
 
 Reviewed **2026-11-23**, planning baseline **`59376c5`**; implementation/QA
 baseline **`cd29dbe31304020b6fac0d809711beedba67b1bc`** (C1a accepted and

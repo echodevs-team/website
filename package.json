@@ -16,6 +16,7 @@
     "test:http": "node scripts/smoke-http.mjs",
     "test:inquiries": "node scripts/test-inquiries.mjs",
     "test:operations": "node scripts/test-inquiries.mjs --operations",
+    "rehearse:inquiry": "node scripts/rehearse-inquiry-browser.mjs",
     "db:dev": "node scripts/local-postgres.mjs dev",
     "db:migrate": "node scripts/migrate.mjs",
     "db:cleanup": "node scripts/cleanup-submissions.mjs",
