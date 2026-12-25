@@ -127,6 +127,11 @@ as a fast-forward to `6262a71`.
    (2026-12-19):** the two required steps (`qa:validate`, `verify:reference`) were
    added to `.github/workflows/ci.yml` at `9afc551`, the guard now exits 0 on the
    reviewed workflow, and the case remains unregistered with no PASS recorded.
+   **Later status (2026-12-20):** ECHO-211 additionally wires
+   `tests/standalone/inquiry-hosted.test.mjs` and `scripts/check-standalone-ci-failures.mjs`
+   into the same workflow as separate blocking steps, verified in hosted run
+   `50587953745` (job `156095305788`, commit `9de52ec`); registry changes are
+   still untouched.
 6. **Residual robustness gap [P].** `tests/integration/inquiry-http.test.ts`
    spawns `next start` without a detached process group, unlike the document
    audit. No child survived any observed run, but a hard kill could leave one.

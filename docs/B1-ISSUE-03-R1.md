@@ -1,11 +1,14 @@
 # B1-ISSUE-03-R1 — Visible boxless header at top, Liquid Glass on scroll
 
-Status: **implemented and consolidated for visual review; owner visual acceptance
-pending.** Changes are on the isolated integration branch
-`review/visual-integration` created from latest `origin/main` (`a3c3ef6`),
-together with ECHO-109. This revision supersedes the hide-at-top contract in
-[`B1-ISSUE-03`](B1-ISSUE-03.md) and preserves the original uncommitted worktrees
-(`/home/worker1/projects/echodevs` and `/home/worker1/projects/echodevs-b1-109`).
+Status: **implemented and consolidated for visual review; visual-only deployed
+on 2026-12-25; owner visual acceptance pending.** Changes are on the isolated
+integration branch `review/visual-integration` created from latest `origin/main`
+(`a3c3ef6`), together with ECHO-109. The visual candidate (`0653a7c`) was later
+merged locally with `feat/echo-211` on `integration/v1-staging-candidate`; that
+combined candidate is not deployed. This revision supersedes the hide-at-top
+contract in [`B1-ISSUE-03`](B1-ISSUE-03.md) and preserves the original
+uncommitted worktrees (`/home/worker1/projects/echodevs` and
+`/home/worker1/projects/echodevs-b1-109`).
 
 Task: **B1-ISSUE-03-R1 + ECHO-109 visual review candidate** · Base revision
 `a3c3ef6` · Branch `review/visual-integration`.
@@ -128,5 +131,11 @@ not re-claimed as a consolidated-branch result.
   from the clean commit as needed.
 - **Residual runtime frame height difference** for the ECHO-109 comparison
   remains pending review.
-- No merge into `main`, deployment, contact-form enablement, Runflare/DNS or
-  credential change occurred.
+- **Visual-only deployment (2026-12-25):** `review/visual-integration` at
+  `0653a7c6ffbe1b8600c590e68a3c18eb9e13445c` was deployed to `test.echodevs.ir`
+  and returned **HTTP 200** with **`noindex, nofollow`**. The web service was
+  subsequently stopped and PostgreSQL remained stopped. This was not owner
+  visual acceptance or real hosted inquiry-to-DB verification; both remain
+  pending.
+- No merge into `main`, production deployment, contact-form enablement,
+  Runflare/DNS or credential change occurred; no database change was performed.
