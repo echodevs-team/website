@@ -30,6 +30,19 @@
 > (`c7f982a`) without rewriting their history; only `ROADMAP.md` conflicted
 > (reconciled alongside deployment/QA documentation). The combined candidate is
 > local-only: not merged into `main`, not pushed and not deployed.
+> Verification on the combined candidate passed locked install (`npm ci
+> --ignore-scripts --no-audit --no-fund`), lint, typecheck, unit tests (41 files
+> / 456 tests), production build (35 static pages), HTTP smoke (27 documents /
+> 73 destinations), `qa:validate` (31 tests / 12 manual / 15 suites), reference
+> integrity, standalone hosted-inquiry tests (6/6), standalone failure
+> propagation (5/5), CI failure propagation (lint exit 1 / typecheck exit 2
+> `TS2322`), CI workflow audit, plan check (40 tasks) and 29 Python harness tests;
+> `6dc14d9` updates `scripts/smoke-http.mjs` hero assertions for ECHO-301 copy.
+> The local runtime was Node v24.22.1 / npm 11.19.1 (workflow pin 24.21.0 /
+> 11.19.0); unit/QA runs used a private mount namespace binding a user-writable
+> temp directory over `/tmp/opencode` (no repository test changed or skipped).
+> Browser/WebKitGTK and PostgreSQL opt-in suites were unavailable/not run in
+> this VM.
 > **Visual-only deployment (2026-12-25):** `review/visual-integration` at
 > `0653a7c` was deployed to `test.echodevs.ir`; it returned HTTP 200 with
 > `noindex, nofollow`. The web service was subsequently stopped and PostgreSQL
