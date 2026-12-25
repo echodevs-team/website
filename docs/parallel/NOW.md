@@ -38,11 +38,13 @@
 > propagation (5/5), CI failure propagation (lint exit 1 / typecheck exit 2
 > `TS2322`), CI workflow audit, plan check (40 tasks) and 29 Python harness tests;
 > `6dc14d9` updates `scripts/smoke-http.mjs` hero assertions for ECHO-301 copy.
-> The local runtime was Node v24.22.1 / npm 11.19.1 (workflow pin 24.21.0 /
-> 11.19.0); unit/QA runs used a private mount namespace binding a user-writable
-> temp directory over `/tmp/opencode` (no repository test changed or skipped).
-> Browser/WebKitGTK and PostgreSQL opt-in suites were unavailable/not run in
-> this VM.
+> Clean-tree `npm run qa:run` at `dbaa964` recorded 13 PASS / 0 FAIL / 1 BLOCKED
+> / 6 STALE / 11 NOT_RUN (records committed as `c53e30b`; remaining states are
+> pre-existing browser/opt-in/manual/release gates). The local runtime was Node
+> v24.22.1 / npm 11.19.1 (workflow pin 24.21.0 / 11.19.0); unit/QA runs used a
+> private mount namespace binding a user-writable temp directory over
+> `/tmp/opencode` (no repository test changed or skipped). Browser/WebKitGTK and
+> PostgreSQL opt-in suites were unavailable/not run in this VM.
 > **Visual-only deployment (2026-12-25):** `review/visual-integration` at
 > `0653a7c` was deployed to `test.echodevs.ir`; it returned HTTP 200 with
 > `noindex, nofollow`. The web service was subsequently stopped and PostgreSQL
