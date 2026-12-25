@@ -36,7 +36,7 @@ try {
     child.once("exit", (code) => { clearTimeout(timeout); reject(new Error(`Server exited ${code}\n${logs}`)); });
   });
 
-  for (const [locale, dir, heading] of [["fa", "rtl", "ایده‌های شما، تخصص مهندسی ما."], ["en", "ltr", "Your ideas. Our engineering expertise."], ["ar", "rtl", "أفكاركم، وخبرتنا الهندسية."]]) {
+  for (const [locale, dir, heading] of [["fa", "rtl", "وب‌سایت، نرم‌افزار سفارشی و اتوماسیون برای کسب‌وکار شما"], ["en", "ltr", "Websites, custom software and automation for your business"], ["ar", "rtl", "مواقع إلكترونية وبرمجيات مخصصة وأتمتة لأعمالكم"]]) {
     const response = await request(`/${locale}`);
     assert.equal(response.status, 200, locale);
     const html = await response.text();
