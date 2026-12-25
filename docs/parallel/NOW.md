@@ -45,6 +45,9 @@
 > private mount namespace binding a user-writable temp directory over
 > `/tmp/opencode` (no repository test changed or skipped). Browser/WebKitGTK and
 > PostgreSQL opt-in suites were unavailable/not run in this VM.
+> `check-ci-failures.mjs` also needed user-owned 0700 temp/SWC cache paths
+> because the disposable copy's default SWC cache validation failed before
+> reaching the injected type error.
 > **Visual-only deployment (2026-12-25):** `review/visual-integration` at
 > `0653a7c` was deployed to `test.echodevs.ir`; it returned HTTP 200 with
 > `noindex, nofollow`. The web service was subsequently stopped and PostgreSQL
