@@ -152,11 +152,20 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
   it.each(locales)("isolates Latin technical tokens for bidirectional %s rendering", (locale) => {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(<Homepage locale={locale} />);
-    for (const selector of [".runtime-top", ".runtime-bottom", ".stack-tags"]) {
+    for (const selector of [".runtime-top", ".stack-tags"]) {
       expect(host.querySelector(selector)?.getAttribute("dir"), selector).toBe("ltr");
     }
-    expect(host.querySelector(".runtime-top")?.textContent).toContain("CORE_RUNTIME");
-    expect(host.querySelector(".runtime-bottom")?.textContent).toContain("NEXT.JS // PYTHON // AI");
+    const hero = homeContent[locale];
+    expect(host.querySelector(".runtime-top b")?.textContent).toBe("ED");
+    expect(host.querySelector(".runtime-top bdi")?.textContent).toBe(hero.engineering.label);
+    const footer = host.querySelector(".runtime-bottom");
+    expect(footer?.hasAttribute("dir")).toBe(false);
+    expect([...footer!.querySelectorAll("span")].map((step) => step.textContent)).toEqual([
+      hero.engineering.discovery, hero.engineering.delivery,
+    ]);
+    expect(host.querySelector("#hero-title")?.textContent).toBe(hero.title);
+    expect(host.querySelector(".hero-lead")?.textContent).toBe(hero.lead);
+    expect(host.querySelector('.hero-actions a[href="#demos"]')?.textContent).toBe(hero.examples);
     expect(host.querySelectorAll(".capability h2 bdi")).toHaveLength(4);
     for (const code of host.querySelectorAll(".process-card code")) expect(code.getAttribute("dir")).toBe("ltr");
     expect(inquiryCopy[locale].serviceLabels).toHaveLength(4);

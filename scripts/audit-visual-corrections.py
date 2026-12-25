@@ -2,11 +2,12 @@
 
 Captures genuinely comparable before/after viewport PNGs for the owner-confirmed
 findings (mobile header legibility, Work-page hierarchy, About copy) using the
-already installed WebKitGTK/Xvfb stack. The header checks follow the approved B1
-contract: `position: fixed`, fully hidden at the top of a scrollable page, a
-24 px/16 px hysteresis reveal, keyboard-focus recovery and reduced-motion
-support. This is a WebKitGTK software-rendered check, not native Firefox
-acceptance.
+already installed WebKitGTK/Xvfb stack. The header checks follow the current
+B1-ISSUE-03-R1 contract: `position: fixed`, the complete header visible as a
+boxless transparent overlay at the top of the page, and a smooth transition to
+an 85-90% Liquid Glass surface after a 24 px scroll (16 px exit) with no
+hide/reveal states. This is a WebKitGTK software-rendered check, not native
+Firefox acceptance.
 
 Each run writes test-results/<task>-<phase>-<timestamp>/ with screenshots/,
 manifest.json, metrics.json and the private loopback server log. It never
@@ -21,6 +22,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import socket
 import subprocess
@@ -214,6 +216,20 @@ def luma(data, stride, channels, x, y):
     return (0.2126*r + 0.7152*g + 0.0722*b)/255
 
 
+def alpha_of(value):
+    if not value:
+        return None
+    match = re.search(r'rgba?\([^)]*,\s*([0-9.]+)\s*\)$', value)
+    if match:
+        return float(match.group(1))
+    match = re.search(r'/\s*([0-9.]+)\s*\)$', value)
+    if match:
+        return float(match.group(1))
+    if re.search(r'color\([^)]*\)$', value):
+        return 1.0
+    return None
+
+
 def band_metrics(path, header_height, exclude=()):
     """Measure ghosting in the header band.
 
@@ -269,6 +285,15 @@ def header_state(web):
       const row=header.querySelector('.header-row');
       const ui=[...header.querySelectorAll('.header-brand,.desktop-navigation,.header-settings,.mobile-navigation,.header-cta,.header-subtitle')]
         .filter(el=>{const s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0});
+      const visible=el=>{if(!el)return false;const s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&el.getClientRects().length>0};
+      const controls={
+        brand:visible(header.querySelector('.header-brand')),
+        desktopNav:visible(header.querySelector('.desktop-navigation .primary-navigation')),
+        mobileTrigger:visible(header.querySelector('.mobile-navigation > button')),
+        language:visible(header.querySelector('.header-settings .language-switch')),
+        theme:visible(header.querySelector('.header-settings .theme-control')),
+        cta:visible(header.querySelector('.header-settings .header-cta')),
+      };
       const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
       const cs=getComputedStyle(header);
       const box=header.getBoundingClientRect();
@@ -284,10 +309,10 @@ def header_state(web):
         scrollY:+scrollY.toFixed(1),scrollHeight:document.documentElement.scrollHeight,
         maxScroll:+(document.documentElement.scrollHeight-innerHeight).toFixed(1),
         theme:document.documentElement.dataset.theme,dialogOpen:!!document.querySelector('.mobile-dialog[open]'),
-        scrolled:header.hasAttribute('data-scrolled'),navVisible:header.hasAttribute('data-nav-visible'),
-        focusWithin:header.matches(':focus-within'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+        scrolled:header.hasAttribute('data-scrolled'),focusWithin:header.matches(':focus-within'),
+        reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
         rect:{top:+box.top.toFixed(1),bottom:+box.bottom.toFixed(1),height:+box.height.toFixed(1)},
-        hiddenHit:!!(hit&&hit.closest('.site-header')),
+        headerHit:!!(hit&&hit.closest('.site-header')),controls,
         contentTop:main?+(main.getBoundingClientRect().top+scrollY).toFixed(1):null,
         brand:rect(header.querySelector('.header-brand')),nav:rect(header.querySelector('.primary-navigation')),
         settings:rect(header.querySelector('.header-settings')),
@@ -304,31 +329,38 @@ def capture(web, name, route, locale, theme, viewport, mode, extra=None):
     check(path.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n', name+': valid PNG header')
     check(header['docWidth'] <= header['width']+1, name+': no horizontal overflow '+json.dumps(header))
     check(header['position'] == 'fixed', name+': header uses the approved fixed positioning')
-    revealed = header['scrolled'] or header['navVisible'] or header['focusWithin']
-    if revealed:
-        check(header['opacity'] >= .99, name+': revealed header is opaque')
-        check(header['pointerEvents'] == 'auto', name+': revealed header accepts pointer input')
-        check(abs(header['rect']['top']) <= .5, name+': revealed header sits at the viewport edge '+json.dumps(header['rect']))
-        check(header['borderColor'] != 'rgba(0, 0, 0, 0)', name+': revealed header paints its border')
-        check(header['boxShadow'] != 'none', name+': revealed header paints its shadow')
-        if header['supportsBackdrop']:
-            check(header['beforeOpacity'] >= .99, name+': revealed glass layer is visible')
-            check('blur(' in (header['backdropFilter'] or '') and 'saturate(' in (header['backdropFilter'] or ''),
-                  name+': revealed glass keeps blur and saturation')
-        else:
-            check(header['background'] != 'rgba(0, 0, 0, 0)', name+': revealed fallback panel is readable')
+    check(header['opacity'] >= .99, name+': header is always visible')
+    check(header['pointerEvents'] == 'auto', name+': header accepts pointer input')
+    check(abs(header['rect']['top']) <= .5, name+': header sits at the viewport edge '+json.dumps(header['rect']))
+    check(header['headerHit'], name+': header receives pointer hits at the viewport edge')
+    check(header['controls']['brand'], name+': brand is visible')
+    if header['width'] >= 1024:
+        check(header['controls']['desktopNav'], name+': desktop navigation is visible')
+        check(header['controls']['language'], name+': language switch is visible')
+        check(header['controls']['theme'], name+': theme control is visible')
     else:
-        check(header['opacity'] <= .01, name+': hidden header is transparent')
-        check(header['pointerEvents'] == 'none', name+': hidden header ignores pointer input')
-        check(header['rect']['bottom'] <= .5, name+': hidden header is outside the viewport '+json.dumps(header['rect']))
-        check(header['background'] == 'rgba(0, 0, 0, 0)', name+': hidden header has no panel fill')
-        check(header['borderColor'] == 'rgba(0, 0, 0, 0)', name+': hidden header has no border')
-        check(header['boxShadow'] == 'none', name+': hidden header has no shadow')
+        check(header['controls']['mobileTrigger'], name+': mobile menu trigger is visible')
+        check(not header['controls']['desktopNav'], name+': desktop navigation is hidden on mobile')
+    if header['contentTop'] is not None:
+        check(abs(header['contentTop']) <= 1, name+': fixed header reserves no document-flow space')
+    if header['scrolled']:
+        check(header['borderColor'] != 'rgba(0, 0, 0, 0)', name+': scrolled header paints its border')
+        check(header['boxShadow'] != 'none', name+': scrolled header paints its shadow')
         if header['supportsBackdrop']:
-            check(header['beforeOpacity'] <= .01, name+': hidden glass layer is invisible')
-        check(not header['hiddenHit'], name+': hidden header does not intercept pointer hits')
-        if header['contentTop'] is not None:
-            check(abs(header['contentTop']) <= 1, name+': hidden header reserves no document-flow space')
+            check(header['beforeOpacity'] >= .99, name+': scrolled glass layer is visible')
+            check('blur(' in (header['backdropFilter'] or '') and 'saturate(' in (header['backdropFilter'] or ''),
+                  name+': scrolled glass keeps blur and saturation')
+            alpha = alpha_of(header['beforeBackground'])
+            check(alpha is not None and .85 <= alpha <= .90,
+                  name+': scrolled glass opacity is 85-90% ('+str(header['beforeBackground'])+')')
+        else:
+            check(header['background'] != 'rgba(0, 0, 0, 0)', name+': scrolled fallback panel is readable')
+    else:
+        check(header['background'] == 'rgba(0, 0, 0, 0)', name+': top header has no panel fill')
+        check(header['borderColor'] == 'rgba(0, 0, 0, 0)', name+': top header has no border')
+        check(header['boxShadow'] == 'none', name+': top header has no shadow')
+        if header['supportsBackdrop']:
+            check(header['beforeOpacity'] <= .01, name+': top glass layer is invisible')
     if header['width'] >= 1024 and header['brand'] and header['settings'] and header['nav']:
         follows_inline_axis = (header['brand']['x'] < header['settings']['x'] if locale == 'en'
                                else header['brand']['x'] > header['settings']['x'])
@@ -336,7 +368,7 @@ def capture(web, name, route, locale, theme, viewport, mode, extra=None):
         nav_center = header['nav']['x'] + header['nav']['w']/2
         check(abs(nav_center-header['width']/2) <= 2, name+': desktop navigation stays centred '+str(nav_center))
     metrics = None
-    if route != '/contact-drawer' and revealed:
+    if route != '/contact-drawer' and header['scrolled']:
         metrics = band_metrics(path, header['height'], [(b['x'], b['y'], b['w'], b['h']) for b in header['ui']])
     record = {
         'file': str(path.relative_to(OUT)), 'phase': args.phase, 'route': route, 'locale': locale,
@@ -346,8 +378,8 @@ def capture(web, name, route, locale, theme, viewport, mode, extra=None):
         'deviceScaleFactor': 1,
         'header': {k: header[k] for k in ('position', 'top', 'zIndex', 'background', 'borderColor', 'boxShadow', 'opacity',
                                           'pointerEvents', 'height', 'beforeBackground', 'beforeOpacity', 'backdropFilter',
-                                          'headerBackdrop', 'supportsBackdrop', 'scrolled', 'navVisible', 'focusWithin',
-                                          'rect', 'hiddenHit', 'contentTop', 'reducedMotion')},
+                                          'headerBackdrop', 'supportsBackdrop', 'scrolled', 'focusWithin', 'controls',
+                                          'rect', 'headerHit', 'contentTop', 'reducedMotion')},
         'band': metrics, 'snapshot': snapshot,
     }
     if extra is not None:
@@ -495,96 +527,101 @@ def reduced_motion_state(locale, route, theme, width, height):
 
 
 def verify_header_contract(web, label, locale, route, theme, width, height):
-    """Exercise the approved hidden-at-top fixed glass header in a real browser.
+    """Exercise the visible transparent-to-glass fixed header in a real browser.
 
-    Every state is reached by scrolling and waiting for the controller's
-    attribute, then the CSS transitions are finished programmatically so the
-    computed values are the final ones. The reduced-motion contract is checked
-    in a fresh view because WebKitGTK applies the media feature at load.
+    The header is always visible: boxless at the top and 85-90% Liquid Glass
+    after the 24 px entry threshold (16 px exit). Every state is reached by
+    scrolling and waiting for the controller's attribute, then the CSS
+    transitions are finished programmatically so computed values are final.
+    The reduced-motion contract is checked in a fresh view because WebKitGTK
+    applies the media feature at load.
     """
+    def boxless(state, suffix):
+        check(state['opacity'] >= .99, label+': '+suffix+' header stays visible')
+        check(state['pointerEvents'] == 'auto', label+': '+suffix+' header stays interactive')
+        check(abs(state['rect']['top']) <= .5, label+': '+suffix+' header stays at the viewport edge '+json.dumps(state['rect']))
+        check(state['background'] == 'rgba(0, 0, 0, 0)', label+': '+suffix+' header has no panel fill')
+        check(state['borderColor'] == 'rgba(0, 0, 0, 0)', label+': '+suffix+' header has no border')
+        check(state['boxShadow'] == 'none', label+': '+suffix+' header has no shadow')
+        if state['supportsBackdrop']:
+            check(state['beforeOpacity'] <= .01, label+': '+suffix+' glass layer is invisible')
+        check(state['headerHit'], label+': '+suffix+' header receives pointer hits')
+
+    def glass(state, suffix):
+        check(state['opacity'] >= .99, label+': '+suffix+' header stays visible')
+        check(state['pointerEvents'] == 'auto', label+': '+suffix+' header stays interactive')
+        check(abs(state['rect']['top']) <= .5, label+': '+suffix+' header stays at the viewport edge '+json.dumps(state['rect']))
+        check(state['borderColor'] != 'rgba(0, 0, 0, 0)', label+': '+suffix+' header paints its border')
+        check(state['boxShadow'] != 'none', label+': '+suffix+' header paints its shadow')
+        if state['supportsBackdrop']:
+            check(state['beforeOpacity'] >= .99, label+': '+suffix+' glass layer is visible')
+            check('blur(' in (state['backdropFilter'] or '') and 'saturate(' in (state['backdropFilter'] or ''),
+                  label+': '+suffix+' glass has blur and saturation')
+            alpha = alpha_of(state['beforeBackground'])
+            check(alpha is not None and .85 <= alpha <= .90,
+                  label+': '+suffix+' glass opacity is 85-90% ('+str(state['beforeBackground'])+')')
+        else:
+            check(state['background'] != 'rgba(0, 0, 0, 0)', label+': '+suffix+' fallback panel is readable')
+        check(state['headerHit'], label+': '+suffix+' header receives pointer hits')
+
     scroll_to(web, 0)
     state = header_state(web)
     check(state['maxScroll'] >= 48, label+': page can scroll past both header thresholds')
     check(state['position'] == 'fixed', label+': header uses fixed positioning')
     check(state['contentTop'] is not None and abs(state['contentTop']) <= 1,
           label+': fixed header reserves no document-flow space '+json.dumps(state['rect']))
-    check(not state['scrolled'] and not state['navVisible'] and not state['focusWithin'],
-          label+': header starts hidden at the top')
-    check(state['opacity'] <= .01, label+': hidden header is fully transparent')
-    check(state['pointerEvents'] == 'none', label+': hidden header ignores pointer input')
-    check(state['rect']['bottom'] <= .5, label+': hidden header is outside the viewport '+json.dumps(state['rect']))
-    check(state['background'] == 'rgba(0, 0, 0, 0)', label+': hidden header has no panel fill')
-    check(state['borderColor'] == 'rgba(0, 0, 0, 0)', label+': hidden header has no border')
-    check(state['boxShadow'] == 'none', label+': hidden header has no shadow')
-    if state['supportsBackdrop']:
-        check(state['beforeOpacity'] <= .01, label+': hidden glass layer is invisible')
-    check(not state['hiddenHit'], label+': hidden header does not intercept pointer hits')
+    check(not state['scrolled'], label+': header starts in the transparent top state')
+    boxless(state, 'top')
     content_top = state['contentTop']
     document_height = state['scrollHeight']
 
-    # Entry threshold: hidden below 24 px, revealed at 24 px.
+    # Entry threshold: still boxless at 23 px, glass at 24 px.
     scroll_to(web, 23)
     state = header_state(web)
-    check(not state['scrolled'] and state['opacity'] <= .01 and state['pointerEvents'] == 'none',
-          label+': header stays hidden below the 24px entry threshold')
+    check(not state['scrolled'], label+': header stays in the top state below 24px')
+    boxless(state, 'below 24px')
 
     scroll_to(web, 24)
     state = header_state(web)
-    check(state['scrolled'], label+': header reveals at the 24px entry threshold')
-    check(state['opacity'] >= .99, label+': revealed header is opaque')
-    check(state['pointerEvents'] == 'auto', label+': revealed header accepts pointer input')
-    check(abs(state['rect']['top']) <= .5, label+': revealed header sits at the viewport edge '+json.dumps(state['rect']))
-    check(state['borderColor'] != 'rgba(0, 0, 0, 0)', label+': revealed header paints its border')
-    check(state['boxShadow'] != 'none', label+': revealed header paints its shadow')
-    if state['supportsBackdrop']:
-        check(state['beforeOpacity'] >= .99, label+': revealed glass layer is visible')
-        check('blur(' in (state['backdropFilter'] or '') and 'saturate(' in (state['backdropFilter'] or ''),
-              label+': revealed glass has blur and saturation')
-    else:
-        check(state['background'] != 'rgba(0, 0, 0, 0)', label+': revealed fallback panel is readable')
-    check(state['hiddenHit'], label+': revealed header receives pointer hits')
-    check(abs(state['contentTop']-content_top) <= 1, label+': revealing the header does not shift content')
-    check(abs(state['scrollHeight']-document_height) <= 1, label+': revealing the header does not change document height')
+    check(state['scrolled'], label+': header enters the glass state at the 24px threshold')
+    glass(state, 'at 24px')
+    check(abs(state['contentTop']-content_top) <= 1, label+': entering glass does not shift content')
+    check(abs(state['scrollHeight']-document_height) <= 1, label+': entering glass does not change document height')
 
-    # Hysteresis: 20 px keeps a revealed header visible, but a hidden header
-    # stays hidden until 24 px. 16 px is the exit threshold.
+    # Hysteresis: 20 px keeps the glass state, 16 px exits; from boxless a new
+    # entry still needs 24 px.
     scroll_to(web, 20)
     state = header_state(web)
-    check(state['scrolled'] and state['opacity'] >= .99,
-          label+': revealed header persists inside the 16-24px hysteresis band')
+    check(state['scrolled'], label+': glass persists inside the 16-24px hysteresis band')
+    glass(state, 'hysteresis 20px')
 
     scroll_to(web, 16)
     state = header_state(web)
-    check(not state['scrolled'] and state['opacity'] <= .01,
-          label+': header hides at the 16px exit threshold')
+    check(not state['scrolled'], label+': header returns to boxless at the 16px exit threshold')
+    boxless(state, 'exit 16px')
 
     scroll_to(web, 20)
     state = header_state(web)
-    check(not state['scrolled'] and state['opacity'] <= .01,
-          label+': hidden header stays hidden at 20px because entry needs 24px')
+    check(not state['scrolled'], label+': boxless header stays boxless at 20px because entry needs 24px')
+    boxless(state, 're-entry 20px')
 
-    # Return to the top hides it again.
     scroll_to(web, 0)
     state = header_state(web)
-    check(not state['scrolled'] and state['opacity'] <= .01 and state['pointerEvents'] == 'none',
-          label+': returning to the top hides the header again')
+    check(not state['scrolled'], label+': returning to the top restores the boxless state')
+    boxless(state, 'returned top')
 
-    # Keyboard focus must reveal the navigation even at the top.
+    # Keyboard focus at the top keeps the always-visible header transparent and
+    # interactive; no focus-reveal state is needed anymore.
     evaluate(web, "const brand=document.querySelector('.header-brand');if(!brand)return false;brand.focus();return document.activeElement===brand;")
-    wait_until(web, "const header=document.querySelector('.site-header');return header.matches(':focus-within') && +getComputedStyle(header).opacity>=.99;",
-               label+': focus reveal')
+    wait_until(web, "return document.querySelector('.site-header').matches(':focus-within');", label+': focus within header')
     settle_header(web)
     state = header_state(web)
     check(state['focusWithin'], label+': keyboard focus is inside the header')
-    check(state['opacity'] >= .99 and state['pointerEvents'] == 'auto',
-          label+': keyboard focus reveals the header at the top')
-    check(abs(state['rect']['top']) <= .5, label+': focus-revealed header sits at the viewport edge')
+    boxless(state, 'focused top')
     evaluate(web, "const brand=document.querySelector('.header-brand');if(brand)brand.blur();return true;")
-    wait_until(web, "const header=document.querySelector('.site-header');return !header.matches(':focus-within') && +getComputedStyle(header).opacity<=.01;",
-               label+': focus hide')
     settle_header(web)
 
-    # Reduced motion removes the reveal/hide animation.
+    # Reduced motion removes the transition animation.
     motion = reduced_motion_state(locale, route, theme, width, height)
     check(motion['reduced'], label+': reduced-motion media query is active')
     check(motion['header'] in ('0s', '0.0s') and motion['before'] in ('0s', '0.0s'),

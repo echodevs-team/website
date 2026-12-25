@@ -15,6 +15,16 @@
 }
 .homepage h1, .homepage h2, .homepage h3, .homepage h4, .homepage p { margin: 0; }
 .home-section { position: relative; padding-block: 3.5rem; scroll-margin-block-start: 7rem; }
+/* B1-ISSUE-03-R1: the fixed header is now always visible, so non-homepage
+   marketing pages need the same 7rem start offset as their anchor targets to
+   keep the first heading clear of the 5rem header bar. The homepage hero keeps
+   its approved composition spacing unchanged. */
+.about-page > .home-section:first-child,
+.contact-page > .home-section:first-child,
+.services-page > .home-section:first-child,
+.work-page > .home-section:first-child,
+.privacy-page > .home-section:first-child,
+.not-found-page > .home-section:first-child { padding-block-start: 7rem; }
 .home-section > .ui-container { position: relative; z-index: 1; }
 .home-band { border-block: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-surface) 18%, transparent); }
 /* B1-ISSUE-04: selective suppression of the fixed dotted backdrop.
@@ -250,12 +260,10 @@
 }
 @media (min-width: 80rem) { .service-card { padding: 2rem; } }
 @media (max-width: 39.99rem) {
-  .hero-composition { padding-inline: 0; }
   .capability-grid { gap: .75rem; }
   .capability { padding: 1rem; }
   .capability .card-top { flex-wrap: wrap; }
   .inquiry-composition, .inquiry-form { padding: 1.25rem; }
-  .hero-actions a { inline-size: 100%; }
   .home-section { padding-block: 2.5rem; }
 }
 /* Hover is progressive enhancement; no content or navigation requires motion.

@@ -1,33 +1,23 @@
-/* Approved reference header: adaptive glass bar, gradient brand mark,
-   coral-tinted chip, quiet nav links, segmented language switch and icon theme
-   control. The header-scroll-state controller toggles [data-scrolled] after a
-   short scroll and [data-nav-visible] on short pages. The top state renders no
-   visible panel at all; focus-within is the keyboard recovery path.
-   Fixed positioning (rather than sticky) keeps the hidden bar out of the
-   document flow without leaving a large empty band above the hero. */
+/* Owner-approved revision B1-ISSUE-03-R1: at scrollY = 0 the complete header is
+   visible as a boxless overlay (no fill, border, shadow or glass). After a short
+   scroll it transitions into the floating Liquid Glass bar. The scroll
+   controller toggles [data-scrolled] with 24/16 px hysteresis. Fixed
+   positioning keeps the header out of the document flow so it overlays the hero
+   without adding layout spacing. */
 .site-header {
-  --header-hide-offset: 8rem;
-  position: fixed; inset-block-start: calc(-1 * var(--header-hide-offset)); inset-inline: 0; z-index: 5;
+  position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 5;
   inline-size: 100%;
   background: transparent;
   border-block-end: var(--border-width) solid transparent;
   box-shadow: none;
-  opacity: 0;
-  pointer-events: none;
-  transition: inset-block-start .28s cubic-bezier(.16, 1, .3, 1), opacity .2s ease,
-    background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-/* Revealed state: scrolled, forced visible on a short page, or receiving
-   keyboard focus. Pointer-events return only with a visible panel, so the
-   hidden bar never intercepts clicks or taps. Without backdrop-filter support
-   the fill below is the readable near-opaque fallback. */
-.site-header:focus-within,
-.site-header[data-scrolled],
-.site-header[data-nav-visible] {
-  inset-block-start: 0;
   opacity: 1;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--color-background) 94%, transparent);
+  transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+/* Scrolled state: without backdrop-filter support this near-opaque fill keeps
+   navigation readable; the glass layer below replaces it where supported. */
+.site-header[data-scrolled] {
+  background: color-mix(in srgb, var(--color-background) 96%, transparent);
   border-block-end-color: color-mix(in srgb, var(--color-border) 55%, transparent);
   box-shadow: 0 .4rem 1.2rem color-mix(in srgb, var(--color-text) 5%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--color-surface) 42%, transparent);
@@ -35,25 +25,22 @@
 @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
   /* Blur lives on a pseudo-element so the header never becomes the containing
      block for fixed descendants (the mobile <dialog> keeps viewport geometry).
-     A ~70% tint plus a moderate blur keeps scrolled copy from ghosting through
-     the navigation while letting the background read as glass. Saturation is
-     deliberately restrained and the opacity transition stays cheap. */
-  .site-header:focus-within,
-  .site-header[data-scrolled],
-  .site-header[data-nav-visible] { background: transparent; }
+     The scrolled glass uses 88% theme background (initial owner tuning range
+     85–90%) plus a subtle top highlight, restrained saturation and 16px blur to
+     retain the Liquid Glass identity. Opacity is the only animated glass
+     property, so the header and its controls never hide during transitions. */
+  .site-header[data-scrolled] { background: transparent; }
   .site-header::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background:
       linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 14%, transparent), transparent 48%),
-      color-mix(in srgb, var(--color-background) 70%, transparent);
+      color-mix(in srgb, var(--color-background) 88%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(130%);
     backdrop-filter: blur(16px) saturate(130%);
     opacity: 0;
-    transition: opacity .2s ease;
+    transition: opacity .24s ease;
   }
-  .site-header:focus-within::before,
-  .site-header[data-scrolled]::before,
-  .site-header[data-nav-visible]::before { opacity: 1; }
+  .site-header[data-scrolled]::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header::before { transition: none; }

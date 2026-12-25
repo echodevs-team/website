@@ -1,5 +1,11 @@
 # B1-ISSUE-03 — Hidden header and refined glass
 
+> **Superseded by [`B1-ISSUE-03-R1`](B1-ISSUE-03-R1.md).** The owner requested a
+> header behavior revision: at `scrollY = 0` the complete header is visible as a
+> transparent boxless overlay, and scrolling transitions to an 85–90% Liquid
+> Glass surface. The hide-at-top behavior documented below is historical and is
+> no longer the active contract.
+
 Task: **B1-ISSUE-03 only** · Branch: `review/b1-visual-refinement` (based on the
 verified combined UI branch `review/b1-combined-ui` at `750229e`). Authoritative
 `main` at `22d80e4` is unchanged.

@@ -4,7 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   HeaderScrollState,
-  headerNavVisibleAttribute,
   headerScrolledAttribute,
   headerScrollEnter,
   headerScrollExit,
@@ -53,13 +52,12 @@ afterEach(async () => {
 });
 
 describe("header scroll state", () => {
-  it("keeps the whole header hidden at the top of a scrollable page", async () => {
+  it("leaves the header visible and boxless at the top of a scrollable page", async () => {
     await mount();
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(false);
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(false);
   });
 
-  it("reveals the glass state at the activation threshold and hides it again at the top", async () => {
+  it("applies the glass state at the activation threshold and removes it at the top", async () => {
     await mount();
     setScrollY(headerScrollEnter - 1);
     await scroll();
@@ -78,7 +76,7 @@ describe("header scroll state", () => {
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(false);
   });
 
-  it("starts revealed after a reload that restores a non-zero position", async () => {
+  it("starts in the glass state after a reload that restores a non-zero position", async () => {
     setScrollY(480);
     await mount();
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(true);
@@ -94,36 +92,23 @@ describe("header scroll state", () => {
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(false);
   });
 
-  it("keeps navigation available on a page that cannot scroll past the threshold", async () => {
+  it("re-syncs after a resize without hiding the header", async () => {
     setPageHeight(600);
     await mount();
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(false);
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(true);
-
-    setScrollY(20);
-    await scroll();
+    setScrollY(headerScrollEnter);
+    await resize();
+    expect(header.hasAttribute(headerScrolledAttribute)).toBe(true);
+    setScrollY(0);
+    await resize();
     expect(header.hasAttribute(headerScrolledAttribute)).toBe(false);
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(true);
   });
 
-  it("re-evaluates short-page recovery after a resize", async () => {
-    await mount();
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(false);
-
-    setPageHeight(700);
-    await resize();
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(true);
-
-    setPageHeight(3000);
-    await resize();
-    expect(header.hasAttribute(headerNavVisibleAttribute)).toBe(false);
-  });
-
-  it("only writes attributes when the state actually changes", async () => {
+  it("only writes the attribute when the state actually changes", async () => {
     await mount();
     let mutations = 0;
     const observer = new MutationObserver(() => { mutations += 1; });
-    observer.observe(header, { attributes: true, attributeFilter: [headerScrolledAttribute, headerNavVisibleAttribute] });
+    observer.observe(header, { attributes: true, attributeFilter: [headerScrolledAttribute] });
     setScrollY(100);
     await scroll();
     await scroll();

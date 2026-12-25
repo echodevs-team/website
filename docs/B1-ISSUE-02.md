@@ -1,5 +1,10 @@
 # B1-ISSUE-02 — Header alignment and adaptive glass
 
+> **Historical glass values:** the top/scroll state and glass opacity below were
+> later revised by [`B1-ISSUE-03`](B1-ISSUE-03.md) and then superseded by the
+> active [`B1-ISSUE-03-R1`](B1-ISSUE-03-R1.md) contract (visible boxless top,
+> 85–90% Liquid Glass on scroll). Centred desktop navigation remains unchanged.
+
 Task: **B1-ISSUE-02 only** · Branch: `fix/b1-adaptive-glass-header` (based on
 `main` at `d968f81`). This change is independent of `fix/b1-active-section-indicator`
 and does not include or merge that work.

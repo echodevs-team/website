@@ -50,9 +50,9 @@ function Hero({ t }: { t: HomeContent }) {
           <div className="hero-actions"><Link href="#contact" appearance="primary">{t.start}<span aria-hidden="true">↗</span></Link><Link href="#demos" appearance="secondary">{t.examples}</Link></div>
         </div>
         <div className="runtime-frame">
-          <div className="runtime-top" dir="ltr"><b>ED</b><span>CORE_RUNTIME</span></div>
+          <div className="runtime-top" dir="ltr"><b>ED</b><bdi>{t.engineering.label}</bdi></div>
           <div className="runtime-core"><TechnicalIcon /><h2>{t.engineering.title}</h2><p>{t.engineering.description}</p></div>
-          <div className="runtime-bottom" dir="ltr"><span>NEXT.JS // PYTHON // AI</span><span>CONCEPT</span></div>
+          <div className="runtime-bottom"><span>{t.engineering.discovery}</span><span>{t.engineering.delivery}</span></div>
           <div className="runtime-scan" aria-hidden="true" />
         </div>
       </div>
