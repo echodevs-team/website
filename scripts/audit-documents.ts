@@ -37,18 +37,27 @@ export interface Violation {
 }
 
 /**
- * PROPOSED budgets, not an approved performance contract.
+ * Recommended guard ceilings — PROPOSED, not an approved performance contract.
  *
- * Measured 2026-11-18 on the production build at the F2a baseline: worst-case
- * per-document gzip payload 213,403 B client JS, 17,303 B CSS and 113,452 B of
- * self-hosted WOFF2 fonts. The limits below add roughly 15–30 % headroom so a
- * silent regression fails while ordinary copy/style work does not. The
- * coordinator/owner must record or replace them in the registered case
- * definition before this guard is treated as acceptance.
+ * Remeasured 2026-12-26 on the current production build (baseline d3747c7):
+ * worst-case per-document gzip payload is 214,339 B client JS on the 15
+ * documents /fa, /en, /ar × /, /services, /about, /contact and /privacy; CSS
+ * is 17,868 B on all 27 documents; the six self-hosted WOFF2 faces total
+ * 113,452 B. Work list/detail documents are 177,330 B client JS.
+ *
+ * Headroom over that measurement:
+ *   client JS   245,760 B = +14.66% (+31,421 B)
+ *   client CSS   20,480 B = +14.62% (+2,612 B) — tighter than F2a's proposed
+ *                32,768 B, which left +83.39%, not the "15–30 %" its comment said
+ *   fonts       147,456 B = +29.97% (+34,004 B) — room for one reviewed face
+ *
+ * None of these is approved. The owner must confirm or replace them and
+ * `PERF-BUNDLE-BUDGET` stays unregistered until then; see
+ * docs/QA-PERF-BUDGET-PROPOSAL.md.
  */
 export const PROPOSED_BUDGETS = {
   clientJsBytes: 245_760,
-  clientCssBytes: 32_768,
+  clientCssBytes: 20_480,
   fontBytes: 147_456,
 } as const;
 

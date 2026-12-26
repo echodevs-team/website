@@ -58,7 +58,17 @@ Opt-in suites never run implicitly. They are:
 | Suite | Needs | Why opt-in |
 | --- | --- | --- |
 | `browser-rtl`, `browser-locale`, `browser-visual`, `browser-typography` | `xvfb-run`, Python `gi`, `.next/BUILD_ID` | Slow; needs a production build and the WebKitGTK/Xvfb stack. |
-| `postgres` | `.local/dev-pg/app.env` | Development database only; must never point at production data. |
+| `postgres`, `postgres-http`, `postgres-operations` | `node_modules/@embedded-postgres/linux-x64/native/bin/initdb` (`postgres-http` also needs `.next/BUILD_ID`) | Disposable `.local/test-pg-*` cluster only; never points at a supplied, staging or production database. |
+
+Current registry (2026-12-26): **40 cases** (28 automated, 12 manual) and
+**24 suites**. This includes the nine non-performance F2a Tier 1 guards
+registered from the accepted `docs/parallel/handoffs/F2a.md` definitions:
+`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
+`A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`,
+`PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY` and `ANALYTICS-001`. The tenth
+proposed case, `PERF-BUNDLE-BUDGET`, remains **unregistered** pending the owner's
+budget decision; recommended ceilings and the exact proposed suite/case are in
+[`docs/QA-PERF-BUDGET-PROPOSAL.md`](QA-PERF-BUDGET-PROPOSAL.md).
 
 If a prerequisite is absent, the suite is recorded as **BLOCKED** with the exact
 reason and nothing is executed. A blocked suite is never reported as passing.
