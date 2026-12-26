@@ -165,7 +165,10 @@ export function statusContext(
  * and falls back to the platform temp directory elsewhere.
  */
 export function tempRoot(): { root: string; cleanup: () => void } {
-  const base = existsSync("/tmp/opencode") ? "/tmp/opencode" : tmpdir();
+  const preferred = process.env.TMPDIR;
+  const base = preferred && existsSync(preferred)
+    ? preferred
+    : existsSync("/tmp/opencode") ? "/tmp/opencode" : tmpdir();
   const root = mkdtempSync(join(base, "echo-qa-"));
   return { root, cleanup: () => rmSync(root, { recursive: true, force: true }) };
 }
