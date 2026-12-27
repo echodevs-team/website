@@ -93,6 +93,10 @@ Hosted verification of ECHO-211 was observed on `feat/echo-211`:
 - `9de52ecd1f21ce5d7c468d48d9d03d707054ac78` (`ci(ECHO-211): run standalone hosted-inquiry tests in CI`): push run `50587953745`, job `156095305788` — completed / **success**. All 16 job steps succeeded, including step 10 `Standalone hosted-inquiry tests` (6/6 PASS) and step 11 `Standalone failure propagation check` (5/5 injected regressions exited 1 with expected diagnostics; disposable copies removed).
 - Clean-tree QA at `9de52ec`: full non-opt-in automated suites recorded 14 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN; records appended to `qa/results/automated.jsonl` and committed as `f3e2b55`.
 
+Hosted verification of the combined integration candidate was observed on `integration/v1-staging-candidate`:
+
+- `d3747c7beea8a9a52eda42e6cd6aadc7cd23fcdd` (`test(integration): add local inquiry browser rehearsal and staging checklist`): push run `52003159311` (run_number 23) — completed / **success**. This is the pushed baseline; later local F2a QA-registration/revalidation commits (`5c1e865`, `32848cc`, `4b0e78d`, `222275d` and documentation follow-up) remain unpushed and have no hosted run claim. The workflow definition was not changed by that batch, and `node scripts/audit-ci-workflow.ts` PASS on the reviewed workflow. Hosted Runflare routing/TLS and deployed inquiry-to-DB verification remain unverified by CI or any other check.
+
 No disposable failing branch or PR was created; the deliberate lint/type fixtures run inside the passing CI job through `scripts/check-ci-failures.mjs`.
 
 ## Files / stopping point

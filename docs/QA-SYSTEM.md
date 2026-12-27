@@ -70,6 +70,16 @@ proposed case, `PERF-BUNDLE-BUDGET`, remains **unregistered** pending the owner'
 budget decision; recommended ceilings and the exact proposed suite/case are in
 [`docs/QA-PERF-BUDGET-PROPOSAL.md`](QA-PERF-BUDGET-PROPOSAL.md).
 
+Clean-tree revalidation (2026-12-27): the 20 non-opt-in automated cases were
+recorded at `32848cc` (commit `4b0e78d`) and the three disposable PostgreSQL
+opt-in suites (`postgres`, `postgres-http`, `postgres-operations`) at `4b0e78d`
+(commit `222275d`), all PASS. Current recorded status is **23 PASS / 0 FAIL /
+1 BLOCKED / 5 STALE / 11 NOT_RUN** (release readiness **NO**); the five STALE
+cases are the browser matrices, `MANUAL-FIREFOX-GLASS` is BLOCKED and eleven
+manual cases have no record. Native/human review, hosted Runflare/TLS,
+deployed inquiry-to-DB and analytics acceptance remain open, and public intake
+and indexing remain disabled.
+
 If a prerequisite is absent, the suite is recorded as **BLOCKED** with the exact
 reason and nothing is executed. A blocked suite is never reported as passing.
 

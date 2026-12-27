@@ -74,6 +74,31 @@
 > writer/reader grants, staging cleanup/rollback and D5 plus owner privacy/retention decisions remain
 > open. Public intake and indexing stay disabled; no lane state or acceptance
 > changed.
+> **Coordinator F2a registration/revalidation (2026-12-27):** on
+> `integration/v1-staging-candidate`, the coordinator registered the nine
+> non-performance F2a Tier 1 cases/suites from the accepted F2a handoff §6.3
+> (`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
+> `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`,
+> `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY`, `ANALYTICS-001`; existing
+> IDs/suites/severity/evidence rules preserved) and reconciled the existing
+> `postgres` suite `requiresPath` to the pinned `initdb` binary. Registry:
+> **40 cases (28 automated, 12 manual) / 24 suites / 40 unique ids**;
+> `qa:validate` PASS. `PERF-BUNDLE-BUDGET` remains **unregistered** pending owner
+> approval; remeasurement is 214,339 B JS / 17,868 B CSS / 113,452 B fonts, with
+> recommendation JS 245,760 B (+14.66 %), tighter CSS 20,480 B (+14.62 %) and
+> fonts 147,456 B (+29.97 %); exact proposed JSON/decision is in
+> `docs/QA-PERF-BUDGET-PROPOSAL.md` (would be 41 cases / 25 suites). Clean-tree
+> QA at `32848cc` recorded the 20 non-opt-in automated PASS; at `4b0e78d` the
+> three PostgreSQL opt-in suites passed from disposable clusters
+> (`PG-INQUIRY-INTEGRATION`, `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY`),
+> yielding **23 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN**, release
+> readiness **NO**. Local commits (unpushed): `5c1e865` registry/docs/perf
+> proposal, `32848cc` QA fixture `TMPDIR` fix, `4b0e78d` automated records,
+> `222275d` PostgreSQL records. Hosted CI on pushed baseline `d3747c7` passed
+> (run `52003159311`, success); the branch remains unmerged and undeployed.
+> Browser matrices/human review, hosted Runflare/TLS and deployed inquiry-to-DB,
+> analytics acceptance and the performance-budget/axe decisions remain open;
+> public intake and indexing stay disabled.
 
 Reviewed **2026-11-23**, planning baseline **`59376c5`**; implementation/QA
 baseline **`cd29dbe31304020b6fac0d809711beedba67b1bc`** (C1a accepted and
@@ -197,11 +222,12 @@ of those arrives; that is a genuine stall, not a scheduling choice.
 **Root set after C1a:** A2, A3, A5, B1 and C1. C1a is DONE and no longer a root;
 no dependency edge was added, removed or redirected, and C1's only unmet
 prerequisite is now the human reviewer set. **Recommended wave: no agent
-development task.** Agent 2's C1a authorization is complete. Agent 1's next work is
-the coordinator registration/revalidation batch, which is coordination rather than
-a new lane and is still not started; the alternative is to wait for owner inputs.
-Neither agent may take C1: native and editorial review is a human deliverable, and
-an agent-produced review would be a fabricated acceptance record.
+development task.** Agent 2's C1a authorization is complete. Agent 1's coordinator
+registration/revalidation batch was authorized and executed for the nine
+non-performance F2a cases on 2026-12-27 (see addendum); the remaining work is
+owner decisions and human/provider evidence, not a new lane. Neither agent may
+take C1: native and editorial review is a human deliverable, and an agent-produced
+review would be a fabricated acceptance record.
 
 ## NEXT — recompute after acceptance, not pre-authorized
 
@@ -215,7 +241,7 @@ an agent-produced review would be a fabricated acceptance record.
 | D | D2 | A3 and E1a accepted; retention/backup/operator policies and a real host contract. Must close D1's operator, retention and backup blockers |
 | E | E1a | A5 accepted (E1 and D1 satisfied); write the target contract for ingress, database, CI, secrets and access |
 | E | E2 | E1a and A6 accepted; staging lease, secrets and synthetic-data cleanup plan approved |
-| F | Registry batch (coordinator; not a lane row) | F2a accepted; owner authorizes registration and confirms the three budgets; E4 must add the two CI steps before the CI case can be recorded PASS |
+| F | Registry batch (coordinator; not a lane row) | Completed 2026-12-27 for nine non-performance F2a cases (40 cases / 24 suites; 12 manual); `CI-WORKFLOW-INTEGRITY` passed because E4 added the required CI steps; `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval |
 | F | F2 | B2, C1, D3 and C5 accepted; F2a is DONE (satisfied) |
 | F | F3 | B3, C5, D4, E4 and H4 accepted; one exact candidate; staging and lab resources available |
 | H | H2 | H1 accepted and the A3 answers plus the twelve analytics decisions exist; no tracker may exist before disclosure and consent decisions |
@@ -258,21 +284,24 @@ an agent-produced review would be a fabricated acceptance record.
 
 ## Owner approval requested
 
-1. Authorize the coordinator registration/revalidation batch: register the 10
-   approved suites and cases, then re-record the seven freshness-stale watches
-   and the new suites from a clean commit. This batch was **not** started here:
-   thresholds are unconfirmed and authoritative QA records were left untouched.
-2. Confirm or replace the three PROPOSED performance ceilings. The measured
-   baseline is 213,403 B client JS, 17,303 B CSS and 113,452 B fonts per
-   document; the proposal is 245,760 / 32,768 / 147,456 B. The JS and font
-   ceilings add 15 % and 30 %, but the CSS ceiling adds ~89 %, so the stated
-   "15–30 % headroom" is wrong for CSS and the number needs a decision.
+1. **Performance-budget approval remains requested for `PERF-BUNDLE-BUDGET`.**
+   The coordinator registration/revalidation batch was authorized and executed on
+   2026-12-27 for the nine non-performance F2a cases/suites, with clean-tree QA
+   records (23 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN). The tenth
+   case stays unregistered until the owner confirms the three ceilings.
+2. Confirm or replace the three PROPOSED performance ceilings. The current
+   remeasurement is 214,339 B worst-case client JS, 17,868 B CSS and 113,452 B
+   fonts per document (old baseline 213,403 / 17,303 / 113,452 B). F2a proposed
+   245,760 / 32,768 / 147,456 B; the CSS ceiling adds ~89 %, not 15–30 %, so the
+   coordinator recommends **245,760 B JS (+14.66 %), 20,480 B CSS (+14.62 %),
+   147,456 B fonts (+29.97 %)**. Exact proposed JSON/decision:
+   `docs/QA-PERF-BUDGET-PROPOSAL.md`.
 3. Decide the pending lane F revision. F2a is DONE, so only F3's 12–21 h remains
    from F1's proposal: adopting it takes lane F from 20–34 h to 24–41 h and the
    plan total from 134–235 h to 138–242 h. F2a's delivered implementation is
-   estimated at 4–6 h against its 3–5 h row, plus 2–3 h of pending
-   registration/revalidation; completed rows carry 0 remaining hours. Nothing has
-   been applied.
+   estimated at 4–6 h against its 3–5 h row; the coordinator
+   registration/revalidation is now done. Completed rows carry 0 remaining hours.
+   Nothing has been applied.
 4. Answer the open decisions that gate other lanes: **A2** public-content facts,
    **A3** privacy/operator answers, **A5** (architecture A/B/C, provider,
    country/region, monthly ceiling, account/payment owner, RPO/RTO, named

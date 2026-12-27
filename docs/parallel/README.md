@@ -724,3 +724,48 @@ whitespace checks are the planning-specific validation.
 - **Nothing was registered, deployed or activated:** no QA definition, result,
   evidence directory, budget, workflow, dependency, browser, staging, deployment
   or analytics change occurred, and no new lane was started.
+
+### Coordinator QA registration and revalidation — 2026-12-27
+
+- **Integration candidate state:** branch `integration/v1-staging-candidate`
+  has pushed baseline `d3747c7beea8a9a52eda42e6cd6aadc7cd23fcdd` with hosted
+  GitHub Actions `CI` run `52003159311` (push, run_number 23) **success**. Later
+  batch commits are local-only and unpushed; no merge into `main`, PR, deploy or
+  push occurred in this batch. `origin/main` remains `a3c3ef6`.
+- **F2a Tier 1 registration:** nine non-performance cases/suites from the
+  accepted F2a handoff §6.3 were registered with exact definitions/milestones:
+  `CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
+  `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`,
+  `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY` and `ANALYTICS-001`. Existing
+  IDs/suites/severity/evidence rules and shared-suite coverage were preserved;
+  the existing `postgres` suite `requiresPath` was reconciled to the pinned
+  `node_modules/@embedded-postgres/linux-x64/native/bin/initdb`. W1/W3/W6/W7
+  were not applied. `npm run qa:validate`: PASS — **40 cases (28 automated, 12
+  manual) / 24 suites / 40 unique ids**.
+- **Performance budget unresolved:** `PERF-BUNDLE-BUDGET` is **not registered**;
+  no performance PASS exists. Candidate remeasurement: 214,339 B worst-case
+  client JS (15 documents), 17,868 B CSS (all 27), 113,452 B fonts (six WOFF2).
+  F2a CSS ceiling 32,768 B was +89.38 % over the old 17,303 B baseline, not
+  15–30 %. Recommendation: JS 245,760 B (+14.66 %), CSS 20,480 B (+14.62 %),
+  fonts 147,456 B (+29.97 %); exact proposed suite/case JSON and blank owner
+  decision block are in `docs/QA-PERF-BUDGET-PROPOSAL.md`. Approval would give
+  41 cases / 25 suites. `A11Y-AXE-SCAN` still needs its dependency decision.
+- **Validation and clean-tree QA:** lint, typecheck, unit tests (41 files / 456
+  tests), build (35 static pages), reference integrity, CI workflow audit,
+  document audits (27 documents; a11y/analytics/perf clean), 29 Python harness
+  tests and plan check (40 tasks) all PASS. A minimal harness fix makes the QA
+  fixture temp root honor `TMPDIR` (the shared `/tmp/opencode` is owned by
+  another user). Commits: `5c1e865` registry/docs/perf proposal, `32848cc`
+  fixture fix, `4b0e78d` clean-tree 20 non-opt-in automated PASS records at
+  `32848cc`, `222275d` three PostgreSQL opt-in PASS records at `4b0e78d`. Final
+  status: **23 PASS / 0 FAIL / 1 BLOCKED / 5 STALE / 11 NOT_RUN**, release
+  readiness **NO**. Remaining STALE are the five browser matrices;
+  `MANUAL-FIREFOX-GLASS` is BLOCKED and eleven manual cases are unrecorded. No
+  test processes or `.local/test-pg-*` clusters remained.
+- **Open gates:** owner performance-budget decision; browser/native-language/
+  human accessibility review; hosted Runflare routing/TLS and deployed
+  inquiry-to-DB verification; analytics provider/dashboard acceptance; public
+  intake and indexing remain disabled. Documentation commit changes `docs/**`,
+  so `SECRETS-HYGIENE-SCAN` is re-run from that clean commit and committed
+  separately. No lane state, dependency, effort table, owner/legal gate or
+  release readiness PASS changed in this batch.

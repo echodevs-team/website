@@ -164,3 +164,38 @@ acceptance record; per-image sidecar JSON is dropped in favour of the README
 table, and a superseded run keeps its own revision directory so an older PASS
 record stays verifiable. Next: coordinator registration/revalidation batch; F2
 then waits on B2, C1, D3 and C5.
+
+## Coordinator registration and revalidation (2026-12-27)
+
+The coordinator batch on `integration/v1-staging-candidate` registered the nine
+non-performance F2a Tier 1 cases/suites from the accepted handoff §6.3 (exact
+definitions/milestones; existing IDs/suites/severity/evidence rules preserved):
+`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`,
+`PRIVACY-DISCLOSURE-PARITY`, `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`,
+`A11Y-REDUCED-MOTION`, `PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY` and
+`ANALYTICS-001`. The existing `postgres` prerequisite was reconciled to the
+pinned embedded `initdb` binary; W1/W3/W6/W7 were left unchanged. Registry now
+validates as **40 cases (28 automated, 12 manual) / 24 suites / 40 unique ids**.
+
+`PERF-BUNDLE-BUDGET` remains **unregistered** pending owner decision; no
+performance PASS exists. Remeasurement: 214,339 B worst-case client JS,
+17,868 B CSS, 113,452 B fonts. F2a's 32,768 B CSS ceiling was +89.38 % over the
+old 17,303 B baseline (not 15–30 %). Coordinator recommendation: JS 245,760 B
+(+14.66 %), CSS 20,480 B (+14.62 %), fonts 147,456 B (+29.97 %), with exact
+proposed JSON/decision in `docs/QA-PERF-BUDGET-PROPOSAL.md`; approval would make
+41 cases / 25 suites. `A11Y-AXE-SCAN` still needs its dependency decision.
+
+Clean-tree validation passed: `qa:validate`, lint, typecheck, unit tests (41
+files / 456 tests after the `TMPDIR` fixture fix), build (35 static pages),
+reference integrity, CI workflow audit, document audits on 27 documents,
+29 Python harness tests and plan check. Clean-tree QA records: commits
+`4b0e78d` (20 non-opt-in automated PASS at `32848cc`) and `222275d` (three
+disposable PostgreSQL suites PASS at `4b0e78d`), with prior registration commit
+`5c1e865` and fixture fix `32848cc`. Outcome: **23 PASS / 0 FAIL / 1 BLOCKED /
+5 STALE / 11 NOT_RUN**, release readiness **NO**; browser matrices remain STALE,
+`MANUAL-FIREFOX-GLASS` BLOCKED and eleven manual cases NOT_RUN. Hosted CI passed
+on pushed baseline `d3747c7` (run `52003159311`); later local commits remain
+unpushed, undeployed and unmerged. Native/human review, hosted Runflare/TLS,
+real deployed inquiry-to-DB and analytics acceptance remain open; public intake
+and indexing remain disabled. The docs commit reruns `SECRETS-HYGIENE-SCAN`
+because it watches `docs/**`.

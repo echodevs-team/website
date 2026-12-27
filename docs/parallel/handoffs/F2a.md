@@ -464,3 +464,73 @@ pushed, merged, tagged or deployed.
 **Stopping point:** F2a ends here. Registration, result recording, the E4
 workflow fix, the axe dependency decision and every browser/human case belong to
 the coordinator and later lanes.
+
+## 11. Coordinator registration and revalidation — 2026-12-27
+
+This section records the authorized coordinator batch on
+`integration/v1-staging-candidate`; it does not alter the accepted F2a handoff
+above or claim any browser/manual/owner acceptance.
+
+- **Registered exactly nine non-performance cases/suites** from §6.3 with their
+  exact definitions and milestones: `ci-workflow` / `CI-WORKFLOW-INTEGRITY`,
+  `secrets` / `SECRETS-HYGIENE-SCAN`, `privacy-parity` /
+  `PRIVACY-DISCLOSURE-PARITY`, `a11y-dom` / `A11Y-DOM-CONTRACT`, `a11y-contrast`
+  / `A11Y-CONTRAST-TOKENS`, `a11y-motion` / `A11Y-REDUCED-MOTION`,
+  `postgres-http` / `PG-INQUIRY-HTTP-E2E`, `postgres-operations` /
+  `PG-OPERATIONS-RECOVERY`, and `analytics` / `ANALYTICS-001`. Existing suites,
+  IDs, severity, release relevance, evidence rules and shared-suite coverage were
+  preserved. W5 only was applied to existing definitions: `postgres.requiresPath`
+  became `node_modules/@embedded-postgres/linux-x64/native/bin/initdb`; W1/W3/W6/W7
+  were left unchanged.
+- **Registry after registration:** `npm run qa:validate` returned
+  `Registry OK: 40 tests (12 manual), 24 suites, 40 unique ids.` The tenth case,
+  `PERF-BUNDLE-BUDGET`, was deliberately not registered: its ceilings remain
+  proposed and unapproved. `node scripts/qa.ts run --only perf-budget --dry-run`
+  returned exit 2 (`Unknown selection: perf-budget`), and no performance PASS was
+  recorded.
+- **Performance remeasurement and budget proposal:** `node
+  scripts/audit-documents.ts --check=perf` on the candidate build measured
+  214,339 B worst-case client JS (15 documents: `/fa`, `/en`, `/ar` × `/`,
+  `/services`, `/about`, `/contact`, `/privacy`; work routes/slugs 177,330 B),
+  17,868 B CSS on all 27 localized documents and 113,452 B fonts (six WOFF2
+  faces). F2a's 32,768 B CSS ceiling is +89.38 % over the old 17,303 B baseline
+  (+83.39 % over current), not the prose's ~15–30 %. Coordinator recommendation:
+  JS 245,760 B (+14.66 % current), CSS 20,480 B (+14.62 % current, tighter than
+  the proposed 32,768 B), fonts 147,456 B (+29.97 %); optional stricter font
+  131,072 B (+15.53 %) is documented but not recommended. Exact proposed
+  `perf-budget` suite/case JSON, measurements and blank owner decision block are
+  in `docs/QA-PERF-BUDGET-PROPOSAL.md`. Approval would bring the registry to
+  **41 cases / 25 suites / 41 unique ids**; `scripts/audit-documents.ts`
+  `PROPOSED_BUDGETS` currently carries only the recommended unapproved values for
+  the unregistered guard.
+- **Minimal harness fix:** `tests/unit/qa-fixtures.ts` `tempRoot()` now honors an
+  existing `process.env.TMPDIR` before the `/tmp/opencode` fallback, because that
+  directory is owned by another user in this environment and the QA self-tests
+  otherwise failed on `EACCES`. No test was skipped or weakened.
+- **Validation run from clean commits:** `npm run qa:validate` (40/24/40);
+  `npm run lint`; `npm run typecheck`; `npm test` (41 files / 456 tests);
+  `npm run build` (35 static pages); `npm run verify:reference`;
+  `node scripts/audit-ci-workflow.ts` (PASS on `.github/workflows/ci.yml`);
+  `node scripts/audit-documents.ts --check=all` (PASS on 27 localized documents;
+  a11y/analytics/perf guards all clean); `python3 -m unittest discover -s scripts
+  -p 'test_*.py'` (29 tests); `python3 docs/parallel/check-plan.py` (40 tasks).
+- **Clean-tree QA records:** commit `5c1e865` registers the nine cases/suites and
+  documentation; `32848cc` fixes the fixture temp root; `4b0e78d` records the 20
+  non-opt-in automated PASS results from `32848cc`; `222275d` records the three
+  disposable PostgreSQL opt-in suites from `4b0e78d` (`PG-INQUIRY-INTEGRATION`
+  19.4 s, `PG-INQUIRY-HTTP-E2E` 19.9 s, `PG-OPERATIONS-RECOVERY` 9.1 s). Final
+  status for the 40 registered cases: **23 PASS / 0 FAIL / 1 BLOCKED / 5 STALE /
+  11 NOT_RUN** (28 automated, 12 manual), release readiness **NO**. Remaining
+  STALE are the five pre-existing browser matrices; `MANUAL-FIREFOX-GLASS` is
+  BLOCKED and the other eleven manual cases have no result. No `next-server`,
+  `postgres` or listener process and no `.local/test-pg-*` cluster remained.
+- **Hosted CI and boundaries:** pushed baseline
+  `d3747c7beea8a9a52eda42e6cd6aadc7cd23fcdd` passed hosted GitHub Actions `CI`
+  run `52003159311` (push, run_number 23, success). The later commits above and
+  the documentation reconciliation remain local-only and unpushed. Native
+  browser/human-language review, hosted Runflare routing/TLS, real deployed
+  inquiry-to-DB verification and analytics acceptance remain unverified/open;
+  public intake and indexing remain disabled. No push, merge, deploy, owner or
+  legal acceptance occurred in this batch. The docs commit changes `docs/**`, so
+  `SECRETS-HYGIENE-SCAN` is re-run from the clean docs commit and that result is
+  committed separately.
