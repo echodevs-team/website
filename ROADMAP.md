@@ -1,6 +1,6 @@
 # Echo Devs — Agent-Executable Roadmap
 
-**Version:** 1.8 · **Status:** Approved HTML fidelity governs implementation. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
+**Version:** 1.9 (launch-first priority update 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
 **Source of truth:** `SCOPE.md`. **Operating rules:** `AGENTS.md`.  
 **Progress:** Mark `[x]` only with verified acceptance evidence. Record concise verification in task notes/reports. Agents may create focused local commits for completed, verified changes; they must never push. Git commits are review evidence, not completion requirements.
 
@@ -33,6 +33,36 @@ The owner confirmed the V1.0 definition of done in `SCOPE.md` §12.1 and made
 - Analytics failure must stay isolated from durable inquiry submission; the
   conversion signal derives only from a confirmed durable write (D owns the hook,
   H owns the tracker adapter).
+
+### Owner launch-first priority update — 2026-12-27 (A14)
+
+The owner directed launch-first sequencing for the shortest path to a controlled
+V1 launch (`docs/DECISIONS.md` A14, `SCOPE.md` addendum, current sequence under
+[Immediate execution order](#immediate-execution-order)):
+
+1. **P0 — owner-verified FA/EN/AR launch content:** real owner-approved facts or
+   explicit omission/hiding; unverified/demo content is not published as fact and
+   concepts are never relabeled as client work.
+2. **P0 — real inquiry persistence and operational lead access.**
+3. **P0 — staging and launch-critical readiness:** security, privacy, HTTPS,
+   mobile/navigation, functionality, real content, rollback and backup.
+4. **P0 — owner approval and controlled main-domain launch** (`echodevs.ir` is
+   the owner-named target only; DNS/TLS/hosting ownership and authorization are
+   unverified and require separate approval).
+
+Lower/post-launch priority: nonessential performance-budget work, cosmetic
+polish, optional QA expansion and further optimization. `PERF-BUNDLE-BUDGET`
+remains **proposed/deferred, unregistered and not rejected**; `ECHO-602` remains
+open. Existing automated checks and essential safety/functional acceptance are
+retained and no release gate is waived or marked complete by this update.
+
+**Mandatory V1 private analytics remains a launch blocker** under `SCOPE.md`
+§8.4/§12.1 and `docs/DECISIONS.md` A13 until it is implemented and verified with
+approved privacy terms, or until the owner records a separate product-scope
+decision changing that requirement. No provider, tracker, dependency or
+disclosure change is authorized or present. Full public-content audit, owner
+questionnaire and shortest launch-critical sequence:
+[`docs/LAUNCH-CONTENT-MATRIX.md`](docs/LAUNCH-CONTENT-MATRIX.md).
 
 ### Dependency overview
 ```
@@ -729,6 +759,50 @@ Next recommended task: ECHO-yyy
 ```
 
 ## Immediate execution order
+
+### Current launch-first sequence — 2026-12-27 (A14; governs prioritization)
+
+See [`docs/LAUNCH-CONTENT-MATRIX.md`](docs/LAUNCH-CONTENT-MATRIX.md) for exact
+matrix rows, owner questions, task IDs and acceptance criteria. Gate labels and
+checkboxes below remain authoritative; this sequence authorizes no new batch,
+tracking, intake, indexing or deployment.
+
+0. **Owner fact packet:** obtain answers needed for launch content, lead access,
+   privacy/legal/operator/hosting/origin decisions, named native reviewers and
+   an analytics disposition. Explicit omission/hiding is a valid answer where
+   stated; record decisions with date/role/scope. If analytics is to be removed
+   or changed, a separate owner product-scope decision must update `SCOPE.md`
+   §8.4/§12.1 and A13 before release; otherwise it remains a launch blocker.
+1. **Launch-content implementation:** owner-approved FA/EN/AR content replaces
+   or hides unverified/demo items; concept studies stay labeled concepts only
+   where explicitly approved; fix C1a defects with native review; align
+   preview/launch notes with actual intake state; complete `ECHO-407`
+   content/claim audit and relevant
+   `ECHO-403`/`ECHO-404`/`ECHO-405` acceptance without redesigning the approved
+   layout. Preserve automated checks and existing manual evidence rules.
+2. **Staging, inquiry persistence and launch-critical readiness:** after owner
+   approvals, execute `E1a`→`E2`, `D2`–`D5`, `E3`/`E4`, `C4`/`C5`,
+   `ECHO-603`/`605`/`606`/`607`/`702`/`703`/`705`, and essential
+   browser/mobile/navigation/accessibility/recovery evidence. Verify real
+   browser→form→durable PostgreSQL→operator readback, replay/failure/privacy,
+   HTTPS/DB TLS, ingress/trusted-peer isolation, migrations/roles, backup
+   restore and rollback on staging.
+3. **Analytics release disposition:** approve `D10`/A3/H2 and implement/verify
+   `H2`→`H4` with synchronized FA/EN/AR disclosure and no-PII/failure isolation,
+   **or** record the separate owner product-scope decision in step 0. Until one
+   path is complete, V1 launch remains blocked.
+4. **Controlled main-domain launch:** `G1`→`G2`→`G3`→`G4`, `A4`/`A6`,
+   `ECHO-701`/`703`/`704`/`705`/`706`: owner/legal approval at exact RC,
+   separately authorized deployment/DNS/TLS, live smoke, controlled TEST
+   inquiry with DB readback/cleanup, rollback/backup/monitoring/operator
+   handoff, and indexing only if explicitly authorized.
+
+**Deferred/lower priority:** `PERF-BUNDLE-BUDGET` (proposed/deferred, not
+rejected/completed; `ECHO-602` open), cosmetic polish, optional QA expansion
+(e.g. axe-equivalent dependency decision) and further optimization. Existing
+automated checks and essential safety/functional gates are not waived.
+
+### Historical delivery sequence — retained for context (superseded for prioritization by the 2026-12-27 sequence above)
 
 **Current position (2026-11-07):** homepage and P2-A/B1/B2 implementation delivered; owner/deployment/browser/hosted gates remain above. Next recommended product batch is **P4/ECHO-401**, separately authorized and constrained by owner facts; no P4 or launch is authorized automatically. The original sequence below is historical delivery context, not a request to repeat completed implementation.
 

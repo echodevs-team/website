@@ -1,11 +1,13 @@
 # Echo Devs — Product & Engineering Scope
 
 **Document:** SCOPE.md  
-**Version:** 1.2 — V1.0 definition of done and mandatory private analytics (owner-approved 2026-11-15)
-**Date:** 2026-11-15
+**Version:** 1.2.1 — V1.0 definition of done and mandatory private analytics (owner-approved 2026-11-15); launch-first sequencing addendum 2026-12-27
+**Date:** 2026-11-15 (addendum 2026-12-27)
 **Status:** Approved strategic direction; implementation choices and unresolved real-world facts are labeled below. Approval authority per area: `docs/APPROVALS.md`.
 
 > This scope turns the supplied `cvecho.zip` prototype into a credible, production-ready, trilingual lead-generation website. It does **not** authorize making up portfolio facts, testimonials, metrics, credentials, contacts, or compliance claims.
+
+**Owner launch-first priority update — 2026-12-27 (A14; sequencing only, no capability or gate removed):** the shortest path to a controlled V1 launch is prioritized as: (P0) owner-verified FA/EN/AR launch content — real facts or explicit omission/hiding, never relabeling concepts as client work; (P0) real inquiry persistence and operational lead access; (P0) staging and launch-critical security, privacy, HTTPS, mobile/navigation, functionality, real-content, rollback and backup readiness; (P0) owner approval and controlled main-domain launch. Post-launch/lower priority: nonessential performance-budget work, cosmetic polish, optional QA expansion and further optimization. Existing automated checks, essential safety/functional acceptance and the release constraints in §10 remain in force; nothing is waived. **Mandatory V1 private analytics (§8.4/§12.1, `docs/DECISIONS.md` A13) remains a launch blocker** until implemented and verified with approved privacy terms or until the owner records a separate product-scope decision changing that requirement; no tracking, provider, dependency or disclosure change is authorized or present. `PERF-BUNDLE-BUDGET` remains proposed/deferred (neither approved/completed nor rejected). Audit and sequence: [`docs/LAUNCH-CONTENT-MATRIX.md`](docs/LAUNCH-CONTENT-MATRIX.md).
 
 ## 1. Executive product brief
 
@@ -245,6 +247,8 @@ Status: **scope approved, technology and privacy terms not approved.** Nothing i
 - **Disclosure:** `/privacy` must describe the implemented analytics behavior in FA/EN/AR before tracking is enabled. Until then the current "no analytics implemented" statement is accurate and must not be softened in advance.
 - **Acceptance:** verified metrics/event accuracy, privacy review, access control, backup/handoff and recorded privacy disclosure, tracked through the QA registry like any other release gate.
 
+**Launch-priority note (2026-12-27, A14):** this section remains a mandatory V1 requirement and launch blocker under current scope. The launch-first priority update does not defer, remove or approve analytics; only a separate recorded owner scope decision could change the requirement. No tracker or provider is approved or enabled.
+
 ## 9. Quality attributes and measurable gates
 
 | Dimension | Target / acceptance |
@@ -321,5 +325,15 @@ Adding or removing a capability in this table is a product-scope decision that
 requires the Product Owner's recorded approval; engineering lanes may not
 reinterpret it. Deferred or blocked items stay listed with their real status
 rather than being dropped to make the list look complete.
+
+**Launch-priority note (2026-12-27, A14):** the owner's launch-first sequencing
+does not remove or waive any capability or acceptance evidence above. Private
+administrative traffic analytics remains a required V1 capability and launch
+blocker until implemented/verified or changed by a separate recorded owner
+product-scope decision; no tracking is enabled. Nonessential performance-budget
+optimization is lower priority/deferred (`PERF-BUNDLE-BUDGET` remains proposed,
+unregistered and not rejected); essential safety, functional, privacy, mobile,
+navigation, backup and rollback gates remain launch-critical. See
+[`docs/LAUNCH-CONTENT-MATRIX.md`](docs/LAUNCH-CONTENT-MATRIX.md).
 
 **Source references:** existing `cvecho.zip` + product decisions in this conversation. Implementation-time validation: official Next.js internationalization documentation and Google Search Central multilingual site guidance.

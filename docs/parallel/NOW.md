@@ -1,5 +1,28 @@
 # NOW — current execution, not authorization
 
+> **2026-12-27 launch-first priority addendum:** the owner set launch-first
+> sequencing for the shortest path to a controlled V1 launch: (P0)
+> owner-verified FA/EN/AR launch content (real facts or explicit omission/hiding;
+> concepts are never relabeled as client work), (P0) real inquiry persistence and
+> operational lead access, (P0) staging and launch-critical
+> security/privacy/HTTPS/mobile/navigation/functionality/real-content/rollback/backup
+> readiness, and (P0) owner approval plus controlled main-domain launch
+> (`echodevs.ir` is the owner-named target only; DNS/TLS/hosting ownership and
+> authorization remain unverified). Post-launch/lower priority: nonessential
+> performance-budget work, cosmetic polish, optional QA expansion and
+> optimization. `PERF-BUNDLE-BUDGET` remains proposed/deferred (neither
+> approved/completed nor rejected), and existing automated checks and essential
+> safety/functional acceptance remain mandatory. **Mandatory V1 private analytics
+> remains a launch blocker** under current `SCOPE.md` §8.4/§12.1 and the approved
+> analytics decision until implemented/verified with approved privacy terms or
+> changed by a separate recorded owner scope decision; no tracking, provider,
+> dependency or disclosure change is authorized or present. Public-content audit
+> (46-row matrix), owner questionnaire and shortest launch-critical sequence:
+> [LAUNCH-CONTENT-MATRIX](../LAUNCH-CONTENT-MATRIX.md). Lane states and QA
+> records below are unchanged by this planning-only update: existing READY/NEXT
+> and BLOCKED/PARTIAL states remain dependency-accurate, while this sequence
+> governs prioritization; no checkbox, approval, QA result or authority is added.
+
 > **2026-12-19 post-merge addendum:** PR #1 merged `staging/hosted-inquiries`
 > (base `f810c0e`) into `main` as `8ad7b9a323113afde80caae8ed1ae64f78f73e9a`
 > with the candidate tree unchanged. The integrated hosted-inquiry staging
