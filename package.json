@@ -21,6 +21,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:cleanup": "node scripts/cleanup-submissions.mjs",
     "db:roles": "node scripts/provision-inquiry-roles.mjs",
+    "db:content-roles": "node scripts/provision-content-roles.mjs",
+    "admin:account": "node scripts/admin-account.mjs",
     "inquiries:ops": "node scripts/inquiry-ops.mjs",
     "verify:reference": "python3 scripts/verify_original.py",
     "qa:run": "node scripts/qa.ts run",
@@ -36,6 +38,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "sharp": "0.35.5",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -6,7 +6,6 @@ import { homeContent } from "../../src/content/home";
 import { privacyContent } from "../../src/content/privacy";
 import { servicesContent } from "../../src/content/services";
 import { workContent } from "../../src/content/work";
-import { getWorkDetail, workSlugs } from "../../src/content/work-details";
 import { locales } from "../../src/i18n/config";
 import { MARKETING_PATHS, PREVIEW_ROBOTS, robotsPolicy, sitemapEntries } from "../../src/lib/seo/policy";
 import { localizedAlternates, localizedUrl, parseSiteOrigin } from "../../src/lib/seo/site";
@@ -35,10 +34,10 @@ describe("ECHO-506 approved-origin policy", () => {
 
   it("resolves locale paths without query, fragment or traversal", () => {
     expect(localizedUrl(ORIGIN, "fa")).toBe(`${ORIGIN}/fa`);
-    expect(localizedUrl(ORIGIN, "en", "/work/chat")).toBe(`${ORIGIN}/en/work/chat`);
+    expect(localizedUrl(ORIGIN, "en", "/work/graphdesk")).toBe(`${ORIGIN}/en/work/graphdesk`);
     expect(() => localizedUrl(ORIGIN, "en", "work")).toThrow();
-    expect(() => localizedUrl(ORIGIN, "en", "/work/chat?x=1")).toThrow();
-    expect(() => localizedUrl(ORIGIN, "en", "/work/chat#x")).toThrow();
+    expect(() => localizedUrl(ORIGIN, "en", "/work/graphdesk?x=1")).toThrow();
+    expect(() => localizedUrl(ORIGIN, "en", "/work/graphdesk#x")).toThrow();
     expect(() => localizedUrl(ORIGIN, "en", "//evil.example")).toThrow();
   });
 
@@ -57,18 +56,15 @@ describe("ECHO-506 approved-origin policy", () => {
     expect(JSON.stringify(alternates)).not.toContain("x-default");
   });
 
-  it("keeps concept-detail slugs intact in alternates", () => {
-    for (const slug of workSlugs) {
+  it("keeps published detail slugs intact in alternates", () => {
+    for (const slug of ["graphdesk", "client-sample"]) {
       const alternates = localizedAlternates("ar", `/work/${slug}`, ORIGIN);
       expect(alternates).toEqual({
         canonical: `${ORIGIN}/ar/work/${slug}`,
         languages: Object.fromEntries(locales.map((locale) => [locale, `${ORIGIN}/${locale}/work/${slug}`])),
       });
     }
-    expect(getWorkDetail("en", "missing")).toBeUndefined();
-    for (const invalid of ["missing", "Analytics", "__proto__", "constructor", "analytics/extra", ""]) {
-      expect(getWorkDetail("en", invalid)).toBeUndefined();
-    }
+    expect(() => localizedAlternates("en", "/work/Bad Slug", ORIGIN)).toThrow();
   });
 });
 
@@ -85,7 +81,7 @@ describe("ECHO-506 robots and sitemap policy", () => {
   it("publishes only after an approved origin and explicit indexing gate", () => {
     const policy = robotsPolicy(ORIGIN, true);
     expect(policy).toEqual({
-      rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
+      rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] }],
       sitemap: `${ORIGIN}/sitemap.xml`,
     });
     const entries = sitemapEntries(ORIGIN, true);
@@ -96,13 +92,29 @@ describe("ECHO-506 robots and sitemap policy", () => {
       expect(entry.url).not.toMatch(/localhost|127\.0\.0\.1|\.local\b/u);
       expect(Object.keys(entry.alternates?.languages ?? {})).toEqual(["fa", "en", "ar"]);
     }
-    expect(entries.map((entry) => entry.url)).toContain(`${ORIGIN}/en/work/chat`);
-    expect(entries.some((entry) => entry.url.includes("/api/"))).toBe(false);
+    expect(entries.map((entry) => entry.url)).toContain(`${ORIGIN}/en/work`);
+    expect(entries.map((entry) => entry.url)).not.toContain(`${ORIGIN}/en/work/graphdesk`);
+    expect(entries.some((entry) => entry.url.includes("/api/") || entry.url.includes("/admin"))).toBe(false);
+  });
+
+  it("appends only valid published work slugs when indexing is enabled", () => {
+    const entries = sitemapEntries(ORIGIN, true, ["graphdesk", "Bad Slug", "../evil", "constructor", "client-sample"]);
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain(`${ORIGIN}/fa/work/graphdesk`);
+    expect(urls).toContain(`${ORIGIN}/en/work/graphdesk`);
+    expect(urls).toContain(`${ORIGIN}/ar/work/graphdesk`);
+    expect(urls).toContain(`${ORIGIN}/en/work/client-sample`);
+    expect(urls.some((url) => /Bad|evil|constructor/.test(url))).toBe(false);
+    expect(entries).toHaveLength((MARKETING_PATHS.length + 2) * locales.length);
   });
 
   it("ships preview-safe robots and sitemap routes", () => {
     expect(readFileSync("src/app/robots.ts", "utf8")).toContain("robotsPolicy()");
-    expect(readFileSync("src/app/sitemap.ts", "utf8")).toContain("sitemapEntries()");
+    const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
+    expect(sitemap).toContain("sitemapEntries(approvedSiteOrigin, PUBLIC_INDEXING_ENABLED, slugs)");
+    expect(sitemap).toContain("if (!approvedSiteOrigin || !PUBLIC_INDEXING_ENABLED) return []");
+    expect(sitemap).toContain("getPublishedPortfolioSlugs()");
+    expect(sitemap).toContain("export const dynamic = \"force-dynamic\"");
     expect(PREVIEW_ROBOTS).toEqual({ index: false, follow: false });
   });
 });
@@ -121,13 +133,18 @@ describe("ECHO-506 metadata coverage for every localized route family", () => {
     const source = metadataSource(file);
     expect(source).toContain(`localizedAlternates(locale, "${path}")`);
     expect(source).toContain("PREVIEW_ROBOTS");
+    expect(source).toContain("export const dynamic = \"force-dynamic\"");
     expect(source).not.toMatch(/headers\(\)|x-forwarded-host|request\.headers/u);
   });
 
-  it("wires the concept-detail path and keeps invalid slugs non-public", () => {
+  it("wires the published detail path and keeps unknown or draft slugs non-public", () => {
     const source = metadataSource("[locale]/(marketing)/work/[slug]/page.tsx");
     expect(source).toContain("localizedAlternates(locale, `/work/${item.slug}`)");
-    expect(source).toContain("if (!isLocale(locale) || !item) return { robots: PREVIEW_ROBOTS }");
+    expect(source).toContain("if (!isLocale(locale)) return { robots: PREVIEW_ROBOTS }");
+    expect(source).toContain("if (!item) return { robots: PREVIEW_ROBOTS }");
+    expect(source).toContain("if (!item) notFound()");
+    expect(source).toContain("export const dynamicParams = true");
+    expect(source).toContain("export const dynamic = \"force-dynamic\"");
     expect(source).not.toMatch(/headers\(\)|x-forwarded-host|request\.headers/u);
   });
 
@@ -143,7 +160,7 @@ describe("ECHO-506 metadata coverage for every localized route family", () => {
     expect(policy).toContain('process.env.ECHO_PUBLIC_INDEXING === "true"');
   });
 
-  it.each(locales)("keeps every %s description present and unique", (locale) => {
+  it.each(locales)("keeps every %s static description present and unique", (locale) => {
     const descriptions = [
       homeContent[locale].lead,
       servicesContent[locale].description,
@@ -151,9 +168,8 @@ describe("ECHO-506 metadata coverage for every localized route family", () => {
       aboutContent[locale].description,
       contactContent[locale].description,
       privacyContent[locale].description,
-      ...workSlugs.map((slug) => getWorkDetail(locale, slug)?.description ?? ""),
     ];
-    expect(descriptions).toHaveLength(9);
+    expect(descriptions).toHaveLength(6);
     for (const description of descriptions) expect(description.trim().length).toBeGreaterThan(20);
     expect(new Set(descriptions).size).toBe(descriptions.length);
   });

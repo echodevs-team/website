@@ -7,6 +7,9 @@ import { homeContent } from "@/content/home";
 import { isLocale } from "@/i18n/config";
 import { PREVIEW_ROBOTS } from "@/lib/seo/policy";
 import { localizedAlternates } from "@/lib/seo/site";
+import { getPublishedContacts, getPublishedPortfolio } from "@/lib/content/repository";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -21,5 +24,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  return <><Header locale={locale} /><Homepage locale={locale} /></>;
+  const [portfolio, contacts] = await Promise.all([
+    getPublishedPortfolio(locale),
+    getPublishedContacts(locale),
+  ]);
+  return <><Header locale={locale} /><Homepage locale={locale} portfolio={portfolio} contacts={contacts} /></>;
 }

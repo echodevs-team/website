@@ -1,5 +1,8 @@
+import Image from "next/image";
 import { aboutContent } from "../../content/about";
 import { localePath, type Locale } from "../../i18n/config";
+import { safeTeamMembers } from "../../lib/content/public";
+import type { PublishedContactChannel, PublishedTeamMember } from "../../lib/content/types";
 import { Container } from "../layout/container";
 import { Link } from "../ui/link";
 import { SectionHeading } from "../ui/section-heading";
@@ -11,11 +14,17 @@ const capabilityIcons = ["web", "code", "cloud", "ai"] as const;
 const collaborationIcons = ["code", "trend", "person"] as const;
 
 /** ECHO-404: team identity and working approach using the approved section,
- * card and typography language. No invented members, metrics or claims. */
-export function AboutPage({ locale }: { locale: Locale }) {
+ * card and typography language. Member profiles render only from validated
+ * published records; without them an honest directory empty state is shown. */
+export function AboutPage({ locale, team = [], contacts = [] }: {
+  locale: Locale;
+  team?: PublishedTeamMember[];
+  contacts?: PublishedContactChannel[];
+}) {
   const t = aboutContent[locale];
   const home = localePath(locale);
   const servicesPath = localePath(locale, "/services");
+  const members = safeTeamMembers(team);
   return <>
     <main id="main" tabIndex={-1} className="homepage about-page">
       <section className="home-section about-intro" aria-labelledby="about-title">
@@ -37,6 +46,30 @@ export function AboutPage({ locale }: { locale: Locale }) {
           <div className="home-heading">
             <p className="eyebrow">{t.team.eyebrow}</p>
             <SectionHeading id="about-team-title" description={t.team.description}>{t.team.title}</SectionHeading>
+          </div>
+          <div className="about-team-directory">
+            <h3>{t.team.directoryTitle}</h3>
+            {members.length > 0 ? <ul className="home-grid three-columns about-team-grid">
+              {members.map((member) => <li key={member.id}>
+                <article className="home-glass about-member">
+                  {member.image && <Image
+                    className="about-member-image"
+                    src={`/media/${member.image.id}`}
+                    width={member.image.width}
+                    height={member.image.height}
+                    alt={member.image.alt}
+                    loading="lazy"
+                    decoding="async"
+                    unoptimized
+                  />}
+                  <h4>{member.name}</h4>
+                  <p>{member.role}</p>
+                  {member.profileUrl && <a className="about-member-link" href={member.profileUrl} target="_blank" rel="noopener noreferrer">
+                    {t.team.profileLinkLabel}<span aria-hidden="true">↗</span>
+                  </a>}
+                </article>
+              </li>)}
+            </ul> : <p className="inquiry-notice about-team-empty">{t.team.directoryEmpty}</p>}
           </div>
           <div className="about-split">
             <div className="home-glass about-panel">
@@ -163,6 +196,6 @@ export function AboutPage({ locale }: { locale: Locale }) {
         </Container>
       </section>
     </main>
-    <MarketingFooter locale={locale} />
+    <MarketingFooter locale={locale} contacts={contacts} />
   </>;
 }

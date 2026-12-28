@@ -8,6 +8,7 @@ import { chromeContent } from "../../src/content/chrome";
 import { serviceIds } from "../../src/content/home";
 import { servicesContent } from "../../src/content/services";
 import { locales } from "../../src/i18n/config";
+import type { PublishedContactChannel } from "../../src/lib/content/types";
 
 function shape(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(shape);
@@ -51,10 +52,29 @@ describe("reference footer composition", () => {
     expect(footer.innerHTML).not.toMatch(/mailto:|https?:\/\/|©|HIPAA|24\/7|SLA|contact@|github|telegram/i);
   });
 
-  it.each(locales)("labels the Work link as concept studies rather than verified client work in %s", (locale) => {
-    const expected = { en: /concept studies/i, fa: /مفهومی/, ar: /تصورية/ } as const;
-    expect(chromeContent[locale].footer.demos).toMatch(expected[locale]);
-    expect(chromeContent[locale].footer.demos).not.toMatch(/selected|نمونه‌کار|الأعمال/i);
+  it.each(locales)("labels the Work link as published work in %s", (locale) => {
+    const expected = {
+      en: "Published work",
+      fa: "نمونه‌کارهای منتشرشده",
+      ar: "الأعمال المنشورة",
+    } as const;
+    expect(chromeContent[locale].footer.demos).toBe(expected[locale]);
+    expect(chromeContent[locale].footer.demos).not.toMatch(/concept|selected/i);
+  });
+
+  it.each(locales)("renders validated published contact channels in the footer in %s", (locale) => {
+    const channels: PublishedContactChannel[] = [
+      { id: "c1", kind: "email", value: "Team@Example.invalid", label: "Email" },
+      { id: "c2", kind: "link", value: "http://example.com/insecure", label: "Insecure" },
+    ];
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<MarketingFooter locale={locale} contacts={channels} />);
+    const links = [...host.querySelectorAll(".footer-contact .contact-channel-link")];
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("mailto:team@example.invalid");
+    expect(links[0].querySelector("bdi")?.getAttribute("dir")).toBe("ltr");
+    expect(host.innerHTML).not.toContain("http://example.com/insecure");
+    expect(host.querySelector(".footer-contact-empty")).toBeNull();
   });
 
   it.each(locales)("keeps off-home footer destinations absolute and implemented in %s", (locale) => {

@@ -18,7 +18,7 @@ describe("selective dotted-background suppression", () => {
   it("keeps the backdrop visible in open and atmospheric sections", () => {
     expect(component).toContain('className="home-hero home-section" data-surface="open"');
     expect(block(".home-section[data-surface=\"open\"]")).toContain("background-color: transparent");
-    // Concepts and Process are rendered through the default open surface.
+    // Portfolio (demos) and Process are rendered through the default open surface.
     expect(component).toMatch(/<HomeSection id="demos">/u);
     expect(component).toMatch(/<HomeSection id="process">/u);
   });

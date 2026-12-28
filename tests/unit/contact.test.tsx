@@ -11,6 +11,7 @@ import { contactContent } from "../../src/content/contact";
 import { homeContent } from "../../src/content/home";
 import { inquiryCopy } from "../../src/content/inquiry";
 import { locales } from "../../src/i18n/config";
+import type { PublishedContactChannel } from "../../src/lib/content/types";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -130,6 +131,46 @@ describe("ECHO-405 contact", () => {
       expect(html).not.toMatch(/mailto:|https?:\/\/|@|tel:|HIPAA|SLA|24\/7|within \d+ (hours?|days?)|guaranteed response/i);
       expect(html).toContain(contactContent[locale].guidance.channelsNote);
     }
+  });
+
+  it.each(locales)("renders only validated published contact channels in %s", (locale) => {
+    const t = contactContent[locale];
+    const channels: PublishedContactChannel[] = [
+      { id: "c1", kind: "email", value: "Team@Example.invalid", label: "Email" },
+      { id: "c2", kind: "phone", value: "+44 20 7946 0018", label: "Phone" },
+      { id: "c3", kind: "link", value: "https://example.com/contact", label: "Website" },
+      { id: "c4", kind: "link", value: "http://example.com/insecure", label: "Insecure" },
+      { id: "c5", kind: "email", value: "not-an-email", label: "Broken" },
+    ];
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<ContactPage locale={locale} contacts={channels} />);
+    const links = [...host.querySelectorAll(".contact-channels .contact-channel-link")];
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "mailto:team@example.invalid", "tel:+442079460018", "https://example.com/contact",
+    ]);
+    expect(links[0].textContent).toBe("team@example.invalid");
+    expect(links[1].textContent).toBe("+442079460018");
+    expect(links[2].getAttribute("target")).toBe("_blank");
+    expect(links[2].getAttribute("rel")).toBe("noopener noreferrer");
+    for (const link of links) expect(link.querySelector("bdi")?.getAttribute("dir")).toBe("ltr");
+    expect(host.textContent).toContain(t.guidance.channelsAvailableNote);
+    expect(host.querySelector(".contact-channels")?.textContent).not.toContain(t.guidance.channelsNote);
+    expect(host.innerHTML).not.toContain("http://example.com/insecure");
+    expect(host.innerHTML).not.toContain("not-an-email");
+    // Published channels are also reused by the footer.
+    expect(host.querySelector("footer .contact-channel-link")?.getAttribute("href")).toBe("mailto:team@example.invalid");
+  });
+
+  it.each(locales)("keeps the available-channel note hidden when no channel validates in %s", (locale) => {
+    const invalid: PublishedContactChannel[] = [
+      { id: "bad", kind: "link", value: "javascript:alert(1)", label: "Bad" },
+    ];
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<ContactPage locale={locale} contacts={invalid} />);
+    expect(host.querySelector(".contact-channel-link")).toBeNull();
+    expect(host.textContent).not.toContain(contactContent[locale].guidance.channelsAvailableNote);
+    expect(host.querySelector(".contact-channels")?.textContent).toContain(contactContent[locale].guidance.channelsNote);
+    expect(host.querySelector(".contact-channel-list")).toBeNull();
   });
 
   it("submits through the shared form with the Contact source page and an honest failure state", async () => {

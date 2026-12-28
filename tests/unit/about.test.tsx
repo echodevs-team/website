@@ -7,6 +7,7 @@ import { AboutPage } from "../../src/components/marketing/about-page";
 import { aboutContent } from "../../src/content/about";
 import { serviceIds } from "../../src/content/home";
 import { locales } from "../../src/i18n/config";
+import type { PublishedTeamMember } from "../../src/lib/content/types";
 
 function shape(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(shape);
@@ -97,6 +98,9 @@ describe("ECHO-404 about and team", () => {
     for (const point of t.team.points) expect(host.textContent).toContain(point.description);
     expect(host.textContent).toContain(t.team.profilesNote);
     expect(host.textContent).toContain(t.team.factsNote);
+    expect(host.querySelector(".about-team-directory > h3")?.textContent).toBe(t.team.directoryTitle);
+    expect(host.querySelector(".about-team-empty")?.textContent).toBe(t.team.directoryEmpty);
+    expect(host.querySelector(".about-team-grid")).toBeNull();
 
     for (const item of t.capabilities.items) {
       const heading = [...host.querySelectorAll("h3")].find((node) => node.textContent === item.title)!;
@@ -152,6 +156,44 @@ describe("ECHO-404 about and team", () => {
 
     // No invented people, contacts, certifications, years or measured results.
     expect(host.innerHTML).not.toMatch(/mailto:|https?:\/\/|©|HIPAA|SLA|24\/7|contact@|github|telegram|\d+%|[\w.+-]+@[\w.-]+\.\w+/i);
+  });
+
+  it.each(locales)("renders only validated published team members in %s", (locale) => {
+    const t = aboutContent[locale];
+    const members: PublishedTeamMember[] = [
+      {
+        id: "30000000-0000-4000-8000-000000000001",
+        name: "Published Member",
+        role: "Published Role",
+        image: { id: "40000000-0000-4000-8000-000000000001", width: 640, height: 640, alt: "Published portrait" },
+        profileUrl: "https://example.com/member",
+      },
+      {
+        id: "30000000-0000-4000-8000-000000000002",
+        name: "Second Member",
+        role: "Second Role",
+        image: null,
+        profileUrl: "http://example.com/insecure",
+      },
+    ];
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<AboutPage locale={locale} team={members} />);
+    expect(host.querySelector(".about-team-empty")).toBeNull();
+    expect(host.querySelectorAll(".about-member")).toHaveLength(2);
+    expect(host.textContent).toContain("Published Member");
+    expect(host.textContent).toContain("Published Role");
+    const image = host.querySelector(".about-member-image")!;
+    expect(image.getAttribute("src")).toBe("/media/40000000-0000-4000-8000-000000000001");
+    expect(image.getAttribute("alt")).toBe("Published portrait");
+    expect(image.getAttribute("width")).toBe("640");
+    expect(image.getAttribute("loading")).toBe("lazy");
+    const links = [...host.querySelectorAll(".about-member-link")];
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("https://example.com/member");
+    expect(links[0].getAttribute("target")).toBe("_blank");
+    expect(links[0].getAttribute("rel")).toBe("noopener noreferrer");
+    expect(links[0].textContent).toContain(t.team.profileLinkLabel);
+    expect(host.innerHTML).not.toContain("http://example.com/insecure");
   });
 
   it("reuses mobile-first logical styling without a client island", () => {

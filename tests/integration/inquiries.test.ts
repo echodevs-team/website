@@ -52,7 +52,7 @@ describe("real PostgreSQL migration, API and least-privilege persistence", () =>
     execFileSync(process.execPath, ["scripts/provision-inquiry-roles.mjs"], { env, stdio: "pipe" });
     await owner.query("GRANT SELECT, INSERT, UPDATE, DELETE ON inquiry_network_limit TO echo_app");
     expect((await owner.query("SELECT id FROM inquiries WHERE id=$1", [reference])).rows[0].id).toBe(reference);
-    expect((await owner.query("SELECT count(*) FROM schema_migrations")).rows[0].count).toBe("2");
+    expect((await owner.query("SELECT count(*) FROM schema_migrations")).rows[0].count).toBe("3");
     expect((await handleInquiry(request(), config)).status).toBe(201);
   });
   it("repeats versioned migrations without resetting data and detects modified history", async () => {
@@ -62,7 +62,7 @@ describe("real PostgreSQL migration, API and least-privilege persistence", () =>
     execFileSync(process.execPath, ["scripts/migrate.mjs"], { env, stdio: "pipe" });
     expect(await count()).toBe(1);
     const rows = await owner.query("SELECT * FROM schema_migrations");
-    expect(rows.rowCount).toBe(2);
+    expect(rows.rowCount).toBe(3);
     await owner.query("UPDATE schema_migrations SET checksum='synthetic-mismatch'");
     expect(() => execFileSync(process.execPath, ["scripts/migrate.mjs"], { env, stdio: "pipe" })).toThrow();
     for (const row of rows.rows) await owner.query("UPDATE schema_migrations SET checksum=$1 WHERE version=$2", [row.checksum, row.version]);

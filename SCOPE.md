@@ -1,11 +1,13 @@
 # Echo Devs — Product & Engineering Scope
 
 **Document:** SCOPE.md  
-**Version:** 1.2.1 — V1.0 definition of done and mandatory private analytics (owner-approved 2026-11-15); launch-first sequencing addendum 2026-12-27
-**Date:** 2026-11-15 (addendum 2026-12-27)
+**Version:** 1.3.0 — V1.0 definition of done and mandatory private analytics (owner-approved 2026-11-15); launch-first sequencing addendum 2026-12-27; owner-managed launch content and lightweight content admin addendum 2026-12-27
+**Date:** 2026-11-15 (addenda 2026-12-27)
 **Status:** Approved strategic direction; implementation choices and unresolved real-world facts are labeled below. Approval authority per area: `docs/APPROVALS.md`.
 
 > This scope turns the supplied `cvecho.zip` prototype into a credible, production-ready, trilingual lead-generation website. It does **not** authorize making up portfolio facts, testimonials, metrics, credentials, contacts, or compliance claims.
+
+**Owner launch-content and content-admin update — 2026-12-27 (no gate waived):** the owner approved replacing the three concept/demo work items with GraphDesk as the first internal product entry (clearly labeled under active development, with no invented stack, links, screenshots, metrics or client results), publishing the approved public contact email `echodevs.team@gmail.com`, and allowing a lightweight owner-only content admin panel to manage portfolio, team and contact content in the existing PostgreSQL database. The panel is deliberately limited to those three content groups and their images; it is not an inquiry dashboard, CMS framework, public sign-up flow or redesign. Draft content remains private, incomplete records cannot publish, public pages read only `published_*` views, and inquiry records remain isolated and insert-only. Native FA/EN/AR copy review, final legal/privacy terms, verified real-world facts, hosting/TLS, browser acceptance and mandatory V1 private analytics remain open; no default credentials or seeded admin accounts exist. Operator/developer workflow: [`docs/CONTENT-ADMIN.md`](docs/CONTENT-ADMIN.md).
 
 **Owner launch-first priority update — 2026-12-27 (A14; sequencing only, no capability or gate removed):** the shortest path to a controlled V1 launch is prioritized as: (P0) owner-verified FA/EN/AR launch content — real facts or explicit omission/hiding, never relabeling concepts as client work; (P0) real inquiry persistence and operational lead access; (P0) staging and launch-critical security, privacy, HTTPS, mobile/navigation, functionality, real-content, rollback and backup readiness; (P0) owner approval and controlled main-domain launch. Post-launch/lower priority: nonessential performance-budget work, cosmetic polish, optional QA expansion and further optimization. Existing automated checks, essential safety/functional acceptance and the release constraints in §10 remain in force; nothing is waived. **Mandatory V1 private analytics (§8.4/§12.1, `docs/DECISIONS.md` A13) remains a launch blocker** until implemented and verified with approved privacy terms or until the owner records a separate product-scope decision changing that requirement; no tracking, provider, dependency or disclosure change is authorized or present. `PERF-BUNDLE-BUDGET` remains proposed/deferred (neither approved/completed nor rejected). Audit and sequence: [`docs/LAUNCH-CONTENT-MATRIX.md`](docs/LAUNCH-CONTENT-MATRIX.md).
 
@@ -32,7 +34,7 @@ The site must communicate in business outcomes first; technology stack details s
 - G5: Provide clean SEO/indexable pages, the approved private analytics for V1 (§8.4), deployability, and maintainability.
 
 ### 1.4 Non-goals for v1
-No user signup/login; no client portal, project management, public comments, payment checkout, live chatbot, complex CMS, newsletter, elaborate blog, or microservice architecture. No fake demos framed as deployed client work. No inquiry admin dashboard for v1 (operator readback stays a restricted CLI/read-only path, §7.2). A private traffic-analytics dashboard **is** required by §8.4, but it must use an approved existing self-hosted product rather than a custom-built analytics engine.
+No public user signup/login, client portal, project management, public comments, payment checkout, live chatbot, complex CMS, newsletter, elaborate blog, or microservice architecture. No fake demos framed as deployed client work. No inquiry admin dashboard for v1: operator readback stays a restricted CLI/read-only path (§7.2), and the owner-only content admin panel manages portfolio, team and contact content without access to inquiry records. A private traffic-analytics dashboard **is** required by §8.4, but it must use an approved existing self-hosted product rather than a custom-built analytics engine.
 
 **Implementation priorities (owner clarification):** faithfully reconstruct the approved HTML in Next.js; populate its homepage sections; immediately implement real validated inquiry/PostgreSQL persistence; then remaining service/work/about/contact pages; complete production-quality FA/EN/AR content; finish browser acceptance, accessibility, performance, SEO, security and deployment readiness. These priorities do not defer basic safety, accessibility or locale support in each feature. Browser unavailability leaves acceptance pending but does not prohibit implementation.
 
@@ -72,11 +74,13 @@ No user signup/login; no client portal, project management, public comments, pay
 | `/` | Deterministic locale selection/redirect | — |
 | `/[locale]` | Homepage — positioning, services, proof, process, lead CTA | Start a project |
 | `/[locale]/services` | Detailed grouping of services and deliverables | Discuss a need |
-| `/[locale]/work` | Verified portfolio and explicitly labeled concepts | View project / Start a project |
-| `/[locale]/work/[slug]` | Individual real case study **or** honest concept/demo detail | Discuss similar project |
+| `/[locale]/work` | Published portfolio (internal products and client projects only; no demo/concept studies) | View project / Start a project |
+| `/[locale]/work/[slug]` | Published portfolio detail from the owner-managed content record; unknown/draft slugs return 404 | Discuss similar project |
 | `/[locale]/about` | Team identity, working principles, capabilities | Contact the team |
 | `/[locale]/contact` | Clear contact channels and inquiry form | Send inquiry |
 | `/[locale]/privacy` | Accurate policy for inquiry data/cookies/vendors | — |
+
+Private non-public routes: `/admin` and `/admin/login` (owner-only English admin UI, `noindex, nofollow`, authenticated session required) and `/admin/api/**` (session-, origin- and CSRF-protected content/media APIs, never inquiry records). `/media/[id]` serves only images attached to currently published content.
 
 Keep route count deliberately small. Service-specific landing pages are **post-launch** unless clear content and search intent justify them. The same stable project slug may be shared across locales; localized visible titles/descriptions are required.
 
@@ -108,7 +112,7 @@ Service details describe buyer problem, deliverables, examples, process, and CTA
 ### 4.1 Content integrity policy (hard launch gate)
 Every client/project claim, metric, testimonial, client logo, compliance badge, team role, contact route, and social link must be verified by the product owner. Demo placeholders must visibly say **Concept / Demo / Internal experiment**, not imply deployed production impact. No fictitious revenue growth, zero failure rates, request throughput, response SLAs, compliance certifications, privacy guarantees, or project customers. Remove all unverified claims in the existing HTML.
 
-Use structured in-repo content files for v1 rather than introducing a database CMS. Each work item should include: stable ID/slug, type (`client`, `internal`, `concept`), title, summary, problem, approach, role/contributions, technologies (only true), actual visual asset, results/evidence if documented, and optional live/source links. Support graceful omission of absent links and results.
+Use structured in-repo content files for static interface copy, and the lightweight owner-managed PostgreSQL content records (edited only through the authenticated admin panel or owner-run migrations) for portfolio, team and contact channels. There is no concept/demo category in the active published portfolio: each entry is labeled `internal` or `client`. Each work item should include: stable ID/slug, type (`internal` or `client`), title, summary, description, verified images and optional verified HTTPS links; publish only when all three locales (`fa`, `en`, `ar`) are complete. Absent links, images, team members and extra contact channels are omitted gracefully rather than fabricated. Incomplete or draft entries never appear in public pages, public metadata or the sitemap.
 
 ### 4.2 About page
 Explain team focus, process, values, areas of specialization, member names/roles **only if approved**, public profiles **only if real**, and a realistic way to work together. If personal details cannot be published, emphasize verified team capabilities without invented biographies or photos.
@@ -183,7 +187,7 @@ Proposed `POST /api/inquiries` or framework-equivalent server action:
 4. Write to PostgreSQL in a transaction; return a generated opaque reference ID on success.
 5. Only after commit, show accessible success state and prevent accidental double-submit; on error display retry path and retain draft locally in memory while page remains open.
 6. Notify team by email only if verified address and reliable credentials configured; notification delivery failure must not silently erase saved inquiry. Expose/report notification failure operationally.
-7. Give operator a secure review method (restricted CLI/read-only query or authenticated provider console) **without building an admin UI** for v1.
+7. Give operator a secure review method (restricted CLI/read-only query or authenticated provider console) **without building an inquiry admin UI** for v1. The separate owner-only content admin panel (§3.1) must not read or write inquiry records.
 8. Define a retention/deletion process, minimal PII access, backup security, and privacy policy that matches reality.
 
 Never place full inquiry payloads in analytics, error traces, browser URLs, or routine logs. Never render submitted text as unsanitized HTML.
@@ -213,11 +217,13 @@ Deploy option A: Dockerized Node application + PostgreSQL (managed or separate p
 src/
   app/[locale]/(marketing)/{page,services,work,about,contact,privacy}/
   app/[locale]/(marketing)/work/[slug]/
+  app/admin/{login,api}/
+  app/media/[id]/
   app/api/inquiries/
-  components/{layout,ui,marketing,forms}/
+  components/{layout,ui,marketing,admin,forms}/
   content/{services,work,team}/
   i18n/{config,dictionaries}/
-  lib/{db,validation,security,seo}/
+  lib/{db,validation,security,seo,content,admin}/
   styles/
   tests/{unit,integration,e2e}/
 db/migrations/
@@ -231,6 +237,7 @@ The real folder layout should follow framework conventions and remain compact. D
 - Migrations run safely with rollback/backup plan; never reset production DB automatically.
 - App logging includes correlation IDs and redacts PII; errors recover gracefully.
 - TLS, security headers, scoped DB role, dependency vulnerability review, CSRF/origin protection where appropriate, safe request size, spam/rate limits.
+- Content admin: server-side authentication with scrypt password hashes, opaque hashed session tokens in `HttpOnly`/`SameSite=Strict` cookies, exact-origin and per-session CSRF checks, DB-backed login rate limiting, least-privilege reader/admin DB logins over published views/content tables only, validated inputs, and PostgreSQL-stored safe image uploads (re-encoded WebP, metadata stripped, size/dimension caps). No default accounts, credentials in Git or public sign-up.
 - Backup of inquiry records with verified restoration procedure; avoid backups in publicly served paths.
 - Privacy-aware analytics per §8.4, enabled only after the owner approves provider, consent model and actual tracking scope. Never log form text or contact details.
 
@@ -311,7 +318,7 @@ merely because it is listed.
 | Persian, English and Arabic support | §6 | ECHO-501–506; C1–C5; native FA/AR review |
 | Responsive, approved Coral & Charcoal visual design | §5, A11 | ECHO-104, 301–308, 608; B1–B4 |
 | Home, Services, Work, About, Contact and Privacy pages | §3.1 | ECHO-301–307, 401–406 |
-| Honest concept-study portfolio presentation | §4.1 | ECHO-303/402/403, 407 audit |
+| Owner-managed portfolio, team and contact content (published-only, trilingual, no fake demo/client proof) | §4.1 | ECHO-303/402/403/404/405/407/408; `docs/CONTENT-ADMIN.md`; D1–D3 owner facts; native review |
 | Secure, operational inquiry submission and operator handling | §7 | ECHO-201–210, 603; D1–D5; A3/D5 |
 | Production hosting, domain and HTTPS | §8.1 | ECHO-701–704; A5/A6; E1a–E4 |
 | Appropriate SEO and localization | §6 | ECHO-506, 604; C4 |

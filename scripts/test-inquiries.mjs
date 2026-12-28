@@ -16,6 +16,7 @@ try {
   child = spawn(process.execPath, ["node_modules/vitest/vitest.mjs", "run", "--config", "vitest.integration.config.ts",
     ...(process.argv.includes("--operations") ? ["tests/integration/inquiry-operations.test.ts"] : [])], {
     stdio: "inherit", env: { ...process.env, DATABASE_URL: cluster.appUrl, TEST_OWNER_DATABASE_URL: cluster.ownerUrl,
+      CONTENT_DATABASE_URL: cluster.contentUrl, ADMIN_DATABASE_URL: cluster.adminUrl, ADMIN_ORIGIN: "http://127.0.0.1:3000",
       INQUIRIES_ENABLED: "true", INQUIRY_NETWORK_MODE: "loopback", INQUIRY_ORIGIN: "http://127.0.0.1:3000", INQUIRY_DIGEST_SECRET: randomBytes(32).toString("hex"),
       ECHO_DISPOSABLE_DB: cluster.database, ECHO_TEST_HTTP: process.argv.includes("--http") ? "true" : "false" },
   });

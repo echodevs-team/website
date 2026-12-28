@@ -1,5 +1,6 @@
 import { privacyContent, type PrivacyCard, type PrivacySection } from "../../content/privacy";
 import { localePath, type Locale } from "../../i18n/config";
+import type { PublishedContactChannel } from "../../lib/content/types";
 import { Container } from "../layout/container";
 import { Link } from "../ui/link";
 import { SectionHeading } from "../ui/section-heading";
@@ -30,7 +31,7 @@ function Section({ id, band = false, content }: { id: string; band?: boolean; co
 /** ECHO-406: a technical disclosure grounded in the implemented inquiry flow.
  * It deliberately records unapproved policy decisions instead of inventing a
  * legal entity, contact, retention period or compliance claim. */
-export function PrivacyPage({ locale }: { locale: Locale }) {
+export function PrivacyPage({ locale, contacts = [] }: { locale: Locale; contacts?: PublishedContactChannel[] }) {
   const t = privacyContent[locale];
   return <>
     <main id="main" tabIndex={-1} className="homepage privacy-page">
@@ -71,6 +72,6 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
         </Container>
       </section>
     </main>
-    <MarketingFooter locale={locale} />
+    <MarketingFooter locale={locale} contacts={contacts} />
   </>;
 }

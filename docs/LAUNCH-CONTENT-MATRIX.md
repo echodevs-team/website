@@ -6,6 +6,45 @@
 
 **Authority:** `SCOPE.md` (including §8.4/§12.1) and the owner's 2026-12-27 launch-first priority (`docs/DECISIONS.md` A14). Existing stable task IDs are reused; this is not a second task board. "Verified" below means a source/implementation fact or approved scope decision at this revision, not a QA PASS, native review, legal approval or release sign-off.
 
+## Owner-approved content-admin slice (implementation update, 2026-12-27)
+
+After the audit below was recorded at `1fa7f81`, the owner approved the
+launch-content and content-admin update recorded as A15 in
+[`docs/DECISIONS.md`](DECISIONS.md) and `SCOPE.md` §1/§4.1. The matrix rows in
+§3 remain the historical audit baseline; the following dispositions were applied
+in source on `integration/v1-staging-candidate` and replace those rows where they
+conflict:
+
+- **Concept studies replaced:** the three concept cards/details (`analytics`,
+  `chat`, `booking`) are removed from homepage, Work listing, routes, CSS and
+  static content modules. `/work` shows honest internal/client sections and
+  `/work/[slug]` renders only published database records (unknown/draft slugs
+  return `404`). GraphDesk is seeded as the first **internal** product under
+  active development with no invented stack, links, images, metrics or client
+  results.
+- **Contact email published:** the approved public email
+  `echodevs.team@gmail.com` is seeded as a published contact channel and appears
+  in the contact/home/footer surfaces; additional phone/social channels remain
+  owner-supplied. Unapproved channels stay omitted.
+- **Team directory wired:** About renders published, validated team records (FA/
+  EN/AR name and role, optional PostgreSQL WebP image and verified HTTPS
+  profile link); with no members seeded it renders an honest empty directory
+  state. No member facts are invented.
+- **Lightweight content admin implemented:** owner-only `/admin` with no seeded
+  account, scrypt passwords, hashed opaque sessions, strict cookie, exact-origin
+  and CSRF checks, DB login rate limits, validated inputs, WebP re-encoding and
+  PostgreSQL image storage, published-only views/roles and no inquiry access.
+  Operator workflow and security notes: [`docs/CONTENT-ADMIN.md`](CONTENT-ADMIN.md).
+- **Still open / unchanged:** runtime checks (lint, typecheck, unit/integration,
+  build, migration, HTTP smoke) could not run in this environment (Node/npm
+  absent); owner facts for team members, GraphDesk details and optional channels
+  are still needed; native FA/AR and editorial EN review of the new copy remains
+  open; legal/privacy/retention, hosting/TLS, browser/mobile/accessibility
+  acceptance, managed role provisioning and the mandatory private-analytics
+  decision remain open. `INQUIRIES_ENABLED=false`, preview `noindex, nofollow`
+  and empty sitemap defaults are preserved; no QA PASS, owner/legal approval or
+  deployment is recorded or implied.
+
 ## 1. Priority order
 
 **Launch-first P0 sequence (current):**

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Tier 1 release-guard harnesses over the 27 localized documents.
+ * Tier 1 release-guard harnesses over the 18 localized base documents
+ * (published work details are dynamic and owner-managed, not fixed routes).
  *
  *   node scripts/audit-documents.ts --check=a11y
  *   node scripts/audit-documents.ts --check=analytics
@@ -24,8 +25,7 @@ import { JSDOM } from "jsdom";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROUTES = [
-  "", "/services", "/work", "/work/analytics", "/work/chat", "/work/booking",
-  "/about", "/contact", "/privacy",
+  "", "/services", "/work", "/about", "/contact", "/privacy",
 ] as const;
 const LOCALES = ["fa", "en", "ar"] as const;
 type Locale = (typeof LOCALES)[number];
@@ -42,8 +42,9 @@ export interface Violation {
  * Remeasured 2026-12-26 on the current production build (baseline d3747c7):
  * worst-case per-document gzip payload is 214,339 B client JS on the 15
  * documents /fa, /en, /ar × /, /services, /about, /contact and /privacy; CSS
- * is 17,868 B on all 27 documents; the six self-hosted WOFF2 faces total
- * 113,452 B. Work list/detail documents are 177,330 B client JS.
+ * is 17,868 B on all 27 documents measured before dynamic owner-managed work
+ * details; the six self-hosted WOFF2 faces total 113,452 B. Work list/detail
+ * documents were 177,330 B client JS. Re-measure after the next build.
  *
  * Headroom over that measurement:
  *   client JS   245,760 B = +14.66% (+31,421 B)
@@ -445,7 +446,7 @@ async function main(): Promise<number> {
     else {
       for (const violation of violations) console.log(`FAIL ${violation.rule} ${violation.path} — ${violation.detail}`);
       console.log(violations.length === 0
-        ? `PASS documents (${options.check}): 27 localized documents checked`
+        ? `PASS documents (${options.check}): ${ROUTES.length * LOCALES.length} localized documents checked`
         : `FAIL documents (${options.check}): ${violations.length} violation(s)`);
     }
     return violations.length === 0 ? 0 : 1;

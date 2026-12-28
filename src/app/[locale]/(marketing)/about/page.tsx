@@ -7,6 +7,9 @@ import { aboutContent } from "@/content/about";
 import { isLocale } from "@/i18n/config";
 import { PREVIEW_ROBOTS } from "@/lib/seo/policy";
 import { localizedAlternates } from "@/lib/seo/site";
+import { getPublishedContacts, getPublishedTeam } from "@/lib/content/repository";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -19,5 +22,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  return <><Header locale={locale} path="/about" /><AboutPage locale={locale} /></>;
+  const [team, contacts] = await Promise.all([
+    getPublishedTeam(locale),
+    getPublishedContacts(locale),
+  ]);
+  return <><Header locale={locale} path="/about" /><AboutPage locale={locale} team={team} contacts={contacts} /></>;
 }

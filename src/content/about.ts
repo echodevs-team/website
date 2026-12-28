@@ -14,6 +14,7 @@ export type AboutContent = {
     eyebrow: string; title: string; description: string; pointsTitle: string;
     points: readonly Point[]; profilesTitle: string; profilesNote: string;
     factsTitle: string; factsNote: string;
+    directoryTitle: string; directoryEmpty: string; profileLinkLabel: string;
   };
   capabilities: {
     eyebrow: string; title: string; description: string; cta: string;
@@ -53,6 +54,9 @@ const en: AboutContent = {
     profilesNote: "You work with the people who design and build the product. Requirements, assumptions and changes stay in one shared written record.",
     factsTitle: "From scope to handoff",
     factsNote: "Work starts from a written scope with acceptance criteria and milestones, and ends with documentation and deployment notes.",
+    directoryTitle: "Team directory",
+    directoryEmpty: "Published team profiles appear in this section once the owner adds them to the content record. Until then, the team works as a collective around each project.",
+    profileLinkLabel: "View profile",
   },
   capabilities: {
     eyebrow: "Capabilities",
@@ -119,7 +123,7 @@ const en: AboutContent = {
     title: "See the work, check the scope, or start a conversation",
     description: "Use the implemented paths below. Project details are shaped in the inquiry, not in a generic quote.",
     services: "Review services",
-    work: "Explore concept work",
+    work: "Explore published work",
     contact: "Open the project inquiry",
     note: "The project inquiry is the implemented contact path and is available on both the homepage and the Contact page.",
   },
@@ -146,6 +150,9 @@ const fa: AboutContent = {
     profilesNote: "با همان افرادی کار می‌کنید که محصول را طراحی و می‌سازند. نیازمندی‌ها، فرضیات و تغییرات در یک سند مشترک ثبت می‌شود.",
     factsTitle: "از دامنه تا تحویل",
     factsNote: "کار با دامنه مکتوب همراه معیارهای پذیرش و مراحل آغاز می‌شود و با مستندات و راهنمای استقرار پایان می‌یابد.",
+    directoryTitle: "فهرست اعضای تیم",
+    directoryEmpty: "نمایه‌های منتشرشدهٔ اعضای تیم پس از افزودن توسط مالک در این بخش نمایش داده می‌شوند. تا آن زمان، تیم به‌صورت جمعی حول هر پروژه کار می‌کند.",
+    profileLinkLabel: "مشاهده نمایه",
   },
   capabilities: {
     eyebrow: "توانمندی‌ها",
@@ -212,7 +219,7 @@ const fa: AboutContent = {
     title: "کار را ببینید، دامنه را بررسی کنید یا گفتگو را آغاز کنید",
     description: "از مسیرهای پیاده‌شده زیر استفاده کنید. جزئیات پروژه در فرم درخواست شکل می‌گیرد، نه در یک برآورد عمومی.",
     services: "بررسی خدمات",
-    work: "مشاهده طرح‌های مفهومی",
+    work: "مشاهده نمونه‌کارهای منتشرشده",
     contact: "بازکردن فرم درخواست پروژه",
     note: "فرم درخواست پروژه مسیر ارتباطی پیاده‌شده است و در صفحه اصلی و صفحه تماس در دسترس است.",
   },
@@ -239,6 +246,9 @@ const ar: AboutContent = {
     profilesNote: "تعملون مع الأشخاص الذين يصممون المنتج ويبنونه. تبقى المتطلبات والافتراضات والتغييرات في سجل مكتوب مشترك.",
     factsTitle: "من النطاق إلى التسليم",
     factsNote: "يبدأ العمل بنطاق مكتوب يتضمن معايير القبول والمراحل، وينتهي بالتوثيق وتعليمات النشر.",
+    directoryTitle: "دليل الفريق",
+    directoryEmpty: "تظهر ملفات أعضاء الفريق المنشورة في هذا القسم بعد إضافتها إلى سجل المحتوى من المالك. وإلى ذلك الحين يعمل الفريق كمجموعة جماعية حول كل مشروع.",
+    profileLinkLabel: "عرض الملف",
   },
   capabilities: {
     eyebrow: "القدرات",
@@ -305,7 +315,7 @@ const ar: AboutContent = {
     title: "شاهدوا العمل أو راجعوا النطاق أو ابدأوا محادثة",
     description: "استخدموا المسارات المنفذة أدناه. تتشكل تفاصيل المشروع في نموذج الاستفسار، لا في تقدير عام.",
     services: "راجعوا الخدمات",
-    work: "استكشفوا الأعمال التصورية",
+    work: "استكشفوا الأعمال المنشورة",
     contact: "افتحوا نموذج طلب المشروع",
     note: "نموذج طلب المشروع هو مسار التواصل المنفذ، وهو متاح في الصفحة الرئيسية وصفحة التواصل.",
   },

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { migrate } from "./migrate.mjs";
 import { provisionInquiryRoles } from "./provision-inquiry-roles.mjs";
+import { provisionContentRoles } from "./provision-content-roles.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const native = resolve(root, "node_modules/@embedded-postgres/linux-x64");
@@ -49,22 +50,42 @@ export async function startLocalPostgres({ test = false } = {}) {
     try {
       if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname=$1", [database])).rowCount) await admin.query(`CREATE DATABASE ${database}`);
       const password = randomBytes(24).toString("hex");
-      if (!(await admin.query("SELECT 1 FROM pg_roles WHERE rolname='echo_app'")).rowCount) await admin.query(`CREATE ROLE echo_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD ${quote(password)}`);
-      else await admin.query(`ALTER ROLE echo_app PASSWORD ${quote(password)}`);
+      const contentPassword = randomBytes(24).toString("hex");
+      const adminPassword = randomBytes(24).toString("hex");
+      const ensureLogin = async (role, rolePassword) => {
+        if (!(await admin.query("SELECT 1 FROM pg_roles WHERE rolname=$1", [role])).rowCount) {
+          await admin.query(`CREATE ROLE ${role} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD ${quote(rolePassword)}`);
+        } else {
+          await admin.query(`ALTER ROLE ${role} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD ${quote(rolePassword)}`);
+        }
+      };
+      await ensureLogin("echo_app", password);
+      await ensureLogin("echo_content", contentPassword);
+      await ensureLogin("echo_admin", adminPassword);
       await migrate(ownerUrl);
       await provisionInquiryRoles(ownerUrl);
+      await provisionContentRoles(ownerUrl);
       const owner = new pg.Client({ connectionString: ownerUrl });
       await owner.connect();
       try {
-        await owner.query(`REVOKE ALL ON DATABASE ${database} FROM PUBLIC; GRANT CONNECT ON DATABASE ${database} TO echo_app;
-          REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO echo_app;
-          REVOKE ALL ON ALL TABLES IN SCHEMA public FROM echo_app;
+        await owner.query(`REVOKE ALL ON DATABASE ${database} FROM PUBLIC;
+          GRANT CONNECT ON DATABASE ${database} TO echo_app, echo_content, echo_admin;
+          REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO echo_app, echo_content, echo_admin;
+          REVOKE ALL ON ALL TABLES IN SCHEMA public FROM echo_app, echo_content, echo_admin;
           GRANT INSERT ON inquiries TO echo_app;
           GRANT SELECT, INSERT, UPDATE, DELETE ON inquiry_submissions TO echo_app;
           GRANT SELECT, INSERT, UPDATE ON inquiry_rate_limit TO echo_app;`);
         await owner.query("GRANT SELECT, INSERT, UPDATE, DELETE ON inquiry_network_limit TO echo_app");
+        // Membership is the only privilege source for the content logins.
+        await owner.query(`REVOKE echo_content_reader, echo_content_admin FROM echo_content, echo_admin;
+          GRANT echo_content_reader TO echo_content;
+          GRANT echo_content_admin TO echo_admin;`);
       } finally { await owner.end(); }
-      return { directory, stop, ownerUrl, appUrl: url("echo_app", password, database), database };
+      return {
+        directory, stop, ownerUrl, appUrl: url("echo_app", password, database),
+        contentUrl: url("echo_content", contentPassword, database),
+        adminUrl: url("echo_admin", adminPassword, database), database,
+      };
     } finally { await admin.end(); }
   } catch (error) { stop(); throw error; }
 }
@@ -78,7 +99,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await writeFile(secretPath, randomBytes(32).toString("hex"), { mode: 0o600, flag: "wx" }).catch((e) => { if (e.code !== "EEXIST") throw e; });
     const secret = await readFile(secretPath, "utf8");
     if (!/^[0-9a-f]{64}$/.test(secret)) throw new Error("Invalid local digest key");
-    await writeFile(resolve(cluster.directory, "app.env"), `DATABASE_URL=${cluster.appUrl}\nINQUIRIES_ENABLED=false\nINQUIRY_NETWORK_MODE=loopback\nINQUIRY_ORIGIN=http://127.0.0.1:3000\nINQUIRY_DIGEST_SECRET=${secret}\n`, { mode: 0o600 });
+    await writeFile(resolve(cluster.directory, "app.env"), `DATABASE_URL=${cluster.appUrl}\nCONTENT_DATABASE_URL=${cluster.contentUrl}\nADMIN_DATABASE_URL=${cluster.adminUrl}\nADMIN_ORIGIN=http://127.0.0.1:3000\nINQUIRIES_ENABLED=false\nINQUIRY_NETWORK_MODE=loopback\nINQUIRY_ORIGIN=http://127.0.0.1:3000\nINQUIRY_DIGEST_SECRET=${secret}\n`, { mode: 0o600 });
     await writeFile(resolve(cluster.directory, "owner.env"), `MIGRATION_DATABASE_URL=${cluster.ownerUrl}\n`, { mode: 0o600 });
     console.log("Local PostgreSQL ready via private Unix socket; inquiry API remains disabled. Ctrl-C stops it.");
     const stop = () => { cluster.stop(); process.exit(0); };

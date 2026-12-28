@@ -81,12 +81,14 @@ try {
     assert.match(staticBackdrop, /data-backdrop="static"/);
     assert.match(staticBackdrop, /aria-hidden="true"/);
     assert.match(html, /<canvas[^>]*class="technical-canvas"[^>]*aria-hidden="true"/);
-    assert.equal((html.match(/data-work-kind="concept"/g) ?? []).length, 3);
-    assert.equal((html.match(/class="concept-badge"/g) ?? []).length, 3);
-    assert.equal((html.match(/class="concept-card-body"/g) ?? []).length, 3);
-    assert.equal((html.match(/class="concept-telemetry"/g) ?? []).length, 3);
-    for (const code of ["SaaS_PREVIEW", "RAG_BOT_PREVIEW", "HEALTH_BOOKING_PREVIEW"]) assert.ok(html.includes(code), `Concept preview label ${code}`);
-    assert.ok(!/RPS:|TOKENS:|CPU:|HIPAA|SLA|24\/7/.test(html), "Concept visuals do not imply measured production capacity");
+    // No CONTENT_DATABASE_URL is set for the smoke run: public content reads
+    // return empty lists and the homepage shows honest empty states only.
+    assert.equal((html.match(/data-work-kind=/g) ?? []).length, 0, "No unpublished or demo work entries render");
+    assert.ok(html.includes('class="home-glass portfolio-empty"'), "Portfolio empty state is rendered without database content");
+    assert.ok(html.includes('class="contacts-pending"'), "Contact channel fallback is rendered without database content");
+    assert.ok(!html.includes('class="contact-channel-link"'), "No unverified contact link renders");
+    assert.ok(!/concept-card|concept-badge|concept-visual|concept-telemetry|SaaS_PREVIEW|RAG_BOT_PREVIEW|HEALTH_BOOKING_PREVIEW/.test(html), "Removed concept studies do not render");
+    assert.ok(!/RPS:|TOKENS:|CPU:|HIPAA|SLA|24\/7|mailto:|tel:/.test(html), "Homepage does not imply measured production capacity or unverified contact links");
     assert.match(html, /<fieldset disabled=""/);
     assert.ok(!html.includes("inquiry-success"));
     console.log(`PASS /${locale}: 200, ${dir}, localized copy, noindex, locale links, Header, pre-body theme modes`);
@@ -186,54 +188,34 @@ try {
     const workResponse = await request(`/${locale}/work`);
     assert.equal(workResponse.status, 200);
     const work = await workResponse.text();
-    const workTitle = { fa: "نمونه‌کارها و طرح‌های مفهومی", en: "Work &amp; concepts", ar: "الأعمال والتصورات" }[locale];
+    const workTitle = { fa: "نمونه‌کارها و محصولات داخلی", en: "Work and internal products", ar: "الأعمال والمنتجات الداخلية" }[locale];
     assert.match(work, new RegExp(`<html[^>]*lang="${locale}"[^>]*dir="${dir}"`));
     assert.ok(work.includes(`<h1 id="work-title">${workTitle}</h1>`));
     assert.ok(work.includes(`<title>${workTitle} — Echo Devs</title>`));
     assert.match(work, /<meta name="description" content="[^"]+"/);
     assert.match(work, /<meta name="robots" content="noindex, nofollow"/);
-    for (const kind of ["client", "internal", "concept"]) {
-      assert.ok(work.includes(`<section id="${kind}"`));
-      assert.ok(work.includes(`href="#${kind}"`));
+    for (const kind of ["internal", "client"]) {
+      assert.ok(work.includes(`<section id="${kind}"`), `${locale} renders ${kind} section`);
+      assert.ok(work.includes(`href="#${kind}"`), `${locale} reaches ${kind} anchor`);
+      assert.ok(work.includes(`id="${kind}-title"`), `${locale} labels ${kind} section`);
     }
-    assert.equal((work.match(/data-work-kind="concept"/g) ?? []).length, 3);
-    assert.ok(!/data-work-kind="(client|internal)"/.test(work));
+    assert.ok(work.includes('class="home-section work-empty"'), "Empty work groups render compact empty sections");
+    assert.ok(!work.includes('id="concept"') && !work.includes('href="#concept"'), "Concept category is removed");
+    assert.equal((work.match(/data-work-kind=/g) ?? []).length, 0, "No work cards render without published database records");
+    assert.ok(!/concept-card|concept-badge|concept-visual|concept-telemetry|SaaS_PREVIEW|RAG_BOT_PREVIEW|HEALTH_BOOKING_PREVIEW/.test(work), "No removed concept classes render");
+    for (const slug of ["analytics", "chat", "booking"]) assert.ok(!work.includes(`/work/${slug}"`), `Removed concept slug ${slug} is not linked`);
     for (const target of ["fa", "en", "ar"]) assert.ok(work.includes(`href="/${target}/work"`));
     for (const id of ["contact", "demos"]) assert.ok(work.includes(`href="/${locale}#${id}"`));
     assert.ok(!work.includes(`<form`));
-    for (const slug of ["analytics", "chat", "booking"]) {
+    // With no CONTENT_DATABASE_URL, even a valid slug has no published record.
+    for (const slug of ["graphdesk", "missing"]) {
       const path = `/${locale}/work/${slug}`;
-      assert.ok(work.includes(`href="${path}"`), "Listing reaches each concept detail");
+      assert.ok(!work.includes(`href="${path}"`), "Empty listing links to no detail pages");
       const detailResponse = await request(path);
-      assert.equal(detailResponse.status, 200, path);
-      const detail = await detailResponse.text();
-      assert.match(detail, new RegExp(`<html[^>]*lang="${locale}"[^>]*dir="${dir}"`));
-      const detailTitle = /<h1[^>]*>([^<]+)<\/h1>/.exec(detail)?.[1];
-      assert.ok(detailTitle);
-      assert.ok(detail.includes(`<title>${detailTitle} — `), "Unique concept metadata");
-      assert.match(detail, /<meta name="description" content="[^"]+"/);
-      assert.match(detail, /<meta name="robots" content="noindex, nofollow"/);
-      for (const target of ["fa", "en", "ar"]) assert.ok(detail.includes(`href="/${target}/work/${slug}"`));
-      for (const id of ["work-detail-title", "proposal-title", "workflow-title", "scope-title", "proposed-stack", "related-title"]) assert.ok(detail.includes(`id="${id}"`));
-      assert.ok(detail.includes(`href="/${locale}/work"`));
-      assert.match(detail, new RegExp(`<a[^>]*href="/${locale}/work"[^>]*aria-current="page"`), "Work nav is current on concept detail");
-      assert.ok(detail.includes(`href="/${locale}#contact"`));
-      assert.ok(detail.includes(`href="/${locale}/services#`));
-      for (const match of detail.matchAll(/href="(\/[^"]+)"/g)) {
-        const [destination, fragment] = match[1].split("#");
-        const linkedResponse = await request(destination);
-        assert.equal(linkedResponse.status, 200, match[1]);
-        if (fragment) assert.ok((await linkedResponse.text()).includes(`id="${fragment}"`), match[1]);
-        else await linkedResponse.body?.cancel();
-      }
-      assert.ok(detail.includes(`class="concept-visual ${slug}"`));
-      assert.ok(detail.includes("<figure") && detail.includes("<figcaption>"));
-      assert.match(detail, /data-work-kind="concept"/);
-      assert.ok(!/<form|<iframe|mailto:|HIPAA|TOKENS:|RPS:/.test(detail));
-      assert.ok(detail.includes('id="echo-theme-init"') && detail.includes('class="site-header"') && detail.includes("<footer"));
-      console.log(`PASS ${path}: static concept, localized metadata/dir/sections/visual/shell, equivalent language links, all destinations reachable`);
+      assert.equal(detailResponse.status, 404, path);
+      assert.match(await detailResponse.text(), /noindex/);
     }
-    console.log(`PASS /${locale}/work: localized metadata/direction, honest groups, three concepts, existing destinations, locale switching`);
+    console.log(`PASS /${locale}/work: localized metadata/direction, honest internal/client empty groups, existing destinations, locale switching`);
   }
 
   // Whole-site link, anchor and asset audit for every localized marketing route.
@@ -242,7 +224,6 @@ try {
   const marketingRoutes = [];
   for (const locale of ["fa", "en", "ar"]) {
     marketingRoutes.push(`/${locale}`, `/${locale}/services`, `/${locale}/work`, `/${locale}/about`, `/${locale}/contact`, `/${locale}/privacy`);
-    for (const slug of ["analytics", "chat", "booking"]) marketingRoutes.push(`/${locale}/work/${slug}`);
   }
   const documents = new Map();
   const idSet = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
@@ -303,12 +284,12 @@ try {
     assert.ok(!/<link[^>]+rel="alternate"[^>]+hreflang=/i.test(html), `${route}: 404 emits no document hreflang`);
     assert.ok(!/http:\/\/127\.0\.0\.1|localhost/.test(html), `${route}: no preview origin leaked`);
   }
-  for (const route of ["/fa/about/", "/en/work/chat/"]) {
+  for (const route of ["/fa/about/", "/en/work/graphdesk/"]) {
     const response = await request(route);
     assert.equal(response.status, 308, `${route} trailing slash redirect`);
     assert.equal(new URL(response.headers.get("location"), origin).pathname, route.slice(0, -1), `${route} canonical target`);
   }
-  console.log("PASS locale switching: 27 routes keep equivalent FA/EN/AR path and slug; localized 404 fallback; trailing-slash canonicalization");
+  console.log(`PASS locale switching: ${marketingRoutes.length} routes keep equivalent FA/EN/AR paths; localized 404 fallback; trailing-slash canonicalization`);
   const destinations = new Map();
   for (const [route, html] of documents) {
     for (const match of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
@@ -388,7 +369,7 @@ try {
   assert.match(await explicit.text(), /<html[^>]*lang="en"[^>]*dir="ltr"/);
 
   for (const [locale, message] of [["fa", "صفحه پیدا نشد"], ["en", "Page not found"], ["ar", "الصفحة غير موجودة"]]) {
-    for (const slug of ["missing", "constructor", "analytics/extra"]) {
+    for (const slug of ["missing", "constructor", "graphdesk", "draft-sample"]) {
       const unknown = await request(`/${locale}/work/${slug}`);
       assert.equal(unknown.status, 404);
       const missing = await unknown.text();
@@ -404,7 +385,7 @@ try {
   const spoofed = await request("/en/missing", { headers: { "x-echo-locale": "ar" } });
   assert.equal(spoofed.status, 404);
   assert.match(await spoofed.text(), /<html[^>]*lang="en"[^>]*dir="ltr"/);
-  for (const path of ["/fr", "/fr/work", "/fr/work/analytics", "/en/work/missing", "/fr/services", "/fr/about", "/fr/contact", "/fr/privacy", "/en/privacy/missing", "/en/contact/missing", "/en/services/missing", "/fr/missing", "/design/reference/code.html", "/code.html",
+  for (const path of ["/fr", "/fr/work", "/fr/work/graphdesk", "/en/work/missing", "/fr/services", "/fr/about", "/fr/contact", "/fr/privacy", "/en/privacy/missing", "/en/contact/missing", "/en/services/missing", "/fr/missing", "/design/reference/code.html", "/code.html",
     "/design/reference/original/cvecho.zip", "/design/reference/original/screen.png", "/.env.example", "/package.json"]) {
     const response = await request(path);
     assert.equal(response.status, 404, path);

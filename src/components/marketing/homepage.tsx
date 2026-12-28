@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import { homeContent, processCodes, serviceIds, type HomeContent } from "../../content/home";
-import type { Locale } from "../../i18n/config";
+import { localePath, type Locale } from "../../i18n/config";
 import { getMessages } from "../../i18n/messages";
+import type { PublishedContactChannel, PublishedPortfolioItem } from "../../lib/content/types";
 import { Container } from "../layout/container";
 import { Link } from "../ui/link";
 import { SectionHeading } from "../ui/section-heading";
 import { InquiryForm } from "./inquiry-form";
 import { TechnicalBackdrop } from "./technical-backdrop";
 import { MarketingFooter } from "./marketing-footer";
+import { ContactChannels } from "./contact-channels";
 import { inquiryCopy } from "../../content/inquiry";
-import { ConceptVisual } from "./concept-visual";
 import { SectionRail } from "./section-rail";
 
 const iconPaths = {
@@ -76,13 +77,20 @@ function Services({ t, locale }: { t: HomeContent; locale: Locale }) {
   </HomeSection>;
 }
 
-function Concepts({ t }: { t: HomeContent }) {
-  return <HomeSection id="demos"><Heading id="demos-title" eyebrow={t.conceptsEyebrow} content={t.conceptsHeading} dot />
-    <div className="home-grid three-columns">{t.concepts.map((item) => <article className="home-glass concept-card" key={item.visual} data-work-kind={item.kind}>
-      <div className="concept-card-body"><ConceptVisual item={item} t={t} /><h3>{item.title}</h3><p>{item.description}</p>
-        <ul className="stack-tags" dir="ltr">{item.stack.map((tag) => <li key={tag}>{tag}</li>)}</ul></div>
-      <div className="concept-action"><Link href="#contact" appearance="primary">{t.similar}</Link></div>
-    </article>)}</div>
+function Portfolio({ t, locale, items }: { t: HomeContent; locale: Locale; items: PublishedPortfolioItem[] }) {
+  return <HomeSection id="demos"><Heading id="demos-title" eyebrow={t.portfolioEyebrow} content={t.portfolioHeading} dot />
+    {items.length > 0 ? <>
+      <p className="inquiry-notice portfolio-note">{t.portfolioNote}</p>
+      <div className="home-grid three-columns">{items.map((item) => <article className="home-glass portfolio-card" key={item.id} data-work-kind={item.kind}>
+        <div className="portfolio-card-body">
+          <p className="home-badge">{t.portfolioKindBadge[item.kind]}</p>
+          <h3>{item.title}</h3><p>{item.summary}</p>
+        </div>
+        <div className="work-card-action"><Link href={localePath(locale, `/work/${item.slug}`)} appearance="primary" aria-label={`${t.portfolioCta} — ${item.title}`}>{t.portfolioCta}</Link></div>
+      </article>)}</div>
+    </> : <div className="home-glass portfolio-empty">
+      <h3>{t.portfolioEmpty.title}</h3><p>{t.portfolioEmpty.description}</p>
+    </div>}
   </HomeSection>;
 }
 
@@ -103,7 +111,11 @@ function BenefitsAndProcess({ t, locale }: { t: HomeContent; locale: Locale }) {
   </>;
 }
 
-export function Homepage({ locale }: { locale: Locale }) {
+export function Homepage({ locale, portfolio = [], contacts = [] }: {
+  locale: Locale;
+  portfolio?: PublishedPortfolioItem[];
+  contacts?: PublishedContactChannel[];
+}) {
   const t = homeContent[locale];
   const nav = getMessages(locale).Header;
   const links = [
@@ -117,14 +129,15 @@ export function Homepage({ locale }: { locale: Locale }) {
   return <>
     <main id="main" tabIndex={-1} className="homepage">
       <TechnicalBackdrop />
-      <Hero t={t} /><Services t={t} locale={locale} /><Concepts t={t} /><BenefitsAndProcess t={t} locale={locale} />
+      <Hero t={t} /><Services t={t} locale={locale} /><Portfolio t={t} locale={locale} items={portfolio} /><BenefitsAndProcess t={t} locale={locale} />
       <HomeSection id="contact" surface="solid"><div className="home-glass inquiry-composition">
         <div className="inquiry-copy"><p className="home-badge">{nav.contact}</p><Heading id="contact-title" eyebrow={inquiryCopy[locale].formLabel} content={{ title: t.inquiry.title, description: t.inquiry.description }} />
-          <p className="inquiry-notice">{inquiryCopy[locale].note}</p><p className="contacts-pending">{t.contactsPending}</p></div>
+          <p className="inquiry-notice">{inquiryCopy[locale].note}</p>
+          <ContactChannels channels={contacts} emptyText={t.contactsEmpty} className="contacts-pending" /></div>
         <InquiryForm content={{ fields: t.fields }} locale={locale} copy={inquiryCopy[locale]} />
       </div></HomeSection>
     </main>
     <SectionRail links={links} label={t.navigation} />
-    <MarketingFooter locale={locale} onHome />
+    <MarketingFooter locale={locale} onHome contacts={contacts} />
   </>;
 }

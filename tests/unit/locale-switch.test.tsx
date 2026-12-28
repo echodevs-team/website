@@ -13,7 +13,7 @@ import {
 } from "../../src/i18n/preference";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const routePaths = ["/", "/services", "/work", "/work/analytics", "/work/chat", "/work/booking", "/about", "/contact", "/privacy"];
+const routePaths = ["/", "/services", "/work", "/work/graphdesk", "/about", "/contact", "/privacy"];
 
 let root: Root | undefined;
 function renderHeader(locale: Locale, path: string) {
@@ -56,18 +56,16 @@ describe("equivalent locale switching", () => {
     }
   });
 
-  it("maps each concept slug to the same slug in every locale", () => {
-    for (const slug of ["analytics", "chat", "booking"]) {
-      for (const target of locales) {
-        expect(localeSwitchHref(target, `/work/${slug}`)).toBe(`/${target}/work/${slug}`);
-      }
+  it("maps a published work slug to the same slug in every locale", () => {
+    for (const target of locales) {
+      expect(localeSwitchHref(target, "/work/graphdesk")).toBe(`/${target}/work/graphdesk`);
     }
   });
 });
 
 describe("locale switch safety and preference", () => {
   it("carries only simple in-page fragments", () => {
-    expect(localeSwitchHref("en", "/work/chat", "#contact")).toBe("/en/work/chat#contact");
+    expect(localeSwitchHref("en", "/work/graphdesk", "#contact")).toBe("/en/work/graphdesk#contact");
     expect(localeSwitchHref("ar", "/", "#process")).toBe("/ar#process");
     for (const unsafe of ["", "#", "#1bad", "#a b", "#a?b", "?ref=x", "//example.com", "ok"]) {
       expect(localeSwitchHref("fa", "/about", unsafe)).toBe("/fa/about");

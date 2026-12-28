@@ -9,8 +9,24 @@ import { PrivacyPage } from "../../src/components/marketing/privacy-page";
 import { ServicesPage } from "../../src/components/marketing/services-page";
 import { WorkPage } from "../../src/components/marketing/work-page";
 import { WorkDetailPage } from "../../src/components/marketing/work-detail-page";
-import { getWorkDetail, workSlugs } from "../../src/content/work-details";
 import { locales } from "../../src/i18n/config";
+import type { PublishedPortfolioItem } from "../../src/lib/content/types";
+
+const publishedItem: PublishedPortfolioItem = {
+  id: "00000000-0000-4000-8000-000000000001",
+  slug: "graphdesk",
+  kind: "internal",
+  title: "GraphDesk",
+  summary: "Internal product under active development.",
+  description: "GraphDesk is an internal product under active development.",
+  links: [],
+  images: [{
+    id: "20000000-0000-4000-8000-000000000001",
+    width: 1200,
+    height: 800,
+    alt: "GraphDesk interface preview",
+  }],
+};
 
 describe("ECHO-407 rendered marketing link and illustration inventory", () => {
   for (const locale of locales) {
@@ -18,7 +34,7 @@ describe("ECHO-407 rendered marketing link and illustration inventory", () => {
       ["/", <Homepage key="home" locale={locale} />], ["/about", <AboutPage key="about" locale={locale} />],
       ["/contact", <ContactPage key="contact" locale={locale} />], ["/privacy", <PrivacyPage key="privacy" locale={locale} />],
       ["/services", <ServicesPage key="services" locale={locale} />], ["/work", <WorkPage key="work" locale={locale} />],
-      ...workSlugs.map((slug) => [`/work/${slug}`, <WorkDetailPage key={slug} locale={locale} item={getWorkDetail(locale, slug)!} />] as const),
+      ["/work/graphdesk", <WorkDetailPage key="graphdesk" locale={locale} item={publishedItem} />],
     ] as const;
     for (const [path, page] of pages) it(`${locale}${path}: named links, intentional illustrations and localized privacy`, () => {
       const host = document.createElement("div");

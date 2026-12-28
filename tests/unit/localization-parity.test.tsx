@@ -15,6 +15,7 @@ import { workContent } from "../../src/content/work";
 import { workDetailContent } from "../../src/content/work-details";
 import { direction, localePath, locales } from "../../src/i18n/config";
 import { getMessages } from "../../src/i18n/messages";
+import type { PublishedPortfolioItem } from "../../src/lib/content/types";
 
 type LocalizedRecords = Record<string, unknown>;
 
@@ -65,10 +66,12 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
       (locale) => homeContent[locale].start,
       (locale) => homeContent[locale].examples,
       (locale) => homeContent[locale].request,
-      (locale) => homeContent[locale].similar,
+      (locale) => homeContent[locale].portfolioCta,
+      (locale) => homeContent[locale].portfolioEmpty.title,
       (locale) => homeContent[locale].fields.name,
       (locale) => homeContent[locale].fields.description,
-      (locale) => homeContent[locale].contactsPending,
+      (locale) => homeContent[locale].contactsEmpty,
+      (locale) => homeContent[locale].portfolioKindBadge.internal,
       (locale) => aboutContent[locale].actions.primary,
       (locale) => servicesContent[locale].cta,
       (locale) => workContent[locale].cta,
@@ -88,7 +91,8 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
       [homeContent.ar.start, /^ابدأوا/u],
       [homeContent.ar.examples, /^استكشفوا/u],
       [homeContent.ar.request, /^ناقشوا/u],
-      [homeContent.ar.similar, /^ناقشوا/u],
+      [workContent.ar.cta, /^ناقشوا/u],
+      [contactContent.ar.guidance.channelsAvailableNote, /^استخدموا/u],
       [homeContent.ar.fields.description, /^أخبرونا/u],
       [aboutContent.ar.actions.primary, /^ابدأوا/u],
       [aboutContent.ar.actions.secondary, /^استكشفوا/u],
@@ -109,14 +113,8 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
       [inquiryCopy.ar.note, /لا تعيدوا تحميلها/u],
     ];
     for (const [value, expected] of pluralInstructions) expect(value).toMatch(expected);
-    // Sample product copy inside an illustrative chat is intentionally a single
-    // user's interface message, not site-level guidance to the visitor.
-    const simulatedChat = new Set(homeContent.ar.chat);
     const singularStart = /^(?:ابدأ|استكشف|ناقش|صف|أدخل|راجع|حاول|انتظر|أعد|اكتب|اختر|تواصل|احتفظ|استخدم|أرسل|افتح|أخبرنا|لا تعِد)(?:\s|$)/u;
-    for (const value of contentStrings("ar")) {
-      if (simulatedChat.has(value)) continue;
-      expect(value).not.toMatch(singularStart);
-    }
+    for (const value of contentStrings("ar")) expect(value).not.toMatch(singularStart);
   });
 
   it("keeps service-pillar and SaaS terminology consistent across modules and locales", () => {
@@ -152,7 +150,7 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
   it.each(locales)("isolates Latin technical tokens for bidirectional %s rendering", (locale) => {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(<Homepage locale={locale} />);
-    for (const selector of [".runtime-top", ".stack-tags"]) {
+    for (const selector of [".runtime-top"]) {
       expect(host.querySelector(selector)?.getAttribute("dir"), selector).toBe("ltr");
     }
     const hero = homeContent[locale];
@@ -177,13 +175,27 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
     expect(inquiryCopy.en.contactHint).toContain("+44");
   });
 
-  it.each(locales)("renders only explicitly labeled concept studies in %s work", (locale) => {
+  it.each(locales)("renders only explicitly labeled published records in %s work", (locale) => {
+    const item: PublishedPortfolioItem = {
+      id: "00000000-0000-4000-8000-000000000001",
+      slug: "graphdesk",
+      kind: "internal",
+      title: "GraphDesk",
+      summary: "Internal product under active development.",
+      description: "Internal product under active development.",
+      links: [],
+      images: [],
+    };
+    const empty = document.createElement("div");
+    empty.innerHTML = renderToStaticMarkup(<WorkPage locale={locale} />);
+    expect(empty.querySelectorAll("[data-work-kind]")).toHaveLength(0);
     const host = document.createElement("div");
-    host.innerHTML = renderToStaticMarkup(<WorkPage locale={locale} />);
+    host.innerHTML = renderToStaticMarkup(<WorkPage locale={locale} items={[item]} />);
     const cards = [...host.querySelectorAll("[data-work-kind]")];
-    expect(cards).toHaveLength(3);
-    for (const card of cards) expect(card.getAttribute("data-work-kind")).toBe("concept");
-    expect(host.querySelectorAll('[data-work-kind="client"], [data-work-kind="internal"]')).toHaveLength(0);
+    expect(cards).toHaveLength(1);
+    expect(cards[0].getAttribute("data-work-kind")).toBe("internal");
+    expect(cards[0].querySelector(".home-badge")?.textContent).toBe(workContent[locale].groups.internal.badge);
+    expect(host.querySelector('[data-work-kind="client"]')).toBeNull();
     expect(host.textContent).not.toMatch(/HIPAA|SLA|24\/7|\d+%/);
   });
 
@@ -205,7 +217,7 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
   it("keeps equivalent locale paths and document direction for every locale", () => {
     for (const locale of locales) {
       expect(direction(locale)).toBe(locale === "en" ? "ltr" : "rtl");
-      expect(localePath(locale, "/work/chat")).toBe(`/${locale}/work/chat`);
+      expect(localePath(locale, "/work/graphdesk")).toBe(`/${locale}/work/graphdesk`);
     }
     const layout = readFileSync("src/app/[locale]/layout.tsx", "utf8");
     expect(layout).toContain("lang={locale}");

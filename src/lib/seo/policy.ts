@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { locales } from "../../i18n/config";
-import { workSlugs } from "../../content/work-details";
 import { approvedSiteOrigin, localizedUrl } from "./site";
 
 /**
@@ -14,12 +13,12 @@ import { approvedSiteOrigin, localizedUrl } from "./site";
  */
 export const PREVIEW_ROBOTS = { index: false, follow: false } as const;
 
-/** Every localized marketing route family, including the three concept studies. */
+/** Every static localized marketing route family. Published work detail slugs
+ * are appended from the database only when indexing is enabled. */
 export const MARKETING_PATHS = [
   "/",
   "/services",
   "/work",
-  ...workSlugs.map((slug) => `/work/${slug}`),
   "/about",
   "/contact",
   "/privacy",
@@ -27,6 +26,9 @@ export const MARKETING_PATHS = [
 
 export const PUBLIC_INDEXING_ENABLED =
   approvedSiteOrigin !== null && process.env.ECHO_PUBLIC_INDEXING === "true";
+
+const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const RESERVED_SLUGS = new Set(["constructor", "prototype", "__proto__"]);
 
 export function robotsPolicy(
   origin: string | null = approvedSiteOrigin,
@@ -36,7 +38,7 @@ export function robotsPolicy(
     return { rules: [{ userAgent: "*", disallow: "/" }] };
   }
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] }],
     sitemap: `${origin}/sitemap.xml`,
   };
 }
@@ -44,9 +46,14 @@ export function robotsPolicy(
 export function sitemapEntries(
   origin: string | null = approvedSiteOrigin,
   indexing: boolean = PUBLIC_INDEXING_ENABLED,
+  workSlugs: ReadonlyArray<string> = [],
 ): MetadataRoute.Sitemap {
   if (!origin || !indexing) return [];
-  return MARKETING_PATHS.flatMap((pathname) => {
+  const paths = [
+    ...MARKETING_PATHS,
+    ...workSlugs.filter((slug) => safeSlug.test(slug) && !RESERVED_SLUGS.has(slug)).map((slug) => `/work/${slug}`),
+  ];
+  return paths.flatMap((pathname) => {
     const languages = Object.fromEntries(
       locales.map((locale) => [locale, localizedUrl(origin, locale, pathname)]),
     );

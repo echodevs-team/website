@@ -37,6 +37,16 @@
 .about-cta .home-heading { margin: 0; }
 .about-cta-actions { padding-block-start: 0; }
 .about-cta .inquiry-notice { margin: 0; }
+.about-team-directory { display: grid; gap: 1rem; margin-block-end: 2rem; min-inline-size: 0; }
+.about-team-directory > h3 { font-size: 1.05rem; }
+.about-team-grid { list-style: none; margin: 0; padding: 0; }
+.about-team-grid > li { min-inline-size: 0; }
+.about-member { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; min-inline-size: 0; }
+.about-member-image { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius-card) - .4rem); margin-block-end: .5rem; }
+.about-member h4 { margin: 0; font-size: 1rem; }
+.about-member p { margin: 0; font-size: .825rem; }
+.about-member-link { display: inline-flex; align-items: center; gap: .35rem; min-block-size: var(--target-size); font-size: .8rem; }
+.about-team-empty { margin: 0; font-size: .85rem; }
 @media (min-width: 48rem) {
   .about-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .about-panel, .about-cta { padding: 2rem; }

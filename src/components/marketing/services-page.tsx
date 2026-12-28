@@ -1,13 +1,14 @@
 import { homeContent, serviceIds } from "../../content/home";
 import { servicesContent } from "../../content/services";
 import { localePath, type Locale } from "../../i18n/config";
+import type { PublishedContactChannel } from "../../lib/content/types";
 import { Container } from "../layout/container";
 import { Link } from "../ui/link";
 import { SectionHeading } from "../ui/section-heading";
 import { TechnicalIcon } from "./homepage";
 import { MarketingFooter } from "./marketing-footer";
 
-export function ServicesPage({ locale }: { locale: Locale }) {
+export function ServicesPage({ locale, contacts = [] }: { locale: Locale; contacts?: PublishedContactChannel[] }) {
   const t = servicesContent[locale];
   const home = homeContent[locale];
   const contact = `${localePath(locale)}#contact`;
@@ -49,6 +50,6 @@ export function ServicesPage({ locale }: { locale: Locale }) {
         </section>;
       })}
     </main>
-    <MarketingFooter locale={locale} />
+    <MarketingFooter locale={locale} contacts={contacts} />
   </>;
 }

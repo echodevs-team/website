@@ -1,6 +1,6 @@
 # Echo Devs — Agent-Executable Roadmap
 
-**Version:** 1.9 (launch-first priority update 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
+**Version:** 1.10 (launch-content update and lightweight content admin 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Local content-admin implementation on `integration/v1-staging-candidate` is **PARTIAL/unverified** (Node/npm absent: no lint, typecheck, unit/integration, build, migration, HTTP or browser checks run); ECHO-408 records the evidence and open owner/launch gates. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
 **Source of truth:** `SCOPE.md`. **Operating rules:** `AGENTS.md`.  
 **Progress:** Mark `[x]` only with verified acceptance evidence. Record concise verification in task notes/reports. Agents may create focused local commits for completed, verified changes; they must never push. Git commits are review evidence, not completion requirements.
 
@@ -309,12 +309,13 @@ Original implementation evidence (2026-11-04):
 **Exit gate:** Public routes all render real reviewed content and navigation works.
 
 - [ ] **ECHO-401 [P4]** `/services`: outcome-first description, scope/deliverables/examples of three pillars and nested sub-services. **Accept:** clear what is and isn't offered, CTA per section.
-- [ ] **ECHO-402 [P4]** `/work`: filtering or simple grouped list of real, internal and concept items; default to simplest accessible layout. **Accept:** truthful badges and functional links.
-- [ ] **ECHO-403 [P4]** `/work/[slug]`: case-study template with problem, solution, contribution, stack, visuals, verified result, CTA. **Accept:** absent proof omitted, not invented; 404 for unknown slug.
+- [ ] **ECHO-402 [P4]** `/work`: filtering or simple grouped list of real, internal and concept items; default to simplest accessible layout. **Accept:** truthful badges and functional links. *(Concept category and demo entries superseded by ECHO-408's owner-approved launch-content update; published internal/client records only — acceptance evidence/review still open.)*
+- [ ] **ECHO-403 [P4]** `/work/[slug]`: case-study template with problem, solution, contribution, stack, visuals, verified result, CTA. **Accept:** absent proof omitted, not invented; 404 for unknown slug. *(Concept detail routes superseded by ECHO-408; published DB records only — acceptance/review still open.)*
 - [ ] **ECHO-404 [P4]** `/about`: real team identity, operating principles, roles/public profiles only when approved. **Accept:** no fictional people/credentials.
 - [ ] **ECHO-405 [P4]** `/contact`: clear approved channels, shared real inquiry form, response expectation only if accurate. **Accept:** no nonfunctional handle/address.
 - [ ] **ECHO-406 [P4]** `/privacy`: accurate disclosure about stored fields, purpose, retention, protection, contact rights, vendors/analytics; owner/legal review. **Accept:** mirrors real implemented behavior; mark blocker if policy unapproved.
 - [ ] **ECHO-407 [P4]** Complete link, asset, and content evidence audit including example metrics, screenshots and company names. **Accept:** no false production claims or broken primary links.
+- [ ] **ECHO-408 [P4]** Owner-approved launch-content update and lightweight content admin (A15): replace concept studies with seeded GraphDesk internal product under active development; publish approved email `echodevs.team@gmail.com`; wire Home/Work/About/Contact/footer to trilingual PostgreSQL content; add owner-only `/admin` for portfolio/team/contacts with scrypt auth, hashed sessions, strict cookie, origin/CSRF, DB rate limits, Zod validation, published-only views/roles, WebP PostgreSQL media storage and no inquiry access. **Accept:** all runtime checks/typecheck/lint/build/migration/HTTP/browser/native review/owner facts complete; no default accounts, drafts private, published-only views, inquiry isolation, `INQUIRIES_ENABLED=false`/noindex/empty sitemap defaults preserved. **Status: PARTIAL — implementation only; no Node/DB/browser verification in this VM.**
 
 ### ECHO-401 implementation evidence — 2026-11-08
 
@@ -432,6 +433,73 @@ download, dependency, security/global rendering or marketing-source change.
   Fidelity, broad browser/accessibility/native-copy and ECHO-406 policy/legal gates
   remain open. Exact reproduction, file inventory and evidence: `docs/P4-AUDIT.md`
   desktop capture section. No checkbox closed, release or next task started.
+
+### ECHO-408 implementation evidence — 2026-12-27
+
+**PARTIAL — source implementation only; no runtime verification.** Implemented
+the owner-approved A15 launch-content update and lightweight content admin on
+`integration/v1-staging-candidate`. Runtime lacks `node`, `npm`, `psql`/`docker`
+(only `python3` and `git`), so **no** lint, typecheck, unit/integration suite,
+production build, migration, PostgreSQL integration, HTTP smoke or browser check
+was executed for this slice. Existing recorded QA state is unchanged; no PASS is
+claimed and no owner/legal/native gate is self-approved.
+
+- **Content and public UI:** added additive migration `db/migrations/003_content_admin.sql`
+  (content/media/admin tables, `published_*` security-barrier views, deterministic
+  seeds) and `scripts/provision-content-roles.mjs` (reader/admin `NOLOGIN` groups
+  with no inquiry access; no logins seeded); added isolated content/admin pools
+  (`CONTENT_DATABASE_URL`/`ADMIN_DATABASE_URL`, optional managed TLS modes).
+  Replaced the three concept/demo studies and detail routes with DB-backed
+  published portfolio/team/contact reads (`force-dynamic`, no draft metadata,
+  unknown/draft `/work/[slug]` returns 404, gated empty sitemap). Seeded GraphDesk
+  as an internal product under active development with no invented stack, links,
+  images, metrics or client results; seeded published email
+  `echodevs.team@gmail.com`; About renders published team members or an honest
+  empty directory. Localized FA/EN/AR records and RTL fields; approved visual
+  baseline and CSS logical properties preserved.
+- **Admin:** `/admin` and `/admin/login` (English UI, `noindex, nofollow`, server
+  session guard) plus `/admin/api/**` route handlers for login/logout, portfolio,
+  team, contacts, reorder and media upload/preview. `node:crypto` scrypt password
+  hashing; opaque 32-byte session token stored only as SHA-256; `HttpOnly`,
+  `SameSite=Strict`, `Path=/admin` cookie (Secure on HTTPS), 8h TTL; exact
+  `ADMIN_ORIGIN` origin check, per-session constant-time CSRF token, DB-backed
+  login rate limits (global >30 / account >5 per 15 minutes), Zod input schemas,
+  bounded JSON/body parsing, unpublished/published completeness rules. No seeded
+  admin accounts; `scripts/admin-account.mjs` creates/resets accounts interactively.
+  Media uploads restricted to JPEG/PNG/WebP ≤8 MiB/16 MP, auto-rotated and
+  re-encoded to metadata-stripped WebP ≤4096 px/≤2 MiB, stored as `bytea` in
+  PostgreSQL; `/media/[id]` serves only `published_media` with ETag/304 and safe
+  headers; admin previews require session.
+- **Security boundary:** public repository queries only `published_*` views;
+  content/admin DB groups have no privileges on inquiry tables or
+  `schema_migrations`; inquiry code/flow untouched; public rendering revalidates
+  contact/links/team URLs; `INQUIRIES_ENABLED=false`, preview `noindex, nofollow`
+  and empty sitemap defaults remain. `.env.example` documents blank content/admin
+  vars; `docs/CONTENT-ADMIN.md` records setup/workflow; `SCOPE.md` v1.3.0,
+  `docs/DECISIONS.md` A15 (and A01/D1–D3 notes), `docs/LAUNCH-CONTENT-MATRIX.md`
+  and `docs/parallel/NOW.md` updated.
+- **Deterministic static checks actually run:** `python3 docs/parallel/check-plan.py`
+  → `OK: 40 tasks; unique IDs, dependencies, reverse edges, DAG, estimates and
+  local Markdown links`; `git diff --check` → clean. Added unit tests
+  (`content-public`, `content-validation`, `admin-config`, `admin-security`) and
+  updated existing/unit/integration/HTTP smoke sources for published content, but
+  **they were not executed** here. Source/test review is not execution evidence.
+- **Ownership/limits:** `sharp@0.35.5` added to `package.json` (lockfile updated
+  for that package only) — install/build/typecheck require fresh runtime
+  evidence. Migration 003's local disposable cluster, role provisioning, media
+  bytes and real inquiry isolation were not DB-verified.
+- **Open gates/blockers:** owner facts still missing for real team members
+  (names, roles, bios, images, profile links), GraphDesk details beyond the
+  approved under-development description (stack, screenshots, links, results),
+  optional phone/social/business channels, legal/controller/retention/operator/
+  privacy notices, and native FA/AR + editorial EN copy review. Hosting/provider/
+  region/budget, production origin/DNS/TLS, managed DB TLS/CA/roles, secrets,
+  isolated staging/rollback/monitoring, browser/mobile/accessibility acceptance,
+  legal/privacy approval and the mandatory private-analytics scope decision
+  (`SCOPE.md` §8.4/§12.1, A13) remain open; no push/deploy/merge to main,
+  public intake/indexing or QA record update is claimed. Next step: run the full
+  Node/DB/browser release checks in an equipped worktree/CI before any
+  acceptance, then collect owner facts via `/admin` drafts.
 
 ## P5 — Full trilingual product, not a language toggle mock
 **Goal:** Every required route and transaction is good in Persian, English and Arabic.  
@@ -716,7 +784,7 @@ Owner visual follow-ups confirmed from ECHO-503 are tracked in
 **Goal:** Improve quality and lead conversion using real evidence.
 
 - [ ] **ECHO-801 [P8]** Review errors, lead delivery, spam pressure, mobile completion and search coverage after sufficient actual data exists.
-- [ ] **ECHO-802 [P8]** Replace placeholder concepts with verified case studies, screenshots, client-approved proof.
+- [ ] **ECHO-802 [P8]** Replace placeholder concepts with verified case studies, screenshots, client-approved proof. *(Concept/demo public entries were removed and replaced by owner-managed published records in ECHO-408; verified client case studies, screenshots and approved proof remain open.)*
 - [ ] **ECHO-803 [P8]** Explore service-specific SEO landing pages only for actual demand and sufficient unique content.
 - [ ] **ECHO-804 [P8]** Consider secure inquiry admin workflow/CRM integration, notification providers and further analytics experiments only if operator effort warrants it. The mandatory V1 analytics baseline is H1–H4, not a P8 experiment.
 
@@ -774,12 +842,15 @@ tracking, intake, indexing or deployment.
    or changed, a separate owner product-scope decision must update `SCOPE.md`
    §8.4/§12.1 and A13 before release; otherwise it remains a launch blocker.
 1. **Launch-content implementation:** owner-approved FA/EN/AR content replaces
-   or hides unverified/demo items; concept studies stay labeled concepts only
-   where explicitly approved; fix C1a defects with native review; align
+   or hides unverified/demo items; the 2026-12-27 owner update (A15/ECHO-408)
+   replaces the three concept studies with seeded GraphDesk as an internal
+   product under active development and publishes `echodevs.team@gmail.com`
+   through the owner-managed content admin (implementation PARTIAL/unverified
+   pending Node/DB/browser checks); fix C1a defects with native review; align
    preview/launch notes with actual intake state; complete `ECHO-407`
-   content/claim audit and relevant
-   `ECHO-403`/`ECHO-404`/`ECHO-405` acceptance without redesigning the approved
-   layout. Preserve automated checks and existing manual evidence rules.
+   content/claim audit and relevant `ECHO-402`/`ECHO-403`/`ECHO-404`/`ECHO-405`
+   acceptance without redesigning the approved layout. Preserve automated checks
+   and existing manual evidence rules.
 2. **Staging, inquiry persistence and launch-critical readiness:** after owner
    approvals, execute `E1a`→`E2`, `D2`–`D5`, `E3`/`E4`, `C4`/`C5`,
    `ECHO-603`/`605`/`606`/`607`/`702`/`703`/`705`, and essential
@@ -808,7 +879,7 @@ automated checks and essential safety/functional gates are not waived.
 
 1. **Next Developer batch — faithful homepage:** ECHO-301/302/303 reconstruct hero/technical visual, capability strip, service pillars and concept/work composition; then ECHO-304/305/306 presentation/307 populate benefits/process, baseline header/footer and inquiry region, bounded artwork behavior. These are focused increments within one homepage milestone, not a design-system project. Reuse locale/theme/menu logic; adjust presentation only for fidelity or targeted fixes. No new pages/API/DB in this batch. Use section components, local assets/build-time CSS and typed locale content; retain all three routes and honest concept labels. Preserve inquiry location/proportions, visibly disable submission until P2, and make CTA scroll to that clearly unavailable section. Never copy fake success, contacts, metrics or unsupported claims. Run lint/type/unit/build/HTTP checks, log deviations; browser criteria remain partial. ECHO-109 compares this work, not an alternative preview design.
 2. **Immediately following — real inquiry milestone:** ECHO-201/202/203 (disposable PostgreSQL, migrations/constraints, shared Unicode-aware validation), then ECHO-204/205/206/207 (durable endpoint + canonical localized homepage form, origin/size/abuse/idempotency protection), then ECHO-208/210 (restricted readback, integration/concurrency/failure tests, browser-to-DB evidence when available). These are sequential sub-batches, not permission to skip safeguards. Reuse the form on the later contact page. ECHO-209 stays optional/disabled without an approved inbox. Finish ECHO-306 conversion acceptance here; no fake-success interim.
-3. **Remaining product:** ECHO-401–407 real service/work/about/contact/privacy pages → ECHO-501–506 complete FA/EN/AR content/native review → P6/P7 hardening/release. Basic localization/accessibility/security accompany every feature, not a later retrofit.
+3. **Remaining product:** ECHO-401–408 real service/work/about/contact/privacy pages → ECHO-501–506 complete FA/EN/AR content/native review → P6/P7 hardening/release. Basic localization/accessibility/security accompany every feature, not a later retrofit.
 4. **Parallel evidence, not a stalled implementation queue:** ECHO-003/105/107/108, ECHO-109/308 comparison/keyboard/zoom and staging/hosted acceptance (ECHO-103 hosted CI now verified; ECHO-211 wires the standalone hosted-inquiry test into hosted CI and is verified in run `50587953745`; E1a/E2/D3/D4 remain blocked on owner/Runflare approvals). Existing Fedora browser over localhost-only SSH forwarding is acceptable. No repeated installers/security changes. Keep tasks unchecked until their actual criteria pass; no release with outstanding browser/security/data gates.
 
 No business decision blocks faithful layout implementation: missing publishable facts require omission or explicit concept labeling, not invented content. Usable isolated PostgreSQL tooling is required for DB integration; request approval only if provisioning requires system/host/network changes. D5 blocks operational handoff; D6, verified contacts and hosting approvals block release, not synthetic local development. Significant visual departures require owner approval before implementation.

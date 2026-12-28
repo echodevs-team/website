@@ -2,9 +2,12 @@ import { contactContent } from "../../content/contact";
 import { homeContent } from "../../content/home";
 import { inquiryCopy } from "../../content/inquiry";
 import { localePath, type Locale } from "../../i18n/config";
+import { safeContactLinks } from "../../lib/content/public";
+import type { PublishedContactChannel } from "../../lib/content/types";
 import { Container } from "../layout/container";
 import { Link } from "../ui/link";
 import { SectionHeading } from "../ui/section-heading";
+import { ContactChannels } from "./contact-channels";
 import { InquiryForm } from "./inquiry-form";
 import { MarketingFooter } from "./marketing-footer";
 import { TechnicalIcon } from "./homepage";
@@ -12,11 +15,15 @@ import { TechnicalIcon } from "./homepage";
 const guidanceIcons = ["person", "web", "code", "cloud", "clock"] as const;
 
 /** ECHO-405: Contact reuses the approved composition and the single inquiry
- * form. No direct channel is published until the owner verifies one. */
-export function ContactPage({ locale }: { locale: Locale }) {
+ * form. Direct channels render only from validated published records. */
+export function ContactPage({ locale, contacts = [] }: {
+  locale: Locale;
+  contacts?: PublishedContactChannel[];
+}) {
   const t = contactContent[locale];
   const home = homeContent[locale];
   const servicesPath = localePath(locale, "/services");
+  const hasChannels = safeContactLinks(contacts).length > 0;
   return <>
     <main id="main" tabIndex={-1} className="homepage contact-page">
       <section id="contact-intro" className="home-section contact-intro" aria-labelledby="contact-title">
@@ -52,7 +59,12 @@ export function ContactPage({ locale }: { locale: Locale }) {
               </ul>
               <div className="contact-channels">
                 <h4>{t.guidance.channelsTitle}</h4>
-                <p>{t.guidance.channelsNote}</p>
+                <ContactChannels
+                  channels={contacts}
+                  emptyText={t.guidance.channelsNote}
+                  className="contact-channels-list"
+                />
+                {hasChannels && <p className="contact-channels-note">{t.guidance.channelsAvailableNote}</p>}
               </div>
             </div>
             <div className="home-glass contact-form-panel">
@@ -96,6 +108,6 @@ export function ContactPage({ locale }: { locale: Locale }) {
         </Container>
       </section>
     </main>
-    <MarketingFooter locale={locale} />
+    <MarketingFooter locale={locale} contacts={contacts} />
   </>;
 }

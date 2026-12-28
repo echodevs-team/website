@@ -19,6 +19,10 @@
 .contact-channels { border-block-start: 1px solid var(--color-border); padding-block-start: 1rem; }
 .contact-channels h4 { margin: 0 0 .35rem; font-size: .9rem; }
 .contact-channels p { margin: 0; font-size: .8rem; color: var(--color-muted); }
+.contact-channels .contact-channel-list { border-block-start: 0; padding-block-start: 0; }
+.contact-channels .contact-channel-label { font-size: .75rem; }
+.contact-channels .contact-channel-link { font-size: .85rem; }
+.contact-channels .contact-channels-note { margin-block-start: .75rem; border-inline-start: 3px solid var(--color-action); padding-inline-start: .75rem; }
 .contact-form-panel { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem; }
 .contact-form-note { margin: 0; border-inline-start: 3px solid var(--color-action); padding-inline-start: 1rem; font-size: .825rem; }
 .contact-steps { list-style: none; margin: 0; padding: 0; }

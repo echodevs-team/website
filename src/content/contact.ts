@@ -10,7 +10,7 @@ export type ContactContent = {
   badges: readonly string[];
   guidance: {
     eyebrow: string; title: string; description: string; items: readonly Point[];
-    channelsTitle: string; channelsNote: string;
+    channelsTitle: string; channelsNote: string; channelsAvailableNote: string;
   };
   form: { eyebrow: string; title: string; description: string; note: string; ariaLabel: string };
   next: { eyebrow: string; title: string; description: string; steps: readonly Point[]; note: string };
@@ -37,7 +37,8 @@ const en: ContactContent = {
       { title: "Constraints", description: "A realistic timeline and budget range, hosting requirements and legal or regulatory limits." },
     ],
     channelsTitle: "Direct channels",
-    channelsNote: "No public email address, phone number or social profile is published yet. The project inquiry is the implemented contact path; verified channels will be added when approved.",
+    channelsNote: "No public contact channel is available in this preview. The project inquiry remains the implemented contact path; verified channels appear once published.",
+    channelsAvailableNote: "Use a verified channel below or send the project inquiry with the details of your request.",
   },
   form: {
     eyebrow: "Project inquiry",
@@ -63,7 +64,7 @@ const en: ContactContent = {
     cta: "Open page",
     links: [
       { key: "services", title: "Services and scopes", description: "See the possible project scopes, deliverables and exclusions." },
-      { key: "work", title: "Concept work", description: "Review illustrative interface studies; they are not live client projects." },
+      { key: "work", title: "Published work", description: "Review published internal products and client projects with clear labels." },
       { key: "about", title: "Team and approach", description: "Read how the collective works, reviews decisions and hands projects over." },
     ],
   },
@@ -86,7 +87,8 @@ const fa: ContactContent = {
       { title: "محدودیت‌ها", description: "بازه واقع‌بینانه زمان و بودجه، نیاز میزبانی و محدودیت‌های قانونی یا مقرراتی." },
     ],
     channelsTitle: "کانال‌های مستقیم",
-    channelsNote: "هنوز نشانی ایمیل، شماره تلفن یا صفحه اجتماعی عمومی منتشر نشده است. فرم درخواست پروژه تنها مسیر ارتباطی پیاده‌شده است؛ کانال‌های تأییدشده پس از تأیید اضافه می‌شوند.",
+    channelsNote: "در این پیش‌نمایش هیچ کانال ارتباطی عمومی در دسترس نیست. فرم درخواست پروژه مسیر ارتباطی پیاده‌سازی‌شده است؛ کانال‌های تأییدشده پس از انتشار نمایش داده می‌شوند.",
+    channelsAvailableNote: "از کانال تأییدشدهٔ زیر استفاده کنید یا جزئیات درخواست را در فرم درخواست پروژه بنویسید.",
   },
   form: {
     eyebrow: "درخواست پروژه",
@@ -112,7 +114,7 @@ const fa: ContactContent = {
     cta: "بازکردن صفحه",
     links: [
       { key: "services", title: "خدمات و دامنه‌ها", description: "دامنه‌های ممکن پروژه، خروجی‌ها و موارد خارج از دامنه را ببینید." },
-      { key: "work", title: "طرح‌های مفهومی", description: "مطالعات نمایشی رابط کاربری را ببینید؛ این‌ها پروژه زنده مشتری نیستند." },
+      { key: "work", title: "نمونه‌کارهای منتشرشده", description: "محصولات داخلی و پروژه‌های مشتری منتشرشده را با برچسب روشن ببینید." },
       { key: "about", title: "تیم و رویکرد", description: "بخوانید تیم جمعی چگونه کار می‌کند، تصمیم‌ها را بازبینی می‌کند و پروژه را تحویل می‌دهد." },
     ],
   },
@@ -135,7 +137,8 @@ const ar: ContactContent = {
       { title: "القيود", description: "نطاق زمني وميزانية واقعيان ومتطلبات الاستضافة والحدود القانونية أو التنظيمية." },
     ],
     channelsTitle: "القنوات المباشرة",
-    channelsNote: "لم يُنشر بعد بريد إلكتروني أو رقم هاتف أو ملف اجتماعي عام. نموذج طلب المشروع هو مسار التواصل المنفذ؛ وتُضاف القنوات المتحقق منها بعد الموافقة.",
+    channelsNote: "لا تتوفر قناة تواصل عامة في هذه المعاينة. يبقى نموذج طلب المشروع مسار التواصل المنفذ، وتظهر القنوات المتحقق منها بعد نشرها.",
+    channelsAvailableNote: "استخدموا إحدى القنوات المتحقق منها أدناه أو أرسلوا تفاصيل طلبكم عبر نموذج طلب المشروع.",
   },
   form: {
     eyebrow: "طلب مشروع",
@@ -161,7 +164,7 @@ const ar: ContactContent = {
     cta: "فتح الصفحة",
     links: [
       { key: "services", title: "الخدمات والنطاقات", description: "شاهدوا نطاقات المشاريع المحتملة والمخرجات والحدود." },
-      { key: "work", title: "الأعمال التصورية", description: "راجعوا دراسات واجهات توضيحية؛ وليست مشاريع عملاء حية." },
+      { key: "work", title: "الأعمال المنشورة", description: "راجعوا المنتجات الداخلية ومشاريع العملاء المنشورة بوسوم واضحة." },
       { key: "about", title: "الفريق والنهج", description: "اقرأوا كيف يعمل الفريق الجماعي ويراجع القرارات ويسلم المشاريع." },
     ],
   },

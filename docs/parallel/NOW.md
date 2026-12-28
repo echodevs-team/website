@@ -1,5 +1,28 @@
 # NOW — current execution, not authorization
 
+> **2026-12-27 launch-content update and lightweight content admin (local, unverified):**
+> on `integration/v1-staging-candidate` (starting from `9699917`, changes
+> uncommitted during implementation), the owner-approved launch-content update
+> replaces the three concept/demo studies with GraphDesk as an internal product
+> under active development, publishes the approved public email
+> `echodevs.team@gmail.com`, wires Home/Work/About/Contact/footer to published
+> content records, and adds a lightweight owner-only content admin over
+> PostgreSQL for portfolio/team/contact content and WebP images (no inquiry
+> read/admin access, no default accounts; [`CONTENT-ADMIN.md`](../CONTENT-ADMIN.md),
+> [`DECISIONS.md`](../DECISIONS.md), [`LAUNCH-CONTENT-MATRIX.md`](../LAUNCH-CONTENT-MATRIX.md)).
+> Public reads use separate published-only views/roles; drafts stay out of pages,
+> metadata, sitemap and public media; `INQUIRIES_ENABLED=false`, preview
+> `noindex, nofollow` and empty sitemap defaults are unchanged.
+> **Verification limitation:** this runtime has `python3`/`git` only (no `node`,
+> `npm`, `psql`/`docker`), so lint, typecheck, unit/integration, build, migration,
+> HTTP smoke and browser checks were **not run**; implementation is PARTIAL with
+> fresh checks required. Deterministic source/plan checks are recorded in the
+> session report. Owner facts (team members, GraphDesk details, optional
+> channels), native FA/AR and EN copy review, legal/privacy/retention, hosted
+> TLS/roles, browser/accessibility acceptance and mandatory V1 private analytics
+> remain open/blocked; no lane task, QA record, checkbox, approval, push, deploy
+> or indexing status is changed by this local slice.
+
 > **2026-12-27 launch-first priority addendum:** the owner set launch-first
 > sequencing for the shortest path to a controlled V1 launch: (P0)
 > owner-verified FA/EN/AR launch content (real facts or explicit omission/hiding;

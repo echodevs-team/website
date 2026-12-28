@@ -9,7 +9,10 @@ locale drift.
 Rules:
 
 - Never populate fictional clients, team profiles, metrics, testimonials, contacts,
-  certifications or delivery guarantees. Label concept and preview work explicitly.
+  certifications or delivery guarantees. Static modules here hold interface copy
+  only; published portfolio, team and contact records come from PostgreSQL and
+  are edited through `/admin` (see `docs/CONTENT-ADMIN.md`). Portfolio entries are
+  labeled `internal` or `client`; concept/demo studies are not published.
 - Keep the same qualification and limitation in all three locales; do not let one
   translation imply a stronger promise than the others.
 - Follow `docs/I18N-TERMINOLOGY.md` for service pillars, SaaS/API/AI terms, form

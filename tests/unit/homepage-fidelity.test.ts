@@ -2,28 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const homepage = readFileSync("src/styles/homepage.css", "utf8");
-const tokens = readFileSync("src/styles/tokens.css", "utf8");
-
-function palette(theme: "light" | "dark") {
-  const block = tokens.slice(tokens.indexOf(`[data-theme="${theme}"]`)).split("}")[0];
-  return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6});/g)]
-    .map((match) => [match[1], match[2]]));
-}
-function luminance(hex: string) {
-  const rgb = hex.slice(1).match(/../g)!.map((n) => parseInt(n, 16) / 255)
-    .map((n) => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4);
-  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-}
-function contrast(a: string, b: string) {
-  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
-function mix(a: string, b: string, alpha: number) {
-  return "#" + [1, 3, 5].map((offset) => Math.round(parseInt(a.slice(offset, offset + 2), 16) * alpha + parseInt(b.slice(offset, offset + 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
-}
-function accents(pattern: RegExp) {
-  return Object.fromEntries([...homepage.matchAll(pattern)].map((match) => [match[1], match[2]]));
-}
 
 describe("homepage liquid-glass material", () => {
   it("keeps a solid surface before layering the reference blur", () => {
@@ -46,19 +24,11 @@ describe("homepage liquid-glass material", () => {
   });
 });
 
-describe.each(["light", "dark"] as const)("%s concept accents", (theme) => {
-  const colors = palette(theme);
-  const values = theme === "light"
-    ? accents(/^\.concept-visual\.(analytics|chat|booking) \{ --concept-accent: (#[0-9a-f]{6}); \}$/gm)
-    : accents(/^\[data-theme="dark"\] \.concept-visual\.(analytics|chat|booking) \{ --concept-accent: (#[0-9a-f]{6}); \}$/gm);
-
-  it("keeps every badge and preview status readable on its tinted surface", () => {
-    expect(Object.keys(values).sort()).toEqual(["analytics", "booking", "chat"]);
-    for (const [name, accent] of Object.entries(values)) {
-      expect(contrast(accent, mix(accent, colors.surface, .08)), `${theme}: ${name} badge`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(accent, mix(accent, colors.surface, .1)), `${theme}: ${name} status`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+it("styles the published portfolio cards and empty state with the shared glass surface", () => {
+  expect(homepage).toContain(".portfolio-card {");
+  expect(homepage).toContain(".portfolio-empty {");
+  expect(homepage).toContain(".contact-channel-link {");
+  expect(homepage).not.toMatch(/concept-card|concept-visual|concept-badge|concept-telemetry|sample-bars|sample-chat|sample-booking/);
 });
 
 it("uses the reference hero scale, glass secondary action and direction-neutral text", () => {

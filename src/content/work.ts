@@ -1,54 +1,63 @@
-import { homeContent, type Concept } from "./home";
 import type { Locale } from "../i18n/config";
 
-export const workKinds = ["client", "internal", "concept"] as const;
-// Public presentation order: the available concept studies lead, and categories
-// without approved records keep a compact honest empty state below them.
-export const workDisplayOrder = ["concept", "client", "internal"] as const;
-type WorkCopy = {
-  title: string; description: string; navigation: string; preview: string;
-  proposedStack: string; stackNote: string; cta: string;
-  groups: Record<Concept["kind"], { title: string; description: string; badge: string }>;
+export const workKinds = ["internal", "client"] as const;
+export type WorkKind = (typeof workKinds)[number];
+/** Internal products lead; client work follows once approved entries exist. */
+export const workDisplayOrder = ["internal", "client"] as const;
+
+export type WorkCopy = {
+  title: string;
+  description: string;
+  navigation: string;
+  notice: string;
+  cta: string;
+  details: string;
+  indexTitle: string;
+  groups: Record<WorkKind, { title: string; description: string; badge: string }>;
 };
 
 export const workContent: Record<Locale, WorkCopy> = {
   en: {
-    title: "Work & concepts", description: "Explore interface ideas, with a clear distinction between client work, internal projects and concepts. Only concept studies are available here today.",
-    navigation: "Work categories", preview: "View the static homepage previews", proposedStack: "Possible implementation stack",
-    stackNote: "These are interface studies, not working products. Technology tags describe possible implementation choices, not a verified deployed stack. No live application, source repository or client results are published for these concepts.",
-    cta: "Discuss a similar idea",
+    title: "Work and internal products",
+    description: "Published client projects and internal products from Echo Devs, with a clear label for each entry. Every entry is maintained in the content record and reflects only verified details.",
+    navigation: "Work categories",
+    notice: "Entries below are published from verified records. Each card states whether it is an internal product or client project; no results or capabilities are implied beyond the published description.",
+    cta: "Discuss a similar project",
+    details: "View project details",
+    indexTitle: "Published entries",
     groups: {
-      client: { title: "Client projects", description: "No verified client projects are approved for publication here yet.", badge: "Client project" },
-      internal: { title: "Internal projects", description: "No documented internal projects are approved for publication here yet.", badge: "Internal project" },
-      concept: { title: "Concept studies", description: "Illustrative interface ideas from the homepage. They are not completed client projects or live demos.", badge: "Concept · static preview" },
+      internal: { title: "Internal products", description: "Products designed and built by Echo Devs for its own work. Status and available details are stated in each entry.", badge: "Internal project" },
+      client: { title: "Client projects", description: "Client engagements published with approved scope and descriptions. No client work is listed until an entry is approved and published.", badge: "Client project" },
     },
   },
   fa: {
-    title: "نمونه‌کارها و طرح‌های مفهومی", description: "ایده‌های رابط کاربری را با تفکیک روشن پروژه‌های مشتری، پروژه‌های داخلی و طرح‌های مفهومی ببینید. در حال حاضر فقط طرح‌های مفهومی در این صفحه موجود است.",
-    navigation: "دسته‌بندی نمونه‌کارها", preview: "مشاهده پیش‌نمایش‌های ثابت در صفحه اصلی", proposedStack: "فناوری‌های پیشنهادی برای پیاده‌سازی",
-    stackNote: "این موارد مطالعه رابط کاربری هستند، نه محصول فعال. برچسب‌های فناوری گزینه‌های احتمالی پیاده‌سازی را نشان می‌دهند، نه فناوری تأییدشده یک سامانه مستقر. برای این طرح‌ها برنامه زنده، مخزن کد یا نتایج مشتری منتشر نشده است.",
-    cta: "گفتگو درباره ایده‌ای مشابه",
+    title: "نمونه‌کارها و محصولات داخلی",
+    description: "پروژه‌های مشتری و محصولات داخلی منتشرشدهٔ اکو دوز، همراه با برچسب روشن برای هر مدخل. هر مدخل در سامانهٔ محتوا نگهداری می‌شود و تنها جزئیات تأییدشده را بازتاب می‌دهد.",
+    navigation: "دسته‌بندی نمونه‌کارها",
+    notice: "مدخل‌های زیر از رکوردهای تأییدشده منتشر شده‌اند. هر کارت مشخص می‌کند محصول داخلی است یا پروژه مشتری؛ هیچ نتیجه یا قابلیتی فراتر از توضیح منتشرشده ادعا نمی‌شود.",
+    cta: "گفتگو درباره پروژه مشابه",
+    details: "دیدن جزئیات پروژه",
+    indexTitle: "مدخل‌های منتشرشده",
     groups: {
-      client: { title: "پروژه‌های مشتری", description: "هنوز پروژه مشتری تأییدشده‌ای برای انتشار در این بخش ارائه نشده است.", badge: "پروژه مشتری" },
-      internal: { title: "پروژه‌های داخلی", description: "هنوز پروژه داخلی مستندی برای انتشار در این بخش تأیید نشده است.", badge: "پروژه داخلی" },
-      concept: { title: "طرح‌های مفهومی", description: "ایده‌های نمایشی رابط کاربری از صفحه اصلی؛ نه پروژه تکمیل‌شده مشتری و نه دموی زنده.", badge: "طرح مفهومی · پیش‌نمایش ثابت" },
+      internal: { title: "محصولات داخلی", description: "محصولاتی که اکو دوز برای کار خود طراحی و می‌سازد. وضعیت و جزئیات موجود در هر مدخل ذکر شده است.", badge: "محصول داخلی" },
+      client: { title: "پروژه‌های مشتری", description: "همکاری‌های مشتری که با دامنه و توضیحات تأییدشده منتشر می‌شوند. تا زمان تأیید و انتشار یک مدخل، کار مشتری اینجا فهرست نمی‌شود.", badge: "پروژه مشتری" },
     },
   },
   ar: {
-    title: "الأعمال والتصورات", description: "استكشفوا أفكار واجهات الاستخدام مع تمييز واضح بين مشاريع العملاء والمشاريع الداخلية والتصورات. المتاح هنا حاليًا هو دراسات تصورية فقط.",
-    navigation: "فئات الأعمال", preview: "عرض المعاينات الثابتة في الصفحة الرئيسية", proposedStack: "تقنيات محتملة للتنفيذ",
-    stackNote: "هذه دراسات لواجهات الاستخدام وليست منتجات عاملة. تشير وسوم التقنيات إلى خيارات تنفيذ محتملة، لا إلى تقنيات مؤكدة لنظام منشور. لا ننشر لهذه التصورات تطبيقًا حيًا أو مستودع شيفرة أو نتائج لعملاء.",
-    cta: "ناقشوا فكرة مشابهة",
+    title: "الأعمال والمنتجات الداخلية",
+    description: "مشاريع العملاء والمنتجات الداخلية المنشورة من إيكو ديفز، مع وسم واضح لكل مدخل. يُحفظ كل مدخل في سجل المحتوى ولا يعكس إلا التفاصيل المتحقق منها.",
+    navigation: "فئات الأعمال",
+    notice: "المدخلات أدناه منشورة من سجلات متحقق منها. توضح كل بطاقة ما إذا كانت منتجًا داخليًا أو مشروع عميل، ولا تُدّعى نتائج أو قدرات تتجاوز الوصف المنشور.",
+    cta: "ناقشوا مشروعًا مشابهًا",
+    details: "عرض تفاصيل المشروع",
+    indexTitle: "المدخلات المنشورة",
     groups: {
-      client: { title: "مشاريع العملاء", description: "لا توجد بعد مشاريع عملاء موثقة ومعتمدة للنشر في هذا القسم.", badge: "مشروع عميل" },
-      internal: { title: "المشاريع الداخلية", description: "لا توجد بعد مشاريع داخلية موثقة ومعتمدة للنشر في هذا القسم.", badge: "مشروع داخلي" },
-      concept: { title: "دراسات تصورية", description: "أفكار توضيحية لواجهات الاستخدام من الصفحة الرئيسية؛ ليست مشاريع عملاء مكتملة أو عروضًا حية.", badge: "تصور · معاينة ثابتة" },
+      internal: { title: "المنتجات الداخلية", description: "منتجات تصممها إيكو ديفز وتبنيها لعملها الخاص. تُذكر الحالة والتفاصيل المتاحة في كل مدخل.", badge: "منتج داخلي" },
+      client: { title: "مشاريع العملاء", description: "مشاريع عملاء تُنشر بنطاق موافق عليه ووصف معتمد. لا تُدرج أعمال العملاء قبل اعتماد المدخل ونشره.", badge: "مشروع عميل" },
     },
   },
 };
 
-// Reuse the existing studies, not a second invented portfolio. No client/internal
-// records or proof links are published without verified content and permission.
-export function getWorkItems(locale: Locale) {
-  return homeContent[locale].concepts.map((item) => ({ ...item, id: item.visual }));
+export function workKindBadge(locale: Locale, kind: WorkKind) {
+  return workContent[locale].groups[kind].badge;
 }

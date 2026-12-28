@@ -3,13 +3,20 @@ import { servicesContent } from "../../content/services";
 import { chromeContent } from "../../content/chrome";
 import { localePath, type Locale } from "../../i18n/config";
 import { getMessages } from "../../i18n/messages";
+import type { PublishedContactChannel } from "../../lib/content/types";
 import { BrandMark } from "../layout/brand-mark";
 import { Footer } from "../layout/footer";
 import { Link } from "../ui/link";
+import { ContactChannels } from "./contact-channels";
 
-/** Reference three-column footer. Composition is preserved; unverified availability,
- * contact channels, cloud guarantees and legal ownership are replaced with neutral facts. */
-export function MarketingFooter({ locale, onHome = false }: { locale: Locale; onHome?: boolean }) {
+/** Reference three-column footer. Published contact channels come from the
+ * owner-managed database record; without verified channels the honest fallback
+ * explains that the inquiry form is the available path. */
+export function MarketingFooter({ locale, onHome = false, contacts = [] }: {
+  locale: Locale;
+  onHome?: boolean;
+  contacts?: PublishedContactChannel[];
+}) {
   const t = homeContent[locale];
   const chrome = chromeContent[locale];
   const services = servicesContent[locale];
@@ -34,7 +41,7 @@ export function MarketingFooter({ locale, onHome = false }: { locale: Locale; on
     </nav>
     <div className="footer-contact">
       <h2>{chrome.footer.contactHeading}</h2>
-      <p>{t.contactsPending}</p>
+      <ContactChannels channels={contacts} emptyText={t.contactsEmpty} className="footer-contact-empty" />
       <Link href={localePath(locale, "/contact")} className="footer-contact-link">{t.start}<span aria-hidden="true">↗</span></Link>
     </div>
   </div><div className="footer-bottom">
