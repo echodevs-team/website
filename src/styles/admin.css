@@ -45,8 +45,8 @@
   color: var(--color-action);
   font: var(--weight-medium) .7rem/1.6 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: .08em;
 }
+:lang(en) .admin-eyebrow { letter-spacing: .08em; }
 .admin-muted { margin: 0; color: var(--color-muted); font-size: .85rem; line-height: 1.8; }
 .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .admin-button {

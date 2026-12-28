@@ -117,8 +117,11 @@ class RepositoryAuditTests(unittest.TestCase):
             'vazirmatn-latin-500-normal.woff2', 'vazirmatn-latin-700-normal.woff2',
         })
         self.assertTrue(all(asset['woff2'] for asset in report['fonts'].values()))
+        # The owner-approved launch copy no longer contains direction arrows;
+        # if a future copy change reintroduces uncovered symbols, the report
+        # must list them explicitly rather than failing silently.
         fallbacks = {row['codepoint'] for row in report['content']['uncovered']}
-        self.assertEqual(fallbacks, {'U+2190', 'U+2192'})
+        self.assertEqual(fallbacks, set())
         self.assertGreater(report['checks'], 100)
         self.assertGreater(report['content']['strings'], 100)
 
