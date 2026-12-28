@@ -438,7 +438,8 @@ download, dependency, security/global rendering or marketing-source change.
 
 **PARTIAL — source implementation only; no runtime verification.** Implemented
 the owner-approved A15 launch-content update and lightweight content admin on
-`integration/v1-staging-candidate`. Runtime lacks `node`, `npm`, `psql`/`docker`
+`integration/v1-staging-candidate`, committed locally as `55245bd` (not pushed).
+Runtime lacks `node`, `npm`, `psql`/`docker`
 (only `python3` and `git`), so **no** lint, typecheck, unit/integration suite,
 production build, migration, PostgreSQL integration, HTTP smoke or browser check
 was executed for this slice. Existing recorded QA state is unchanged; no PASS is

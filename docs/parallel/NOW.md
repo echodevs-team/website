@@ -1,8 +1,8 @@
 # NOW — current execution, not authorization
 
 > **2026-12-27 launch-content update and lightweight content admin (local, unverified):**
-> on `integration/v1-staging-candidate` (starting from `9699917`, changes
-> uncommitted during implementation), the owner-approved launch-content update
+> on `integration/v1-staging-candidate` (starting from `9699917`, committed
+> locally as `55245bd`, not pushed), the owner-approved launch-content update
 > replaces the three concept/demo studies with GraphDesk as an internal product
 > under active development, publishes the approved public email
 > `echodevs.team@gmail.com`, wires Home/Work/About/Contact/footer to published
