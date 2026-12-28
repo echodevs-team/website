@@ -58,16 +58,20 @@ Opt-in suites never run implicitly. They are:
 | Suite | Needs | Why opt-in |
 | --- | --- | --- |
 | `browser-rtl`, `browser-locale`, `browser-visual`, `browser-typography` | `xvfb-run`, Python `gi`, `.next/BUILD_ID` | Slow; needs a production build and the WebKitGTK/Xvfb stack. |
+| `browser-content-admin` | `xvfb-run`, Python `gi`, `initdb`, `.next/BUILD_ID` | Installed WebKitGTK/Xvfb, disposable PostgreSQL and an ephemeral loopback production server; synthetic admin-to-public flow only. |
 | `postgres`, `postgres-http`, `postgres-operations` | `node_modules/@embedded-postgres/linux-x64/native/bin/initdb` (`postgres-http` also needs `.next/BUILD_ID`) | Disposable `.local/test-pg-*` cluster only; never points at a supplied, staging or production database. |
+| `postgres-content-admin` | `node_modules/@embedded-postgres/linux-x64/native/bin/initdb`, `.next/BUILD_ID` | Disposable `.local/test-pg-*` cluster and production build; migration/role and admin HTTP coverage only, never a supplied or shared database. |
 
-Current registry (2026-12-26): **40 cases** (28 automated, 12 manual) and
-**24 suites**. This includes the nine non-performance F2a Tier 1 guards
-registered from the accepted `docs/parallel/handoffs/F2a.md` definitions:
-`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
+Current registry (2026-12-28): **43 cases** (31 automated, 12 manual) and
+**26 suites**. This includes the nine non-performance F2a Tier 1 guards
+registered from the accepted `docs/parallel/handoffs/F2a.md` definitions
+(`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
 `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`,
-`PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY` and `ANALYTICS-001`. The tenth
-proposed case, `PERF-BUNDLE-BUDGET`, remains **unregistered** pending the owner's
-budget decision; recommended ceilings and the exact proposed suite/case are in
+`PG-INQUIRY-HTTP-E2E`, `PG-OPERATIONS-RECOVERY`, `ANALYTICS-001`) and the three
+ECHO-408 automated cases added 2026-12-28 (`PG-CONTENT-MIGRATION-ROLES`,
+`PG-CONTENT-ADMIN-HTTP`, `BROWSER-CONTENT-ADMIN`). The tenth proposed case,
+`PERF-BUNDLE-BUDGET`, remains **unregistered** pending the owner's budget
+decision; recommended ceilings and the exact proposed suite/case are in
 [`docs/QA-PERF-BUDGET-PROPOSAL.md`](QA-PERF-BUDGET-PROPOSAL.md).
 
 Clean-tree revalidation (2026-12-27): the 20 non-opt-in automated cases were

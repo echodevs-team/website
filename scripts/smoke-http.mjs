@@ -205,7 +205,8 @@ try {
     assert.ok(!/concept-card|concept-badge|concept-visual|concept-telemetry|SaaS_PREVIEW|RAG_BOT_PREVIEW|HEALTH_BOOKING_PREVIEW/.test(work), "No removed concept classes render");
     for (const slug of ["analytics", "chat", "booking"]) assert.ok(!work.includes(`/work/${slug}"`), `Removed concept slug ${slug} is not linked`);
     for (const target of ["fa", "en", "ar"]) assert.ok(work.includes(`href="/${target}/work"`));
-    for (const id of ["contact", "demos"]) assert.ok(work.includes(`href="/${locale}#${id}"`));
+    for (const path of ["contact", "about"]) assert.ok(work.includes(`href="/${locale}/${path}"`), `${locale} work page links to ${path}`);
+    assert.ok(!work.includes(`href="/${locale}#demos"`), "Removed concept preview link is absent");
     assert.ok(!work.includes(`<form`));
     // With no CONTENT_DATABASE_URL, even a valid slug has no published record.
     for (const slug of ["graphdesk", "missing"]) {

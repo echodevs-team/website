@@ -209,6 +209,32 @@
         "node_modules/@embedded-postgres/linux-x64/native/bin/initdb"
       ],
       "note": "Disposable embedded PostgreSQL; migration, capability, snapshot/restore, erasure and cleanup tooling only. No build or browser."
+    },
+    "postgres-content-admin": {
+      "command": "npm run test:content-admin",
+      "timeoutMs": 1800000,
+      "optIn": true,
+      "requiresPath": [
+        "node_modules/@embedded-postgres/linux-x64/native/bin/initdb",
+        ".next/BUILD_ID"
+      ],
+      "note": "Disposable embedded PostgreSQL created under .local/test-pg-* and removed afterwards; migration/role checks plus production HTTP admin and inquiry-isolation tests. Never points at a supplied or shared database."
+    },
+    "browser-content-admin": {
+      "command": "npm run rehearse:content-admin",
+      "timeoutMs": 1200000,
+      "optIn": true,
+      "requiresCommand": [
+        "xvfb-run"
+      ],
+      "requiresModule": [
+        "gi"
+      ],
+      "requiresPath": [
+        "node_modules/@embedded-postgres/linux-x64/native/bin/initdb",
+        ".next/BUILD_ID"
+      ],
+      "note": "Installed WebKitGTK/Xvfb plus disposable embedded PostgreSQL and an ephemeral loopback production server; synthetic admin-to-public flow, log privacy and cluster cleanup. Never installs a browser or uses an external origin."
     }
   },
   "tests": [
@@ -1340,6 +1366,94 @@
         "public/**",
         "package.json",
         "scripts/audit-documents.ts"
+      ]
+    },
+    {
+      "id": "PG-CONTENT-MIGRATION-ROLES",
+      "title": "Additive content migration and least-privilege reader/admin/app role separation",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-content-admin",
+      "milestones": [
+        "ECHO-408"
+      ],
+      "expected": "Against a disposable database upgraded from a populated inquiry-only schema: migration 003 preserves inquiry, replay and rate-limit rows; repeated migrate and verify are idempotent; echo_content_reader can SELECT only the five published views; echo_content_admin performs CRUD on content/admin tables without reading inquiry tables or leaking drafts through published views; echo_app remains insert/update-only for inquiry tables and cannot read content/admin tables; capability groups are NOLOGIN with no unintended memberships.",
+      "evidence": "Vitest summary, database log privacy check and command log in qa/.out/logs.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        "db/**",
+        "tests/integration/content-migration-roles.test.ts",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "scripts/provision-content-roles.mjs",
+        "scripts/provision-inquiry-roles.mjs",
+        "scripts/test-content-admin.mjs",
+        "package.json"
+      ]
+    },
+    {
+      "id": "PG-CONTENT-ADMIN-HTTP",
+      "title": "Content admin auth, publication workflow, media and inquiry isolation over production HTTP",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-content-admin",
+      "milestones": [
+        "ECHO-408"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Against a disposable database and the production build: approved seeded content and email are visible while concepts are unreachable and preview noindex/empty sitemap hold; anonymous admin access is denied; invalid login and per-account/global rate limits are enforced; sessions are revoked on logout, expiry and disable; mutating APIs require exact Origin and per-session CSRF and reject invalid bodies; portfolio, team and contact CRUD, localized validation, reorder, publish, unpublish and delete keep drafts out of public HTML/API/metadata/sitemap; uploads validate type/limits, re-encode to metadata-stripped WebP and serve only while attached to published records with correct headers; inquiry submission still works while public readback and content roles stay isolated.",
+      "evidence": "Vitest summary, database log privacy check and command log in qa/.out/logs.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "db/**",
+        "tests/integration/**",
+        "scripts/test-content-admin.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "scripts/admin-account.mjs",
+        "scripts/provision-content-roles.mjs",
+        "scripts/provision-inquiry-roles.mjs",
+        "package.json",
+        "next.config.ts"
+      ]
+    },
+    {
+      "id": "BROWSER-CONTENT-ADMIN",
+      "title": "WebKitGTK owner admin-to-public content flow on disposable PostgreSQL",
+      "category": "browser",
+      "type": "automated",
+      "suite": "browser-content-admin",
+      "milestones": [
+        "ECHO-408"
+      ],
+      "locales": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "expected": "Installed WebKitGTK/Xvfb against an ephemeral loopback production server and disposable PostgreSQL: synthetic owner signs in through /admin/login, creates and edits a draft portfolio item without public leakage, publishes it, sees updated FA/EN/AR public pages, signs out with session revocation, persisted fields match, and server/database logs contain no synthetic credentials or content; disposable cluster is removed. Not a substitute for cross-engine, mobile, keyboard, native-language or accessibility acceptance.",
+      "evidence": "Command log in qa/.out/logs; disposable database is removed after the run.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/**",
+        "db/**",
+        "tests/integration/**",
+        "scripts/content-admin-browser-rehearsal.py",
+        "scripts/rehearse-content-admin-browser.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "scripts/admin-account.mjs",
+        "scripts/provision-content-roles.mjs",
+        "package.json",
+        "next.config.ts"
       ]
     }
   ]

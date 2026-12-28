@@ -109,7 +109,9 @@ describe("ECHO-506 robots and sitemap policy", () => {
   });
 
   it("ships preview-safe robots and sitemap routes", () => {
-    expect(readFileSync("src/app/robots.ts", "utf8")).toContain("robotsPolicy()");
+    const robots = readFileSync("src/app/robots.ts", "utf8");
+    expect(robots).toContain("robotsPolicy()");
+    expect(robots).toContain("export const dynamic = \"force-dynamic\"");
     const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
     expect(sitemap).toContain("sitemapEntries(approvedSiteOrigin, PUBLIC_INDEXING_ENABLED, slugs)");
     expect(sitemap).toContain("if (!approvedSiteOrigin || !PUBLIC_INDEXING_ENABLED) return []");

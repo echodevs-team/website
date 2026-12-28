@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import type { Metadata as SharpMetadata, OutputInfo as SharpOutputInfo } from "sharp";
 import { getAdminPool } from "../db/client";
 import type { AdminMediaAsset, LocalizedString } from "./types";
 
@@ -24,7 +25,7 @@ export type ProcessedMedia = {
 export async function processImageUpload(input: Buffer, alt: Partial<LocalizedString> = {}): Promise<ProcessedMedia & { alt: LocalizedString }> {
   if (!Buffer.isBuffer(input) || input.length === 0) throw new MediaValidationError("Image file is empty");
   if (input.length > MAX_UPLOAD_BYTES) throw new MediaValidationError("Image file is too large");
-  let metadata: sharp.Metadata;
+  let metadata: SharpMetadata;
   try {
     metadata = await sharp(input, { limitInputPixels: MAX_IMAGE_PIXELS, failOn: "error", sequentialRead: true }).metadata();
   } catch {
@@ -37,7 +38,7 @@ export async function processImageUpload(input: Buffer, alt: Partial<LocalizedSt
     || metadata.width * metadata.height > MAX_IMAGE_PIXELS) {
     throw new MediaValidationError("Image dimensions exceed the allowed limit");
   }
-  let output: { data: Buffer; info: sharp.OutputInfo } | undefined;
+  let output: { data: Buffer; info: SharpOutputInfo } | undefined;
   for (const quality of [82, 72, 62]) {
     try {
       const candidate = await sharp(input, { limitInputPixels: MAX_IMAGE_PIXELS, failOn: "error", sequentialRead: true })

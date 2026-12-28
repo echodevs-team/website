@@ -1,8 +1,8 @@
 # NOW — current execution, not authorization
 
-> **2026-12-27 launch-content update and lightweight content admin (local, unverified):**
+> **2026-12-27 launch-content update and lightweight content admin (local; runtime-validated 2026-12-28):**
 > on `integration/v1-staging-candidate` (starting from `9699917`, committed
-> locally as `55245bd`, not pushed), the owner-approved launch-content update
+> locally as `55245bd` and `964cc4f`, not pushed), the owner-approved launch-content update
 > replaces the three concept/demo studies with GraphDesk as an internal product
 > under active development, publishes the approved public email
 > `echodevs.team@gmail.com`, wires Home/Work/About/Contact/footer to published
@@ -13,15 +13,31 @@
 > Public reads use separate published-only views/roles; drafts stay out of pages,
 > metadata, sitemap and public media; `INQUIRIES_ENABLED=false`, preview
 > `noindex, nofollow` and empty sitemap defaults are unchanged.
-> **Verification limitation:** this runtime has `python3`/`git` only (no `node`,
-> `npm`, `psql`/`docker`), so lint, typecheck, unit/integration, build, migration,
-> HTTP smoke and browser checks were **not run**; implementation is PARTIAL with
-> fresh checks required. Deterministic source/plan checks are recorded in the
-> session report. Owner facts (team members, GraphDesk details, optional
-> channels), native FA/AR and EN copy review, legal/privacy/retention, hosted
-> TLS/roles, browser/accessibility acceptance and mandatory V1 private analytics
-> remain open/blocked; no lane task, QA record, checkbox, approval, push, deploy
-> or indexing status is changed by this local slice.
+> **Initial verification limitation (2026-12-27, superseded below):** the
+> earlier source-only session had no `node`/`npm` toolchain, so runtime checks
+> were not run; implementation was PARTIAL pending fresh checks.
+> **Runtime validation addendum (2026-12-28, local loopback/disposable only):**
+> with Node v24.22.1/npm 11.19.1 and installed WebKitGTK/Xvfb, `npm run lint`,
+> `npm run typecheck`, `npm test` (45 files / 498 tests), `npm run build`,
+> `npm run test:http` (18 localized documents / 62 unique destinations plus
+> localized 404 and robots/sitemap checks), `npm run test:content-admin`
+> (2 files / 14 tests: migration 003 from inquiry-only schema, role separation,
+> admin auth/CSRF/rate-limit/CRUD/media/draft privacy/inquiry isolation; database
+> log privacy), `npm run test:inquiries -- --http` (45 passed / 9 skipped tests;
+> log privacy), `npm run test:operations` (14 tests; log privacy) and
+> `npm run rehearse:content-admin` (WebKitGTK/Xvfb login -> draft privacy -> edit
+> -> publish -> FA/EN/AR public pages -> sign out; persistence, session
+> revocation, HTTP/DB log privacy and cluster removal) all **passed**. Runtime
+> fixes covered the proxy work-slug/invalid-locale 404 preflight, dynamic
+> `robots.ts`, `sharp` type imports, admin login refresh and a stale `/work`
+> smoke assertion. QA registry adds `postgres-content-admin` and
+> `browser-content-admin` suites/cases; clean-tree results, when recorded, are
+> in `qa/results/automated.jsonl`. ECHO-408 remains **PARTIAL**: owner facts
+> (team members, GraphDesk details, optional channels), native FA/AR and
+> editorial EN copy review, legal/privacy/retention, hosted/managed-TLS role
+> provisioning, browser/mobile/accessibility acceptance and mandatory V1 private
+> analytics remain open/blocked; no push, deploy, main merge, public intake,
+> indexing or analytics change occurred.
 
 > **2026-12-27 launch-first priority addendum:** the owner set launch-first
 > sequencing for the shortest path to a controlled V1 launch: (P0)

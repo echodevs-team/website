@@ -1,6 +1,6 @@
 # Echo Devs — Agent-Executable Roadmap
 
-**Version:** 1.10 (launch-content update and lightweight content admin 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Local content-admin implementation on `integration/v1-staging-candidate` is **PARTIAL/unverified** (Node/npm absent: no lint, typecheck, unit/integration, build, migration, HTTP or browser checks run); ECHO-408 records the evidence and open owner/launch gates. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
+**Version:** 1.10 (launch-content update and lightweight content admin 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Local content-admin implementation on `integration/v1-staging-candidate` is **PARTIAL — locally runtime-validated** (2026-12-28: lint, typecheck, 45 unit files/498 tests, production build, HTTP smoke, disposable PostgreSQL migration/roles/admin HTTP, inquiry/operations regressions and WebKitGTK/Xvfb admin-to-public rehearsal passed; hosted/TLS/role provisioning, owner facts, native review and launch gates remain open); ECHO-408 records the evidence and open owner/launch gates. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
 **Source of truth:** `SCOPE.md`. **Operating rules:** `AGENTS.md`.  
 **Progress:** Mark `[x]` only with verified acceptance evidence. Record concise verification in task notes/reports. Agents may create focused local commits for completed, verified changes; they must never push. Git commits are review evidence, not completion requirements.
 
@@ -315,7 +315,7 @@ Original implementation evidence (2026-11-04):
 - [ ] **ECHO-405 [P4]** `/contact`: clear approved channels, shared real inquiry form, response expectation only if accurate. **Accept:** no nonfunctional handle/address.
 - [ ] **ECHO-406 [P4]** `/privacy`: accurate disclosure about stored fields, purpose, retention, protection, contact rights, vendors/analytics; owner/legal review. **Accept:** mirrors real implemented behavior; mark blocker if policy unapproved.
 - [ ] **ECHO-407 [P4]** Complete link, asset, and content evidence audit including example metrics, screenshots and company names. **Accept:** no false production claims or broken primary links.
-- [ ] **ECHO-408 [P4]** Owner-approved launch-content update and lightweight content admin (A15): replace concept studies with seeded GraphDesk internal product under active development; publish approved email `echodevs.team@gmail.com`; wire Home/Work/About/Contact/footer to trilingual PostgreSQL content; add owner-only `/admin` for portfolio/team/contacts with scrypt auth, hashed sessions, strict cookie, origin/CSRF, DB rate limits, Zod validation, published-only views/roles, WebP PostgreSQL media storage and no inquiry access. **Accept:** all runtime checks/typecheck/lint/build/migration/HTTP/browser/native review/owner facts complete; no default accounts, drafts private, published-only views, inquiry isolation, `INQUIRIES_ENABLED=false`/noindex/empty sitemap defaults preserved. **Status: PARTIAL — implementation only; no Node/DB/browser verification in this VM.**
+- [ ] **ECHO-408 [P4]** Owner-approved launch-content update and lightweight content admin (A15): replace concept studies with seeded GraphDesk internal product under active development; publish approved email `echodevs.team@gmail.com`; wire Home/Work/About/Contact/footer to trilingual PostgreSQL content; add owner-only `/admin` for portfolio/team/contacts with scrypt auth, hashed sessions, strict cookie, origin/CSRF, DB rate limits, Zod validation, published-only views/roles, WebP PostgreSQL media storage and no inquiry access. **Accept:** all runtime checks/typecheck/lint/build/migration/HTTP/browser/native review/owner facts complete; no default accounts, drafts private, published-only views, inquiry isolation, `INQUIRIES_ENABLED=false`/noindex/empty sitemap defaults preserved. **Status: PARTIAL — implementation and local disposable runtime validation complete; hosted/managed-TLS provisioning, owner facts, native/editorial copy, legal/privacy and browser/mobile/accessibility acceptance remain open.**
 
 ### ECHO-401 implementation evidence — 2026-11-08
 
@@ -434,16 +434,15 @@ download, dependency, security/global rendering or marketing-source change.
   remain open. Exact reproduction, file inventory and evidence: `docs/P4-AUDIT.md`
   desktop capture section. No checkbox closed, release or next task started.
 
-### ECHO-408 implementation evidence — 2026-12-27
+### ECHO-408 implementation evidence — 2026-12-27; runtime validation 2026-12-28
 
-**PARTIAL — source implementation only; no runtime verification.** Implemented
-the owner-approved A15 launch-content update and lightweight content admin on
-`integration/v1-staging-candidate`, committed locally as `55245bd` (not pushed).
-Runtime lacks `node`, `npm`, `psql`/`docker`
-(only `python3` and `git`), so **no** lint, typecheck, unit/integration suite,
-production build, migration, PostgreSQL integration, HTTP smoke or browser check
-was executed for this slice. Existing recorded QA state is unchanged; no PASS is
-claimed and no owner/legal/native gate is self-approved.
+**PARTIAL — local implementation and disposable runtime validation passed;
+hosted and owner/legal/native acceptance remain open.** Implemented the
+owner-approved A15 launch-content update and lightweight content admin on
+`integration/v1-staging-candidate`, committed locally as `55245bd` and
+`964cc4f` (not pushed). The 2026-12-28 validation follow-up (runtime fixes,
+migration/role/admin HTTP tests, browser rehearsal, docs and QA records) is
+local-only and not pushed or merged.
 
 - **Content and public UI:** added additive migration `db/migrations/003_content_admin.sql`
   (content/media/admin tables, `published_*` security-barrier views, deterministic
@@ -479,16 +478,46 @@ claimed and no owner/legal/native gate is self-approved.
   vars; `docs/CONTENT-ADMIN.md` records setup/workflow; `SCOPE.md` v1.3.0,
   `docs/DECISIONS.md` A15 (and A01/D1–D3 notes), `docs/LAUNCH-CONTENT-MATRIX.md`
   and `docs/parallel/NOW.md` updated.
-- **Deterministic static checks actually run:** `python3 docs/parallel/check-plan.py`
-  → `OK: 40 tasks; unique IDs, dependencies, reverse edges, DAG, estimates and
-  local Markdown links`; `git diff --check` → clean. Added unit tests
-  (`content-public`, `content-validation`, `admin-config`, `admin-security`) and
-  updated existing/unit/integration/HTTP smoke sources for published content, but
-  **they were not executed** here. Source/test review is not execution evidence.
-- **Ownership/limits:** `sharp@0.35.5` added to `package.json` (lockfile updated
-  for that package only) — install/build/typecheck require fresh runtime
-  evidence. Migration 003's local disposable cluster, role provisioning, media
-  bytes and real inquiry isolation were not DB-verified.
+- **Runtime validation actually executed (2026-12-28, Node v24.22.1 / npm
+  11.19.1, loopback only):**
+  - `npm run lint` and `npm run typecheck` → PASS; `npm test` → 45 files / 498
+    tests PASS; `npm run build` → PASS.
+  - `npm run test:http` → PASS: 18 localized documents, 62 unique destinations,
+    localized/unknown-locale 404 fallback, trailing-slash canonicalization,
+    preview robots/sitemap behavior and no preview origin/canonical/hreflang leaks.
+  - `npm run test:content-admin` → 2 files / 14 tests PASS plus database log
+    privacy PASS. Migration 003 upgraded a populated inquiry-only database
+    without losing inquiries/replays/limits; `echo_content_reader` sees only the
+    five published views; `echo_content_admin` CRUDs content/admin tables without
+    draft leakage or inquiry access; `echo_app` stays inquiry insert/update-only.
+    Production HTTP tests covered anonymous denial, invalid login, expired/
+    logged-out/disabled sessions, exact `Origin`/per-session CSRF, account/global
+    rate limits, portfolio/team/contact CRUD/reorder/publish/unpublish/delete,
+    FA/EN/AR validation, draft/private exclusion from public HTML/API/metadata/
+    sitemap, media upload/re-encode/WebP/public-only serving, approved email,
+    removed-concept routes, and isolated inquiry submission/readback refusal.
+  - `npm run test:inquiries -- --http` → 5 passed + 1 skipped files (45 passed /
+    9 skipped tests) and `npm run test:operations` → 14 tests PASS, both with
+    database log privacy PASS.
+  - `npm run rehearse:content-admin` → PASS using installed WebKitGTK/Xvfb
+    against an ephemeral production server and disposable PostgreSQL: synthetic
+    login → draft privacy → edit → publish → FA/EN/AR public pages → sign out;
+    persisted fields, session revocation, HTTP/database log privacy and
+    disposable cluster removal all passed. Synthetic data removed; no external
+    origin or real credentials used.
+- **Runtime defects fixed during validation:** Next.js streaming `notFound()`
+  emitted a bare error shell for unknown/draft dynamic work slugs, so
+  `src/proxy.ts` + `src/lib/content/work-route.ts` now preflight published slugs
+  and invalid-locale localized marketing paths to the unmatched localized 404
+  document (true HTTP 404, single `noindex`, preserved locale); `src/app/robots.ts`
+  made dynamic so runtime `ECHO_PUBLIC_INDEXING`/`ECHO_SITE_ORIGIN` are honored;
+  corrected `sharp` type imports, admin login navigation refresh, a stale `/work`
+  smoke assertion and a role-script comment that tripped the source guard. Added
+  unit/HTTP/migration/admin/browser coverage and QA registry definitions for the
+  new suites; no owner/legal/native gate or QA manual record was self-approved.
+- **Ownership/limits:** `sharp@0.35.5` is in `package.json`/lockfile; local
+  typecheck, media processing and production build passed. Hosted/managed-TLS
+  database provisioning, clean CI install and deployment remain unverified.
 - **Open gates/blockers:** owner facts still missing for real team members
   (names, roles, bios, images, profile links), GraphDesk details beyond the
   approved under-development description (stack, screenshots, links, results),
@@ -498,9 +527,10 @@ claimed and no owner/legal/native gate is self-approved.
   isolated staging/rollback/monitoring, browser/mobile/accessibility acceptance,
   legal/privacy approval and the mandatory private-analytics scope decision
   (`SCOPE.md` §8.4/§12.1, A13) remain open; no push/deploy/merge to main,
-  public intake/indexing or QA record update is claimed. Next step: run the full
-  Node/DB/browser release checks in an equipped worktree/CI before any
-  acceptance, then collect owner facts via `/admin` drafts.
+  public intake or indexing is claimed. Local disposable validation is not
+  release acceptance. Next step: owner review of `/admin` workflow and supplied
+  facts, then clean CI/hosted staging/TLS/role provisioning validation before any
+  launch approval.
 
 ## P5 — Full trilingual product, not a language toggle mock
 **Goal:** Every required route and transaction is good in Persian, English and Arabic.  

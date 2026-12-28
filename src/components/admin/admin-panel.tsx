@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type {
   AdminContactChannel, AdminPortfolioItem, AdminTeamMember, ContactInput, ContactKind,
   LocalizedString, PortfolioInput, PortfolioKind, PortfolioLink, TeamInput,
@@ -11,8 +12,6 @@ const localeOrder = ["fa", "en", "ar"] as const;
 const localeLabel: Record<(typeof localeOrder)[number], string> = {
   fa: "Persian (FA)", en: "English (EN)", ar: "Arabic (AR)",
 };
-type LocaleKey = (typeof localeOrder)[number];
-
 const emptyLocalized = (): LocalizedString => ({ fa: "", en: "", ar: "" });
 const emptyPortfolio = (): PortfolioInput => ({
   status: "draft", slug: "", kind: "internal", title: emptyLocalized(),
@@ -300,6 +299,7 @@ export function AdminPanel({ email, csrfToken, initialTeam, initialPortfolio, in
   email: string; csrfToken: string;
   initialTeam: AdminTeamMember[]; initialPortfolio: AdminPortfolioItem[]; initialContacts: AdminContactChannel[];
 }) {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("portfolio");
   const [team, setTeam] = useState(initialTeam);
   const [portfolio, setPortfolio] = useState(initialPortfolio);
@@ -407,7 +407,8 @@ export function AdminPanel({ email, csrfToken, initialTeam, initialPortfolio, in
     setBusy(true); setNotice(null);
     try {
       await mutate("/admin/api/logout", { method: "POST" });
-      window.location.assign("/admin/login");
+      router.replace("/admin/login");
+      router.refresh();
     } catch (error) {
       setNotice({ tone: "error", message: errorText(error) });
       setBusy(false);

@@ -35,15 +35,21 @@ conflict:
   and CSRF checks, DB login rate limits, validated inputs, WebP re-encoding and
   PostgreSQL image storage, published-only views/roles and no inquiry access.
   Operator workflow and security notes: [`docs/CONTENT-ADMIN.md`](CONTENT-ADMIN.md).
-- **Still open / unchanged:** runtime checks (lint, typecheck, unit/integration,
-  build, migration, HTTP smoke) could not run in this environment (Node/npm
-  absent); owner facts for team members, GraphDesk details and optional channels
-  are still needed; native FA/AR and editorial EN review of the new copy remains
-  open; legal/privacy/retention, hosting/TLS, browser/mobile/accessibility
-  acceptance, managed role provisioning and the mandatory private-analytics
-  decision remain open. `INQUIRIES_ENABLED=false`, preview `noindex, nofollow`
-  and empty sitemap defaults are preserved; no QA PASS, owner/legal approval or
-  deployment is recorded or implied.
+- **Local runtime validation (2026-12-28):** the slice passed lint, typecheck,
+  unit tests (45 files / 498 tests), production build, HTTP smoke, disposable
+  PostgreSQL migration/role/admin HTTP tests (2 files / 14 tests) and a
+  WebKitGTK/Xvfb admin-to-public rehearsal with synthetic data only. The later
+  `src/proxy.ts` 404 preflight and dynamic `robots.ts` runtime behavior were
+  included in that validation. Existing inquiry HTTP and operations suites also
+  passed against disposable databases. Full detail is in `ROADMAP.md` ECHO-408.
+- **Still open / unchanged:** owner facts for team members, GraphDesk details
+  and optional channels are still needed; native FA/AR and editorial EN review
+  of the new copy remains open; legal/privacy/retention, hosting/TLS,
+  browser/mobile/accessibility acceptance, managed/hosted role provisioning and
+  TLS evidence and the mandatory private-analytics decision remain open.
+  `INQUIRIES_ENABLED=false`, preview `noindex, nofollow` and empty sitemap
+  defaults are preserved; no owner/legal approval, deployment or release
+  acceptance is recorded or implied.
 
 ## 1. Priority order
 
@@ -211,3 +217,9 @@ Each step has a gate; later steps are not authorized by this plan alone. Existin
 - `python3 -m json.tool qa/registry.json`: static JSON check only; `npm run qa:validate` could not run because Node/npm are unavailable in this environment, so registry revalidation remains an open check.
 - `git diff --check`: see session report.
 - No QA result was appended or modified by this docs-only change.
+- **2026-12-28 follow-up:** Node v24.22.1/npm 11.19.1 and the installed
+  disposable PostgreSQL/WebKitGTK stack were available in the local
+  `echodevs-integration` worktree; runtime validation ran and is recorded under
+  ECHO-408 in `ROADMAP.md` and `docs/CONTENT-ADMIN.md`. Registry/suite updates
+  and clean-tree records, when recorded, are authoritative in `qa/registry.json`
+  and `qa/results/` rather than this audit snapshot.

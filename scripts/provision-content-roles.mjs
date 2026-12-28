@@ -2,7 +2,7 @@ import pg from "pg";
 import { fileURLToPath } from "node:url";
 
 // Capability groups for the content-management boundary. These roles are
-// NOLOGIN groups; grant membership only to dedicated logins. Neither group has
+// NOLOGIN groups; assign membership only to dedicated logins. Neither group has
 // any privilege on inquiry tables, submission metadata or schema_migrations.
 export const contentReaderViews = [
   "published_portfolio",

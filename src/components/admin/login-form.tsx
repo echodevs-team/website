@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +26,8 @@ export function LoginForm() {
         setError(data?.error?.message ?? "Sign-in failed");
         return;
       }
-      window.location.assign("/admin");
+      router.replace("/admin");
+      router.refresh();
     } catch {
       setError("Network error. Try again.");
     } finally {

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { NotFoundPage } from "../../src/components/layout/not-found-page";
 import { getMessages } from "../../src/i18n/messages";
 import { locales } from "../../src/i18n/config";
+import { isLocalizedMarketingPath, publishedWorkSlugFromRequestPath } from "../../src/lib/content/work-route";
 
 describe("ECHO-506 localized 404 experience", () => {
   it.each(locales)("renders a localized, recoverable 404 shell in %s", (locale) => {
@@ -50,6 +51,31 @@ describe("ECHO-506 localized 404 experience", () => {
     expect(source).toContain('className="skip-link"');
     expect(source).toContain("<NotFoundPage locale={locale} />");
     expect(source).not.toMatch(/redirect\s*\(/u);
+  });
+
+  it("routes only canonical localized work-detail paths through published-slug preflight", () => {
+    expect(publishedWorkSlugFromRequestPath("/fa/work/graphdesk")).toBe("graphdesk");
+    expect(publishedWorkSlugFromRequestPath("/en/work/Bad%20Slug")).toBe("Bad Slug");
+    expect(publishedWorkSlugFromRequestPath("/ar/work/constructor")).toBe("constructor");
+    for (const ignored of [
+      "/fa/work/", "/fa/work/graphdesk/", "/fa/work/missing/extra",
+      "/fr/work/graphdesk", "/fa/about", "/admin",
+    ]) {
+      expect(publishedWorkSlugFromRequestPath(ignored), ignored).toBeNull();
+    }
+  });
+
+  it("recognizes localized marketing paths without catching app namespaces or redirects", () => {
+    for (const matched of ["/about", "/de/about", "/fr/work", "/fr/work/graphdesk", "/fr"]) {
+      expect(isLocalizedMarketingPath(matched), matched).toBe(true);
+    }
+    for (const ignored of [
+      "/", "/admin", "/admin/login", "/api/inquiries", "/media/abc",
+      "/favicon.ico", "/icon.svg", "/robots.txt", "/sitemap.xml",
+      "/fa/about/", "/en/work/graphdesk/", "/design/reference/code.html",
+    ]) {
+      expect(isLocalizedMarketingPath(ignored), ignored).toBe(false);
+    }
   });
 
   it("uses existing design primitives and no invented recovery feature", () => {

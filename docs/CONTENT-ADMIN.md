@@ -1,10 +1,15 @@
 # Content admin and owner-managed launch content
 
-**Status:** implemented in source on `integration/v1-staging-candidate`; runtime
-verification (lint, typecheck, unit/integration, migration, HTTP smoke, build)
-is **not yet recorded** for this slice. No deployment, push, public intake or
-indexing is authorized. This document is the operator/developer guide for the
-lightweight content panel approved with the 2026-12-27 launch-content update.
+**Status:** implemented and runtime-validated locally on
+`integration/v1-staging-candidate` (branch-local only; not pushed, merged or
+deployed). On 2026-12-28 the slice passed lint, typecheck, unit tests,
+production build, server-rendered HTTP smoke, disposable PostgreSQL
+migration/role/admin-flow tests and a local WebKitGTK/Xvfb admin-to-public
+rehearsal. Hosted/managed-TLS provisioning, owner-supplied facts, native and
+editorial copy review, legal/privacy approval and browser/mobile/accessibility
+acceptance remain open. No deployment, push, public intake or indexing is
+authorized. This document is the operator/developer guide for the lightweight
+content panel approved with the 2026-12-27 launch-content update.
 
 ## Scope
 
@@ -63,9 +68,11 @@ mode unset. Hosted pools support `CONTENT_DATABASE_MODE=managed-tls` /
 
 ## Local setup
 
-Requirements for these steps: Node 24 and the project-local dependencies. This
-development VM currently has neither `node` nor `npm`, so the commands below are
-documented workflow, not a claim that they ran in this session.
+Requirements for these steps: Node 24 and the project-local dependencies.
+Local validation on 2026-12-28 used Node v24.22.1 / npm 11.19.1 from the
+installed toolchain with the committed project-local dependencies; it did not
+install or upgrade global packages. All database verification used a disposable
+embedded PostgreSQL cluster on a private Unix socket under `.local/test-pg-*`.
 
 1. Start a disposable local PostgreSQL cluster (private Unix socket, loopback
    only, randomly generated local passwords written to ignored `.local/`):
@@ -91,6 +98,40 @@ For a hosted database, run the migration with owner credentials
 logins/memberships in the provider's SQL console, and configure runtime env from
 `.env.example`. Never put production credentials in the repository, transcript,
 or `NEXT_PUBLIC_*` variables.
+
+## Local validation commands
+
+These commands never read externally supplied database credentials. The
+PostgreSQL suites start and remove their own disposable `.local/test-pg-*`
+cluster, create synthetic accounts/records and check database log privacy.
+
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
+  `npm run test:http` — static, unit, production build and server-rendered HTTP
+  checks (including localized 404 and preview robots/sitemap behavior).
+- `npm run test:content-admin` — 2 Vitest files / 14 tests on the disposable
+  database plus a production `next start`: migration 003 upgrade from a
+  populated inquiry-only schema, role separation, anonymous/auth/CSRF/origin/
+  rate-limit/session behavior, portfolio/team/contact CRUD and reorder,
+  publish/unpublish privacy, WebP upload/re-encode/limits/serving, approved
+  content/email, removed-concept boundaries and isolated inquiry submission.
+  `npm run test:content-admin -- --migration-only` runs only the migration/role
+  file.
+- `npm run test:inquiries -- --http` and `npm run test:operations` — the
+  existing inquiry HTTP and operations/recovery regressions.
+- `npm run rehearse:content-admin` — requires the latest production build and
+  the installed WebKitGTK/Xvfb stack; drives the real hydrated `/admin` UI on
+  loopback through sign-in, draft privacy, edit, publish, FA/EN/AR public pages
+  and sign-out, then verifies database persistence, session revocation,
+  server/database log privacy and disposable cluster removal. It is not a
+  substitute for cross-browser, mobile, keyboard, native-language or
+  accessibility acceptance.
+
+On 2026-12-28 the full matrix above passed: 45 unit files / 498 tests;
+content-admin 2 files / 14 tests; inquiry HTTP 5 passed + 1 skipped files (45
+passed / 9 skipped tests); operations 14 tests; HTTP smoke 18 localized
+documents / 62 unique destinations; and the WebKitGTK rehearsal. Automated QA
+results are recorded through `npm run qa:run` from a clean commit; manual,
+owner, legal and native-language gates are never self-approved.
 
 ## Authentication and request security
 
@@ -136,6 +177,13 @@ or `NEXT_PUBLIC_*` variables.
 5. The public site is dynamic (`force-dynamic`): published changes appear on the
    next request without a rebuild. Unknown, draft or malformed work slugs return
    the localized 404; metadata is only generated for published records.
+   `src/proxy.ts` preflights canonical localized `/work/[slug]` paths against
+   `getPublishedPortfolioSlugs()` and routes missing slugs (and invalid-locale
+   localized marketing paths) to the unmatched localized 404 document. This
+   avoids Next.js streaming `notFound()` rendering a bare error shell while
+   preserving the real HTTP 404 status and single `noindex` directive.
+   `src/app/robots.ts` is likewise dynamic so `ECHO_PUBLIC_INDEXING` and
+   `ECHO_SITE_ORIGIN` take effect at runtime without a rebuild.
 
 ## Public image delivery and safety
 
@@ -166,7 +214,9 @@ in depth. Invalid records are omitted rather than emitted.
   or client records appear under `/work`.
 - **Still open:** native FA/AR and editorial EN review of the new copy, final
   legal/privacy/retention decisions, optional channel facts, GraphDesk detail
-  facts, hosting/DNS/TLS, managed role provisioning evidence, browser/mobile/
-  accessibility acceptance, and the separate mandatory private-analytics scope
-  decision (still a launch blocker under current `SCOPE.md` §8.4/§12.1). Public
-  inquiry intake remains `INQUIRIES_ENABLED=false`; indexing remains withheld.
+  facts, hosting/DNS/TLS, managed/hosted role provisioning and TLS evidence,
+  browser/mobile/accessibility acceptance, and the separate mandatory
+  private-analytics scope decision (still a launch blocker under current
+  `SCOPE.md` §8.4/§12.1). Local disposable PostgreSQL validation does not
+  substitute for those gates. Public inquiry intake remains
+  `INQUIRIES_ENABLED=false`; indexing remains withheld.
