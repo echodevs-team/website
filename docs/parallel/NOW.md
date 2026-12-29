@@ -31,8 +31,12 @@
 > fixes covered the proxy work-slug/invalid-locale 404 preflight, dynamic
 > `robots.ts`, `sharp` type imports, admin login refresh and a stale `/work`
 > smoke assertion. QA registry adds `postgres-content-admin` and
-> `browser-content-admin` suites/cases; clean-tree results, when recorded, are
-> in `qa/results/automated.jsonl`. ECHO-408 remains **PARTIAL**: owner facts
+> `browser-content-admin` suites/cases; legacy browser audits were retargeted to
+> the current owner-approved routes/Work groups. The clean-tree
+> `npm run qa:run -- --include-opt-in` run at `d10296b` recorded **31 PASS /
+> 0 FAIL / 1 BLOCKED / 0 STALE / 11 NOT_RUN** across 43 cases / 26 suites
+> (`qa/results/automated.jsonl`, commit `4bdd8a5`); the blocked/manual cases
+> remain human gates. ECHO-408 remains **PARTIAL**: owner facts
 > (team members, GraphDesk details, optional channels), native FA/AR and
 > editorial EN copy review, legal/privacy/retention, hosted/managed-TLS role
 > provisioning, browser/mobile/accessibility acceptance and mandatory V1 private

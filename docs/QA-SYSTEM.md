@@ -77,12 +77,20 @@ decision; recommended ceilings and the exact proposed suite/case are in
 Clean-tree revalidation (2026-12-27): the 20 non-opt-in automated cases were
 recorded at `32848cc` (commit `4b0e78d`) and the three disposable PostgreSQL
 opt-in suites (`postgres`, `postgres-http`, `postgres-operations`) at `4b0e78d`
-(commit `222275d`), all PASS. Current recorded status is **23 PASS / 0 FAIL /
-1 BLOCKED / 5 STALE / 11 NOT_RUN** (release readiness **NO**); the five STALE
-cases are the browser matrices, `MANUAL-FIREFOX-GLASS` is BLOCKED and eleven
-manual cases have no record. Native/human review, hosted Runflare/TLS,
-deployed inquiry-to-DB and analytics acceptance remain open, and public intake
-and indexing remain disabled.
+(commit `222275d`), all PASS.
+
+Clean-tree ECHO-408 revalidation (2026-12-28/29): the full automated registry
+(20 non-opt-in plus 11 opt-in cases across all 26 suites) was recorded in one
+`npm run qa:run -- --include-opt-in` run at `d10296b` (commit `4bdd8a5`):
+**31 PASS / 0 FAIL / 1 BLOCKED / 0 STALE / 11 NOT_RUN** (release readiness
+**NO**). `MANUAL-FIREFOX-GLASS` remains BLOCKED and the eleven other manual
+owner/legal/native/release cases have no record. The browser audit definitions
+were retargeted to the current owner-approved A15 routes and Work groups
+(`d10296b`); earlier clean-tree failure and dirty-tree audit records at
+`7f551c6`/`6d22d8e` remain in the append-only history and are superseded by the
+`d10296b` records. Native/human review, hosted Runflare/TLS, deployed
+inquiry-to-DB, accessibility/mobile acceptance and analytics approval remain
+open; public intake and indexing remain disabled.
 
 If a prerequisite is absent, the suite is recorded as **BLOCKED** with the exact
 reason and nothing is executed. A blocked suite is never reported as passing.

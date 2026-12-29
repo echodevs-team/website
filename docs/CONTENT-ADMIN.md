@@ -131,7 +131,12 @@ content-admin 2 files / 14 tests; inquiry HTTP 5 passed + 1 skipped files (45
 passed / 9 skipped tests); operations 14 tests; HTTP smoke 18 localized
 documents / 62 unique destinations; and the WebKitGTK rehearsal. Automated QA
 results are recorded through `npm run qa:run` from a clean commit; manual,
-owner, legal and native-language gates are never self-approved.
+owner, legal and native-language gates are never self-approved. The final
+clean-tree `npm run qa:run -- --include-opt-in` run at `d10296b` recorded
+**31 PASS / 0 FAIL / 1 BLOCKED / 0 STALE / 11 NOT_RUN** across 43 cases / 26
+suites (`qa/results/automated.jsonl`, commit `4bdd8a5`); `MANUAL-FIREFOX-GLASS`
+remains BLOCKED and the eleven other manual owner/legal/native/release gates
+remain NOT_RUN.
 
 ## Authentication and request security
 
