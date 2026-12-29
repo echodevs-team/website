@@ -1,6 +1,7 @@
 import pg from "pg";
 import { fileURLToPath } from "node:url";
 import { hashPassword } from "../src/lib/admin/password.mjs";
+import { contentDbOptions } from "../src/lib/db/managed-tls.mjs";
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -49,8 +50,12 @@ async function main() {
     throw new Error("Usage: admin-account.mjs <create|reset-password|disable|enable|list> [email] (password on stdin for create/reset-password)");
   }
   if (!process.env.ADMIN_DATABASE_URL) throw new Error("ADMIN_DATABASE_URL is required");
-  const client = new pg.Client({ connectionString: process.env.ADMIN_DATABASE_URL, connectionTimeoutMillis: 3000, statement_timeout: 5000 });
-  await client.connect();
+  const connection = contentDbOptions(process.env.ADMIN_DATABASE_URL, {
+    mode: process.env.ADMIN_DATABASE_MODE,
+    host: process.env.ADMIN_DB_TLS_HOST, caFile: process.env.ADMIN_DB_TLS_CA_FILE,
+  });
+  const client = new pg.Client({ ...connection, connectionTimeoutMillis: 3000, statement_timeout: 5000 });
+  await client.connect().catch(async (error) => { await client.end(); throw error; });
   try {
     if (command === "list") {
       const result = await client.query("SELECT email, disabled_at IS NOT NULL AS disabled FROM admin_users ORDER BY email");

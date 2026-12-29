@@ -210,6 +210,14 @@
       ],
       "note": "Disposable embedded PostgreSQL; migration, capability, snapshot/restore, erasure and cleanup tooling only. No build or browser."
     },
+    "postgres-content-tls": {
+      "command": "node --conditions=react-server scripts/test-content-tls.mjs",
+      "timeoutMs": 180000,
+      "optIn": true,
+      "requiresCommand": ["openssl"],
+      "requiresPath": ["node_modules/@embedded-postgres/linux-x64/native/bin/initdb"],
+      "note": "Loopback-only disposable PostgreSQL and short-lived synthetic CA/leaf certificates; never reads supplied database URLs."
+    },
     "postgres-content-admin": {
       "command": "npm run test:content-admin",
       "timeoutMs": 1800000,
@@ -1360,6 +1368,31 @@
         "public/**",
         "package.json",
         "scripts/audit-documents.ts"
+      ]
+    },
+    {
+      "id": "PG-CONTENT-MANAGED-TLS",
+      "title": "Content/admin runtime pools and operator CLIs verify managed PostgreSQL TLS",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-content-tls",
+      "milestones": ["ECHO-408", "ECHO-408-R01"],
+      "expected": "Actual runtime pools and operator commands work against loopback PostgreSQL with a trusted CA and matching DNS name; reject an untrusted CA, certificate hostname mismatch, missing or invalid configuration, and URL overrides without retrying in cleartext. Unix-socket operation and dedicated roles are preserved. No hosted provider verification.",
+      "evidence": "Synthetic TLS, operator lifecycle, runtime role/transport and database log assertions in the QA command log.",
+      "criticality": "high",
+      "releaseRelevant": true,
+      "watch": [
+        "src/lib/db/**",
+        "src/lib/admin/password.mjs",
+        "scripts/admin-account.mjs",
+        "scripts/provision-content-roles.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/test-content-tls.mjs",
+        "scripts/migrate.mjs",
+        "scripts/provision-inquiry-roles.mjs",
+        "db/**",
+        "package.json",
+        "package-lock.json"
       ]
     },
     {

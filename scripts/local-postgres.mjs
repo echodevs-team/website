@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile, symlink, realpath } from "node:fs/promises";
+import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile, symlink, realpath } from "node:fs/promises";
 import { resolve, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -21,7 +21,8 @@ async function binaries() {
   }
 }
 const quote = (s) => `'${s.replaceAll("'", "''")}'`;
-export async function startLocalPostgres({ test = false } = {}) {
+export async function startLocalPostgres({ test = false, tls } = {}) {
+  if (tls && (!test || !Number.isInteger(tls.port) || tls.port < 1024 || tls.port > 65535)) throw new Error("TLS fixture requires a disposable test cluster");
   await binaries();
   const base = resolve(root, ".local");
   await mkdir(base, { recursive: true, mode: 0o700 });
@@ -32,16 +33,27 @@ export async function startLocalPostgres({ test = false } = {}) {
   const data = resolve(directory, "data");
   try { await readFile(resolve(data, "postmaster.pid")); throw new Error("Cluster already running; do not modify it"); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
-  // No TCP listener at all. Unix socket directory is accessible only to worker1.
-  try { await readFile(resolve(data, "PG_VERSION")); }
-  catch (error) { if (error.code !== "ENOENT") throw error; execFileSync(resolve(native, "native/bin/initdb"), ["-D", data, "-U", "echo_owner", "--encoding=UTF8", "--locale=C", "--auth-local=trust", "--auth-host=reject"], { stdio: "ignore" }); }
-  // Only this OS-user-private owner socket uses trust. Application logins must
-  // authenticate with SCRAM; there is deliberately no TCP authentication path.
-  await writeFile(resolve(data, "pg_hba.conf"), "local all echo_owner trust\nlocal all all scram-sha-256\nhost all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n", { mode: 0o600 });
-  execFileSync(resolve(native, "native/bin/pg_ctl"), ["-D", data, "-o", `-h '' -k '${socket}' -c unix_socket_permissions=0700 -c fsync=on -c synchronous_commit=on -c log_statement=none -c log_min_error_statement=panic -c log_error_verbosity=terse -c log_parameter_max_length=0 -c log_parameter_max_length_on_error=0`, "-l", resolve(directory, "postgres.log"), "-w", "start"], { stdio: "ignore" });
+  // The private Unix socket is always available; only the TLS test opts into loopback TCP.
+  try {
+    try { await readFile(resolve(data, "PG_VERSION")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; execFileSync(resolve(native, "native/bin/initdb"), ["-D", data, "-U", "echo_owner", "--encoding=UTF8", "--locale=C", "--auth-local=trust", "--auth-host=reject"], { stdio: "ignore" }); }
+    if (tls) {
+      await copyFile(tls.certificate, resolve(data, "server.crt"));
+      await copyFile(tls.key, resolve(data, "server.key"));
+      await chmod(resolve(data, "server.key"), 0o600);
+    }
+    // Only the OS-user-private owner socket uses trust. The fixture accepts SCRAM over TLS only.
+    const hostRules = tls ? "hostssl all all 127.0.0.1/32 scram-sha-256\n" : "host all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n";
+    await writeFile(resolve(data, "pg_hba.conf"), `local all echo_owner trust\nlocal all all scram-sha-256\n${hostRules}`, { mode: 0o600 });
+    const listen = tls ? `-h 127.0.0.1 -p ${tls.port} -c ssl=on` : "-h ''";
+    execFileSync(resolve(native, "native/bin/pg_ctl"), ["-D", data, "-o", `${listen} -k '${socket}' -c unix_socket_permissions=0700 -c fsync=on -c synchronous_commit=on -c log_statement=none -c log_min_error_statement=panic -c log_error_verbosity=terse -c log_parameter_max_length=0 -c log_parameter_max_length_on_error=0`, "-l", resolve(directory, "postgres.log"), "-w", "start"], { stdio: "ignore" });
+  } catch (error) {
+    if (test) await rm(directory, { recursive: true });
+    throw error;
+  }
   let stopped = false;
   const stop = () => { if (!stopped) { stopped = true; execFileSync(resolve(native, "native/bin/pg_ctl"), ["-D", data, "-m", "fast", "-w", "stop"], { stdio: "ignore" }); } };
-  const url = (user, password, db) => `postgresql://${user}:${password}@localhost/${db}?host=${encodeURIComponent(socket)}`;
+  const url = (user, password, db) => `postgresql://${user}:${password}@localhost${tls ? `:${tls.port}` : ""}/${db}?host=${encodeURIComponent(socket)}`;
   const database = test ? "echo_test" : "echo_dev";
   const ownerUrl = url("echo_owner", "", database);
   try {
@@ -52,6 +64,7 @@ export async function startLocalPostgres({ test = false } = {}) {
       const password = randomBytes(24).toString("hex");
       const contentPassword = randomBytes(24).toString("hex");
       const adminPassword = randomBytes(24).toString("hex");
+      const ownerPassword = tls ? randomBytes(24).toString("hex") : "";
       const ensureLogin = async (role, rolePassword) => {
         if (!(await admin.query("SELECT 1 FROM pg_roles WHERE rolname=$1", [role])).rowCount) {
           await admin.query(`CREATE ROLE ${role} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD ${quote(rolePassword)}`);
@@ -62,6 +75,7 @@ export async function startLocalPostgres({ test = false } = {}) {
       await ensureLogin("echo_app", password);
       await ensureLogin("echo_content", contentPassword);
       await ensureLogin("echo_admin", adminPassword);
+      if (tls) await admin.query(`ALTER ROLE echo_owner PASSWORD ${quote(ownerPassword)}`);
       await migrate(ownerUrl);
       await provisionInquiryRoles(ownerUrl);
       await provisionContentRoles(ownerUrl);
@@ -85,9 +99,10 @@ export async function startLocalPostgres({ test = false } = {}) {
         directory, stop, ownerUrl, appUrl: url("echo_app", password, database),
         contentUrl: url("echo_content", contentPassword, database),
         adminUrl: url("echo_admin", adminPassword, database), database,
+        ...(tls && { tlsOwnerUrl: url("echo_owner", ownerPassword, database).split("?")[0] }),
       };
     } finally { await admin.end(); }
-  } catch (error) { stop(); throw error; }
+  } catch (error) { stop(); if (test) await rm(directory, { recursive: true }); throw error; }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -23,3 +23,27 @@ export function managedTlsOptions(value, { host, caFile }) {
       ssl: { ca, servername: url.hostname, minVersion: "TLSv1.2", rejectUnauthorized: true } };
   } catch { return refuse(); }
 }
+
+// Content connections over TCP must opt into the shared managed policy. The
+// only other supported transport is the generated disposable Unix-socket URL.
+export function contentDbOptions(value, { mode, host, caFile } = {}) {
+  const refuse = () => { throw new Error("Content PostgreSQL connection configuration refused"); };
+  if (mode === "managed-tls") {
+    const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+    if (!host || host.length > 253 || !/[a-z]/i.test(host) || !host.split(".").every((label) => dnsLabel.test(label))) return refuse();
+    return managedTlsOptions(value, { host, caFile });
+  }
+  if (mode || host || caFile) return refuse();
+  try {
+    const url = new URL(value);
+    const socket = url.searchParams.get("host");
+    if (!["postgres:", "postgresql:"].includes(url.protocol) || url.hostname !== "localhost"
+      || !url.username || !/^\/[^/]+$/.test(url.pathname) || value.includes("#")
+      || url.searchParams.size !== 1 || !socket?.startsWith("/")) return refuse();
+    const [user, password, database] = [url.username, url.password, url.pathname.slice(1)].map(decodeURIComponent);
+    const port = Number(url.port || "5432");
+    if (/[\u0000-\u001f\u007f]/.test(user + password + database + socket) || database.includes("/")
+      || !Number.isInteger(port) || port < 1 || port > 65535) return refuse();
+    return { host: socket, port, user, password, database, ssl: false };
+  } catch { return refuse(); }
+}

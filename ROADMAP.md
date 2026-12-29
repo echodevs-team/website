@@ -554,14 +554,15 @@ local-only and not pushed or merged.
 
 #### ECHO-408 independent review findings
 
-ECHO-408 remains **PARTIAL**. The seven findings below are **OPEN**. See the
+ECHO-408 remains **PARTIAL**. R01 is implemented and verified locally, but hosted
+provider acceptance is still open; R02–R07 are **OPEN**. See the
 [source evidence and closure criteria](docs/CONTENT-ADMIN.md#echo-408-independent-review-findings)
 and the [recommended batch order](docs/parallel/NOW.md#next--recompute-after-acceptance-not-pre-authorized).
 Registration does not change any QA or owner acceptance record.
 
 | Finding | Severity | Status | Follow-up |
 |---|---|---|---|
-| `ECHO-408-R01` | High | OPEN | Align operator and runtime managed TLS certificate and hostname verification. |
+| `ECHO-408-R01` | High | PARTIAL | Shared managed TLS policy verified with synthetic certificates and local PostgreSQL (`PG-CONTENT-MANAGED-TLS`); verify both tools and runtime pools with the approved provider's CA, DNS name and scoped credentials. |
 | `ECHO-408-R02` | High | OPEN | Make session issuance consistent with password reset and account disable. |
 | `ECHO-408-R03` | High | OPEN | Reduce legitimate admin lockout risk without weakening abuse protections. |
 | `ECHO-408-R04` | Medium | OPEN | Identify and safely clean up unused media while protecting draft and published references. |
@@ -569,8 +570,9 @@ Registration does not change any QA or owner acceptance record.
 | `ECHO-408-R06` | Medium | OPEN | Run disposable PostgreSQL content-admin integration coverage in hosted CI. |
 | `ECHO-408-R07` | Medium | OPEN | Separate save and refresh outcomes, make retries safe, and reject stale edits. |
 
-**Next recommended task:** `ECHO-408-R01` in a separately authorized batch;
-managed-provider verification still requires approved staging access.
+**Next recommended task:** Complete `ECHO-408-R01` provider verification with
+separately approved staging access. Once verified, `ECHO-408-R02` is next in
+the existing sequence, subject to separate authorization.
 
 ## P5 — Full trilingual product, not a language toggle mock
 **Goal:** Every required route and transaction is good in Persian, English and Arabic.  

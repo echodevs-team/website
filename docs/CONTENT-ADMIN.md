@@ -17,22 +17,23 @@ Source inspected at `9512e80c2e73a0bda16b71e02c07e750568be1e0` on
 [run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
 completed successfully at that SHA. It did not exercise the disposable PostgreSQL
 content-admin suite or the managed provider. ECHO-408 stays **PARTIAL**;
-all seven findings are **OPEN**. The observations below are from source review,
-not new runtime reproductions, acceptance results or approvals.
+R01 is **PARTIAL** and R02–R07 are **OPEN**. The original findings came from
+source review; the R01 entry now distinguishes local evidence from hosted acceptance.
 
-### ECHO-408-R01 — High · OPEN · Managed TLS consistency
+### ECHO-408-R01 — High · PARTIAL · Managed TLS consistency
 
-- **Confirmed:** `scripts/admin-account.mjs` and `scripts/provision-content-roles.mjs`
-  construct `pg.Client` from `ADMIN_DATABASE_URL` and `MIGRATION_DATABASE_URL`,
-  respectively, without applying the managed policy in `src/lib/db/client.ts`
-  and `src/lib/db/managed-tls.mjs`. The runtime managed path requires a configured
-  CA and matching hostname and rejects URL options that could override TLS settings.
-  The effective verification on a particular hosted connection was not tested.
-- **Proposed:** Share the strict managed TLS configuration with both operator
-  tools; keep the disposable Unix-socket path separate and preserve distinct DB roles.
-- **Dependencies:** Synthetic TLS fixture; approved staging/provider hostname,
-  CA and scoped operator access for hosted verification.
-- **Acceptance:** Both tools and the content/admin runtime pools connect in the
+- **Root cause:** Both operator tools previously handed raw URLs to `pg` instead
+  of applying the runtime's CA and hostname verification policy.
+- **Implemented:** The content/admin pools and both CLIs use the shared managed
+  TLS verifier or the explicit Unix-socket path; the roles remain separate.
+- **Local evidence:** `PG-CONTENT-MANAGED-TLS` covers both real operator CLIs
+  and runtime pools against disposable PostgreSQL, including certificate and
+  configuration refusal, no cleartext fallback, and Unix-socket operation.
+  See the QA registry for clean-commit results.
+- **Remaining:** Obtain separately approved staging access, the provider's DNS
+  name and CA, and scoped operator and runtime credentials. No hosted database
+  connection or deployment was attempted in R01.
+- **Full acceptance:** Both tools and the content/admin runtime pools connect in the
   approved hosted setup with the expected CA and hostname. In a disposable
   fixture, each managed path refuses an untrusted certificate and a hostname
   mismatch; local socket workflows still pass.
@@ -201,12 +202,31 @@ that inherits `echo_content_admin`). Keep inquiry credentials distinct. Managed
 deployments must run migrations and role provisioning with owner credentials,
 then keep `MIGRATION_DATABASE_URL` out of the application runtime.
 
-Public reads use `CONTENT_DATABASE_URL` (reader login); admin pages/APIs use
-`ADMIN_DATABASE_URL` (admin login). Both refuse to start when their mode is set
-to anything other than `managed-tls`; local Unix-socket development leaves the
-mode unset. Hosted pools support `CONTENT_DATABASE_MODE=managed-tls` /
-`ADMIN_DATABASE_MODE=managed-tls` with `CONTENT_DB_TLS_HOST`,
-`CONTENT_DB_TLS_CA_FILE`, `ADMIN_DB_TLS_HOST`, `ADMIN_DB_TLS_CA_FILE`.
+### Managed PostgreSQL connection settings
+
+| Consumer | Dedicated URL | Required mode for TCP | Expected DNS hostname / trusted CA file |
+|---|---|---|---|
+| Public content pool | `CONTENT_DATABASE_URL` (published-view reader) | `CONTENT_DATABASE_MODE=managed-tls` | `CONTENT_DB_TLS_HOST` / `CONTENT_DB_TLS_CA_FILE` |
+| Admin runtime and account CLI | `ADMIN_DATABASE_URL` (content admin login) | `ADMIN_DATABASE_MODE=managed-tls` | `ADMIN_DB_TLS_HOST` / `ADMIN_DB_TLS_CA_FILE` |
+| Content role provisioning CLI | `MIGRATION_DATABASE_URL` (migration/owner login) | `MIGRATION_DATABASE_MODE=managed-tls` | `MIGRATION_DB_TLS_HOST` / `MIGRATION_DB_TLS_CA_FILE` |
+
+Use the provider's expected DNS hostname both in the URL and the matching
+`*_DB_TLS_HOST`. The server certificate must verify for that hostname. Use a
+`postgresql://` URL with user, password, database and optional port, but no
+query string or fragment (including `sslmode`, `sslrootcert` or a `host`
+override). Point `*_DB_TLS_CA_FILE` to a readable, trusted, single PEM **CA
+certificate** supplied or verified by the provider, not a leaf certificate,
+private key or bundle. Mount it read-only at a stable path and verify its
+provenance and rotation before replacing it. The shared policy requires TLS
+1.2 or newer and rejects missing/invalid settings, untrusted certificates
+and name mismatches without retrying in cleartext. Operator failures exit
+nonzero with database details withheld; correct the configuration, never
+disable verification.
+
+For the generated disposable Unix-socket URLs, leave the corresponding mode,
+hostname and CA file unset. In that case the shared path accepts only the
+generated URL form (`localhost` with a single absolute `host` socket path),
+not TCP or extra connection options. Inquiry connection policy is unchanged.
 
 ## Local setup
 
@@ -234,12 +254,24 @@ embedded PostgreSQL cluster on a private Unix socket under `.local/test-pg-*`.
 4. Open `http://127.0.0.1:3000/admin/login` in a browser on the same host (or
    through an approved localhost-only tunnel) and sign in.
 
-For a hosted database, run the migration with owner credentials
-(`MIGRATION_DATABASE_URL=… npm run db:migrate`), provision groups
-(`MIGRATION_DATABASE_URL=… npm run db:content-roles`), create the separate
-logins/memberships in the provider's SQL console, and configure runtime env from
-`.env.example`. Never put production credentials in the repository, transcript,
-or `NEXT_PUBLIC_*` variables.
+For a separately authorized hosted setup, apply migrations using the approved
+provider procedure with a verified TLS connection and migration/owner access.
+The R01 `MIGRATION_*` TLS policy covers content role provisioning, not the
+general `db:migrate` command. Then use only the operator settings needed for
+each command. For example, on an authorized terminal using separate, protected
+environment files outside the checkout (or equivalent injected secrets):
+
+```bash
+node --env-file=/secure/operator/content-roles.env scripts/provision-content-roles.mjs
+node --env-file=/secure/operator/content-admin.env scripts/admin-account.mjs create owner@example.invalid
+```
+
+Create the separate logins/memberships through the approved provider procedure
+before running the account command. Use the hidden password prompt; avoid
+putting a password on a command line. Keep migration credentials out of the
+application runtime and the admin account environment; do not use inquiry
+credentials for content, administration or provisioning. Never put production
+credentials in the repository, transcript or `NEXT_PUBLIC_*` variables.
 
 ## Local validation commands
 
@@ -250,6 +282,9 @@ cluster, create synthetic accounts/records and check database log privacy.
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
   `npm run test:http` — static, unit, production build and server-rendered HTTP
   checks (including localized 404 and preview robots/sitemap behavior).
+- `npm run qa:run -- --only PG-CONTENT-MANAGED-TLS --include-opt-in` — short-lived
+  synthetic certificates generated with OpenSSL; real CLI and runtime tests on
+  disposable loopback PostgreSQL, not hosted provider acceptance.
 - `npm run test:content-admin` — 2 Vitest files / 14 tests on the disposable
   database plus a production `next start`: migration 003 upgrade from a
   populated inquiry-only schema, role separation, anonymous/auth/CSRF/origin/

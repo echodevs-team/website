@@ -61,9 +61,10 @@ Opt-in suites never run implicitly. They are:
 | `browser-content-admin` | `xvfb-run`, Python `gi`, `initdb`, `.next/BUILD_ID` | Installed WebKitGTK/Xvfb, disposable PostgreSQL and an ephemeral loopback production server; synthetic admin-to-public flow only. |
 | `postgres`, `postgres-http`, `postgres-operations` | `node_modules/@embedded-postgres/linux-x64/native/bin/initdb` (`postgres-http` also needs `.next/BUILD_ID`) | Disposable `.local/test-pg-*` cluster only; never points at a supplied, staging or production database. |
 | `postgres-content-admin` | `node_modules/@embedded-postgres/linux-x64/native/bin/initdb`, `.next/BUILD_ID` | Disposable `.local/test-pg-*` cluster and production build; migration/role and admin HTTP coverage only, never a supplied or shared database. |
+| `postgres-content-tls` | `openssl`, `node_modules/@embedded-postgres/linux-x64/native/bin/initdb` | Loopback disposable PostgreSQL and short-lived synthetic CA/leaf certificates; actual operator and runtime paths, no hosted provider verification. |
 
-Current registry (2026-12-28): **43 cases** (31 automated, 12 manual) and
-**26 suites**. This includes the nine non-performance F2a Tier 1 guards
+Current registry: **44 cases** (32 automated, 12 manual) and **27 suites**,
+including `PG-CONTENT-MANAGED-TLS` for ECHO-408-R01. This also includes the nine non-performance F2a Tier 1 guards
 registered from the accepted `docs/parallel/handoffs/F2a.md` definitions
 (`CI-WORKFLOW-INTEGRITY`, `SECRETS-HYGIENE-SCAN`, `PRIVACY-DISCLOSURE-PARITY`,
 `A11Y-DOM-CONTRACT`, `A11Y-CONTRAST-TOKENS`, `A11Y-REDUCED-MOTION`,

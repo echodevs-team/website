@@ -1,6 +1,6 @@
 import "server-only";
 import { Pool, type PoolConfig } from "pg";
-import { managedTlsOptions } from "./managed-tls.mjs";
+import { contentDbOptions, managedTlsOptions } from "./managed-tls.mjs";
 
 let inquiryPoolInstance: Pool | undefined;
 let contentPoolInstance: Pool | undefined;
@@ -41,35 +41,21 @@ export function getInquiryPool() {
 }
 
 /** Public content reads use a SELECT-only login over published views. */
-export function createContentPool(connectionString: string) {
-  return makePool({ connectionString }, { max: 4, statementTimeout: 4000 });
-}
 export function getContentPool() {
   if (!process.env.CONTENT_DATABASE_URL) throw new Error("Content storage unavailable");
-  if (process.env.CONTENT_DATABASE_MODE === "managed-tls") {
-    contentPoolInstance ??= makePool(managedTlsOptions(process.env.CONTENT_DATABASE_URL, {
-      host: process.env.CONTENT_DB_TLS_HOST, caFile: process.env.CONTENT_DB_TLS_CA_FILE,
-    }), { max: 4, statementTimeout: 4000 });
-  } else {
-    if (process.env.CONTENT_DATABASE_MODE) throw new Error("Content storage unavailable");
-    contentPoolInstance ??= createContentPool(process.env.CONTENT_DATABASE_URL);
-  }
+  contentPoolInstance ??= makePool(contentDbOptions(process.env.CONTENT_DATABASE_URL, {
+    mode: process.env.CONTENT_DATABASE_MODE,
+    host: process.env.CONTENT_DB_TLS_HOST, caFile: process.env.CONTENT_DB_TLS_CA_FILE,
+  }), { max: 4, statementTimeout: 4000 });
   return contentPoolInstance;
 }
 
 /** Admin mutations use a separate login that cannot read inquiry records. */
-export function createAdminPool(connectionString: string) {
-  return makePool({ connectionString }, { max: 3, statementTimeout: 8000 });
-}
 export function getAdminPool() {
   if (!process.env.ADMIN_DATABASE_URL) throw new Error("Admin storage unavailable");
-  if (process.env.ADMIN_DATABASE_MODE === "managed-tls") {
-    adminPoolInstance ??= makePool(managedTlsOptions(process.env.ADMIN_DATABASE_URL, {
-      host: process.env.ADMIN_DB_TLS_HOST, caFile: process.env.ADMIN_DB_TLS_CA_FILE,
-    }), { max: 3, statementTimeout: 8000 });
-  } else {
-    if (process.env.ADMIN_DATABASE_MODE) throw new Error("Admin storage unavailable");
-    adminPoolInstance ??= createAdminPool(process.env.ADMIN_DATABASE_URL);
-  }
+  adminPoolInstance ??= makePool(contentDbOptions(process.env.ADMIN_DATABASE_URL, {
+    mode: process.env.ADMIN_DATABASE_MODE,
+    host: process.env.ADMIN_DB_TLS_HOST, caFile: process.env.ADMIN_DB_TLS_CA_FILE,
+  }), { max: 3, statementTimeout: 8000 });
   return adminPoolInstance;
 }
