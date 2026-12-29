@@ -1,8 +1,7 @@
 # Content admin and owner-managed launch content
 
-**Status:** implemented and runtime-validated locally on
-`integration/v1-staging-candidate` (branch-local only; not pushed, merged or
-deployed). On 2026-12-28 the slice passed lint, typecheck, unit tests,
+**Status: PARTIAL.** The slice was implemented and runtime-validated locally on
+`integration/v1-staging-candidate`. On 2026-12-28 it passed lint, typecheck, unit tests,
 production build, server-rendered HTTP smoke, disposable PostgreSQL
 migration/role/admin-flow tests and a local WebKitGTK/Xvfb admin-to-public
 rehearsal. Hosted/managed-TLS provisioning, owner-supplied facts, native and
@@ -10,6 +9,149 @@ editorial copy review, legal/privacy approval and browser/mobile/accessibility
 acceptance remain open. No deployment, push, public intake or indexing is
 authorized. This document is the operator/developer guide for the lightweight
 content panel approved with the 2026-12-27 launch-content update.
+
+## ECHO-408 independent review findings
+
+Source inspected at `9512e80c2e73a0bda16b71e02c07e750568be1e0` on
+`integration/v1-staging-candidate`. GitHub Actions
+[run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
+completed successfully at that SHA. It did not exercise the disposable PostgreSQL
+content-admin suite or the managed provider. ECHO-408 stays **PARTIAL**;
+all seven findings are **OPEN**. The observations below are from source review,
+not new runtime reproductions, acceptance results or approvals.
+
+### ECHO-408-R01 — High · OPEN · Managed TLS consistency
+
+- **Confirmed:** `scripts/admin-account.mjs` and `scripts/provision-content-roles.mjs`
+  construct `pg.Client` from `ADMIN_DATABASE_URL` and `MIGRATION_DATABASE_URL`,
+  respectively, without applying the managed policy in `src/lib/db/client.ts`
+  and `src/lib/db/managed-tls.mjs`. The runtime managed path requires a configured
+  CA and matching hostname and rejects URL options that could override TLS settings.
+  The effective verification on a particular hosted connection was not tested.
+- **Proposed:** Share the strict managed TLS configuration with both operator
+  tools; keep the disposable Unix-socket path separate and preserve distinct DB roles.
+- **Dependencies:** Synthetic TLS fixture; approved staging/provider hostname,
+  CA and scoped operator access for hosted verification.
+- **Acceptance:** Both tools and the content/admin runtime pools connect in the
+  approved hosted setup with the expected CA and hostname. In a disposable
+  fixture, each managed path refuses an untrusted certificate and a hostname
+  mismatch; local socket workflows still pass.
+
+### ECHO-408-R02 — High · OPEN · Session invalidation concurrency
+
+- **Confirmed:** `src/app/admin/api/login/route.ts` reads the enabled account
+  and verifies the password before calling `createAdminSession` in
+  `src/lib/admin/auth.ts`. Session issuance inserts by user ID without rechecking
+  credential state. `scripts/admin-account.mjs` changes the password or disables
+  the account and deletes existing sessions in one transaction. Session reads
+  reject disabled accounts but do not check a credential revision.
+- **Risk to verify:** An in-flight login may issue a session not covered by the
+  revocation. A disabled account cannot use a session while disabled; verify
+  that none survives reset or becomes usable after re-enable.
+- **Proposed:** Make session issuance conditional on the verified, still-enabled
+  account state and coordinate it atomically with account changes.
+- **Dependencies:** Disposable PostgreSQL and controlled concurrency in the
+  login/account-operation regression suite.
+- **Acceptance:** Controlled overlaps of login with reset and disable leave zero
+  usable sessions authorized by the prior state, including after re-enable.
+  Existing sessions are revoked and fresh sign-in with current credentials works.
+
+### ECHO-408-R03 — High · OPEN · Admin login availability
+
+- **Confirmed:** `src/lib/admin/rate-limit.ts` and
+  `src/app/admin/api/login/route.ts` charge the shared global and normalized
+  account budgets before password verification (30 global, 5 per account per
+  15 minutes). Successful sign-in clears the account counter, not the global
+  counter. A request over budget gets `429` and `Retry-After`, regardless of
+  whether its credentials would have been valid.
+- **Risk to verify:** Legitimate sign-in can be delayed by other traffic sharing
+  those budgets. The application source does not establish whether deployed
+  admin ingress has an independent access gate.
+- **Proposed:** Verify provider-side admin access controls and an operator recovery
+  path. Retain the current application protections while evaluating availability.
+- **Dependencies:** Approved ingress and recovery policy, staging access and
+  synthetic operator accounts.
+- **Acceptance:** Document tested abuse and legitimate sign-in/recovery scenarios
+  against the approved ingress. Unauthorized traffic is denied or throttled,
+  rejected logins keep bounded retry guidance, and an authorized operator can
+  regain access within a documented recovery window without disabling protections.
+
+### ECHO-408-R04 — Medium · OPEN · Media lifecycle management
+
+- **Confirmed:** `src/components/admin/admin-panel.tsx` and
+  `src/app/admin/api/media/route.ts` upload before the parent record is saved.
+  Canceling an edit does not remove that asset. `src/lib/content/admin-repository.ts`
+  replaces references or deletes parent records without deleting the asset row.
+  In `db/migrations/003_content_admin.sql`, deleting a media row would remove
+  portfolio links or null team references; foreign keys alone are not a cleanup guard.
+- **Risk to measure:** The amount of unreferenced storage and the retention window
+  needed for in-progress edits are not established.
+- **Proposed:** Define a dry-run inventory against all references, not published
+  views; add a grace period and recheck references atomically before any deletion.
+- **Dependencies:** Retention and recovery policy, disposable media fixtures and
+  coordination with R07 on in-progress editor saves and retries.
+- **Acceptance:** Dry-run output lists eligible IDs and byte totals without writes.
+  Fixture cleanup removes only aged, unreferenced assets from canceled uploads,
+  replacements or deletions. Shared, draft, published and recently uploaded
+  assets remain intact, including when a reference is added during cleanup.
+
+### ECHO-408-R05 — Medium · OPEN · Database dependency and public availability
+
+- **Confirmed:** Marketing pages under `src/app/[locale]/(marketing)/` are
+  `force-dynamic`. Configured reads in `src/lib/content/repository.ts` propagate
+  DB errors; an unset URL returning empty content is not an outage fallback.
+  `src/proxy.ts` fetches the full ordered published-slug list to check one slug.
+  The work detail page separately looks up the item in metadata and rendering.
+  `src/lib/db/client.ts` caps content/admin/inquiry pools at 4/3/4 per process,
+  respectively; these are not deployment-wide limits.
+- **Risk to measure:** Actual outage status/UX, duplicate query cost, saturated
+  latency and total connection demand at expected replica counts are unmeasured.
+- **Proposed:** Document and test a route-by-route failure/recovery policy. Measure
+  before choosing optimizations such as a targeted slug check or request-local
+  reuse; preserve real localized 404s and published-only reads.
+- **Dependencies:** Representative synthetic data and load, provider connection
+  budget and replica count, approved staging for provider-specific measurements.
+- **Acceptance:** Record status and UX for DB outage and recovery, plus query
+  counts, query plans, p50/p95 latency and peak connections at a stated load.
+  Keep connections within the provider budget and show before/after evidence for
+  any optimization, or document why no change is justified. Verify a DB error is
+  not treated as a missing slug and drafts remain private.
+
+### ECHO-408-R06 — Medium · OPEN · Hosted CI coverage
+
+- **Confirmed:** `scripts/test-content-admin.mjs` starts disposable PostgreSQL and
+  selects `tests/integration/content-migration-roles.test.ts` and
+  `tests/integration/content-admin-http.test.ts`; the HTTP suite uses a production
+  build. `.github/workflows/ci.yml` builds the app and runs unit, standalone
+  inquiry and registry/reference checks but does not run this suite.
+- **Proposed:** Add a blocking hosted check that runs the existing command after
+  a production build on a compatible runner, with isolated fixture configuration.
+- **Dependencies:** Pinned Node/npm, locked embedded PostgreSQL dependencies,
+  compatible runner and production build. No managed DB or production secrets.
+- **Acceptance:** A fresh hosted run executes both integration files with no
+  skips, checks log privacy and removes the cluster. A failing assertion fails
+  the job. All DB access uses disposable local fixtures, without external DB access.
+
+### ECHO-408-R07 — Medium · OPEN · Content mutation consistency
+
+- **Confirmed:** `src/components/admin/admin-panel.tsx` reports an action's
+  success only after list refresh and clears create forms only after that refresh.
+  A successful write and failed refresh can leave an error notice and the original
+  create form. `src/lib/content/admin-repository.ts` inserts without a replay key
+  and updates by ID without checking a prior revision. Migration 003 enforces
+  unique portfolio slugs, but that is not replay protection for all entities.
+- **Risk to verify:** Repeating a create may duplicate team/contact records;
+  concurrent editors may overwrite newer content. These outcomes were not reproduced.
+- **Proposed:** Distinguish committed, unsaved and unconfirmed writes from list
+  refresh failures; reconcile using returned records, make creates replay-safe,
+  and add stale-write conflict handling.
+- **Dependencies:** Disposable HTTP/browser fixtures, a retry/version contract for
+  the three entity types and coordination with the R04 media grace period.
+- **Acceptance:** A forced refresh failure after a commit shows the saved state
+  and a refresh-only retry. A failed write preserves unsaved input. A replay after
+  a lost response results in one row per create intent for each entity type.
+  Two edits from the same revision produce one accepted update and one explicit
+  stale conflict; the rejected editor keeps their input and can reload or reconcile.
 
 ## Scope
 

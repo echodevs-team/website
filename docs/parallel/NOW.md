@@ -297,6 +297,32 @@ review would be a fabricated acceptance record.
 
 ## NEXT — recompute after acceptance, not pre-authorized
 
+**ECHO-408 independent review follow-up (recommended order, not assigned):**
+ECHO-408 is **PARTIAL** and all seven findings are **OPEN**. The reviewed
+revision `9512e80c2e73a0bda16b71e02c07e750568be1e0` was pushed before this
+registration and passed [hosted CI run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
+on `integration/v1-staging-candidate`; that run did not include disposable
+content-admin PostgreSQL integration. Earlier local evidence above is retained.
+
+1. **Batch A — Security and operational hardening:** `ECHO-408-R01` →
+   `ECHO-408-R02` → `ECHO-408-R03`. Start with managed TLS policy parity;
+   provider verification and ingress validation require separately approved
+   staging access. Use disposable fixtures for local regression work.
+2. **Batch B — Reliability, lifecycle and CI coverage:** `ECHO-408-R04` through
+   `ECHO-408-R07`, after Batch A. Coordinate media cleanup with editor save and
+   retry behavior; use hosted CI coverage to retain the new disposable regressions.
+
+See the [source review and acceptance criteria](../CONTENT-ADMIN.md#echo-408-independent-review-findings).
+Registration verification: `git diff --check` and
+`python3 docs/parallel/check-plan.py` passed (40 existing plan tasks).
+`npm run qa:validate` initially could not start because `npm` was missing. After
+restoring Node.js 24.21.0 / npm 11.19.0 and reinstalling from the lockfile with
+`npm ci --ignore-scripts --no-audit --no-fund`, registry validation passed
+(43 cases, 12 manual, 26 suites, 43 unique IDs). This is a registry check, not
+an acceptance run for any review finding.
+Next recommended task: `ECHO-408-R01`, after authorization. This sequence changes
+no lane state and authorizes no remediation, deployment, public intake or indexing.
+
 | Lane | Next task | Readiness condition |
 |---|---|---|
 | A | A2, A3 | Owner supplies the public-content facts and the privacy/operator answers; coordinator accepts proposals |

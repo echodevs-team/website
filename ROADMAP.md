@@ -436,6 +436,12 @@ download, dependency, security/global rendering or marketing-source change.
 
 ### ECHO-408 implementation evidence — 2026-12-27; runtime validation 2026-12-28
 
+**Later hosted CI baseline:** GitHub Actions [run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
+completed successfully on `integration/v1-staging-candidate` at
+`9512e80c2e73a0bda16b71e02c07e750568be1e0`. This supersedes the earlier
+local-only descriptions for that revision and confirms the existing CI workflow,
+not hosted content-admin PostgreSQL coverage, managed TLS, or deployment.
+
 **PARTIAL — local implementation and disposable runtime validation passed;
 hosted and owner/legal/native acceptance remain open.** Implemented the
 owner-approved A15 launch-content update and lightweight content admin on
@@ -545,6 +551,26 @@ local-only and not pushed or merged.
   release acceptance. Next step: owner review of `/admin` workflow and supplied
   facts, then clean CI/hosted staging/TLS/role provisioning validation before any
   launch approval.
+
+#### ECHO-408 independent review findings
+
+ECHO-408 remains **PARTIAL**. The seven findings below are **OPEN**. See the
+[source evidence and closure criteria](docs/CONTENT-ADMIN.md#echo-408-independent-review-findings)
+and the [recommended batch order](docs/parallel/NOW.md#next--recompute-after-acceptance-not-pre-authorized).
+Registration does not change any QA or owner acceptance record.
+
+| Finding | Severity | Status | Follow-up |
+|---|---|---|---|
+| `ECHO-408-R01` | High | OPEN | Align operator and runtime managed TLS certificate and hostname verification. |
+| `ECHO-408-R02` | High | OPEN | Make session issuance consistent with password reset and account disable. |
+| `ECHO-408-R03` | High | OPEN | Reduce legitimate admin lockout risk without weakening abuse protections. |
+| `ECHO-408-R04` | Medium | OPEN | Identify and safely clean up unused media while protecting draft and published references. |
+| `ECHO-408-R05` | Medium | OPEN | Document public outage behavior and measure DB capacity and work-slug lookup cost. |
+| `ECHO-408-R06` | Medium | OPEN | Run disposable PostgreSQL content-admin integration coverage in hosted CI. |
+| `ECHO-408-R07` | Medium | OPEN | Separate save and refresh outcomes, make retries safe, and reject stale edits. |
+
+**Next recommended task:** `ECHO-408-R01` in a separately authorized batch;
+managed-provider verification still requires approved staging access.
 
 ## P5 — Full trilingual product, not a language toggle mock
 **Goal:** Every required route and transaction is good in Persian, English and Arabic.  
