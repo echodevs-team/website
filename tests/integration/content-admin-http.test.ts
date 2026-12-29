@@ -30,6 +30,9 @@ const OWNER_EMAIL = "content-owner@example.invalid";
 const OWNER_PASSWORD = "Synthetic-Content-Owner-Pass-42!";
 const DISABLED_EMAIL = "content-disabled@example.invalid";
 const DISABLED_PASSWORD = "Synthetic-Content-Disabled-Pass-42!";
+const LIFECYCLE_EMAIL = "session-lifecycle@example.invalid";
+const LIFECYCLE_OLD = "synthetic lifecycle original phrase";
+const LIFECYCLE_CURRENT = "synthetic lifecycle replacement phrase";
 const SESSION_COOKIE = "echo_admin_session";
 
 const LOCALES = ["fa", "en", "ar"] as const;
@@ -89,6 +92,7 @@ suite("content admin production HTTP flows", () => {
   let indexingOrigin: string;
   const sensitive = [
     OWNER_EMAIL, OWNER_PASSWORD, DISABLED_EMAIL, DISABLED_PASSWORD,
+    LIFECYCLE_EMAIL, LIFECYCLE_OLD, LIFECYCLE_CURRENT,
     "content-inquiry@example.invalid", "Synthetic HTTP Content Inquiry",
     "Synthetic inquiry during content admin validation only.",
     "synthetic-draft-contact@example.invalid", "Synthetic Draft Contact",
@@ -135,7 +139,7 @@ suite("content admin production HTTP flows", () => {
     };
   }
 
-  function accountCli(command: "create" | "disable" | "enable" | "list", email?: string, password?: string) {
+  function accountCli(command: "create" | "reset-password" | "disable" | "enable" | "list", email?: string, password?: string) {
     const result = spawnSync(process.execPath, ["scripts/admin-account.mjs", command, ...(email ? [email] : [])], {
       input: password ? `${password}\n` : undefined,
       env: { ...process.env, ADMIN_DATABASE_URL: process.env.ADMIN_DATABASE_URL! },
@@ -564,6 +568,57 @@ suite("content admin production HTTP flows", () => {
     expect(listedReenabled).toContain(`${DISABLED_EMAIL}\tactive`);
     await owner.query("TRUNCATE admin_login_attempts");
   }, 90000);
+
+  it("revokes all existing sessions across app instances on account changes and accepts current credentials", async () => {
+    accountCli("create", LIFECYCLE_EMAIL, LIFECYCLE_OLD);
+    const origins = [previewOrigin, indexingOrigin];
+    const checkAuthentication = async (response: Response, ok: boolean) => {
+      expect(response.status).toBe(ok ? 200 : 401);
+      const cookie = cookieHeaderFrom(response).split(";")[0];
+      expect(Boolean(cookie)).toBe(ok);
+      if (!ok) expect((await response.json()).error.code).toBe("invalid_credentials");
+      return cookie;
+    };
+    const checkCookies = async (cookies: string[], status: number) => {
+      for (const cookie of cookies) for (const origin of origins) {
+        expect((await page("/admin/api/portfolio", { cookie }, origin)).status).toBe(status);
+      }
+    };
+    const countSessions = async () => {
+      const result = await owner.query<{ count: number }>(`SELECT count(*)::int AS count FROM admin_sessions s
+        JOIN admin_users u ON u.id=s.user_id WHERE u.email=$1`, [LIFECYCLE_EMAIL]);
+      return result.rows[0].count;
+    };
+    try {
+      await owner.query("TRUNCATE admin_login_attempts");
+      const responses = await Promise.all(origins.map((origin) => loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD, {}, origin)));
+      const originalCookies = await Promise.all(responses.map((response) => checkAuthentication(response, true)));
+      expect(new Set(originalCookies).size).toBe(2);
+      expect(await countSessions()).toBe(2);
+      await checkCookies(originalCookies, 200);
+
+      accountCli("reset-password", LIFECYCLE_EMAIL, LIFECYCLE_CURRENT);
+      expect(await countSessions()).toBe(0);
+      await checkCookies(originalCookies, 401);
+      await checkAuthentication(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD), false);
+      const currentCookie = await checkAuthentication(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_CURRENT), true);
+      await checkCookies([currentCookie], 200);
+
+      accountCli("disable", LIFECYCLE_EMAIL);
+      expect(await countSessions()).toBe(0);
+      await checkAuthentication(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_CURRENT), false);
+      await checkCookies([currentCookie], 401);
+      accountCli("enable", LIFECYCLE_EMAIL);
+      expect(await countSessions()).toBe(0);
+      await checkCookies([...originalCookies, currentCookie], 401);
+      const newCookie = await checkAuthentication(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_CURRENT), true);
+      await checkCookies([newCookie], 200);
+      expect(await countSessions()).toBe(1);
+    } finally {
+      await owner.query("DELETE FROM admin_users WHERE email=$1", [LIFECYCLE_EMAIL]);
+      await owner.query("TRUNCATE admin_login_attempts");
+    }
+  });
 
   it("creates, validates, reorders, publishes, unpublishes and deletes portfolio records without leaking drafts", async () => {
     const session = await createSession();

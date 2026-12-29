@@ -15,21 +15,17 @@ export async function POST(request: Request) {
     const credentials = await parseJsonWithSchema(request, credentialSchema);
     const pool = getAdminPool();
     await consumeAdminLoginAttempt(pool, credentials.email);
-    const result = await pool.query(
-      "SELECT id, password_hash FROM admin_users WHERE email=$1 AND disabled_at IS NULL",
+    const result = await pool.query<{ id: string; password_hash: string; auth_revision: string }>(
+      "SELECT id, password_hash, auth_revision FROM admin_users WHERE email=$1 AND disabled_at IS NULL",
       [credentials.email],
     );
-    let valid = false;
-    let userId = "";
-    if (result.rowCount) {
-      userId = String(result.rows[0].id);
-      valid = await verifyPassword(credentials.password, String(result.rows[0].password_hash));
-    } else {
-      await dummyPasswordCheck(credentials.password);
-    }
+    const account = result.rows[0];
+    const valid = account && await verifyPassword(credentials.password, account.password_hash);
+    if (!account) await dummyPasswordCheck(credentials.password);
     if (!valid) return adminError(401, "invalid_credentials", "Invalid email or password");
+    const session = await createAdminSession(pool, { id: account.id, authRevision: account.auth_revision });
+    if (!session) return adminError(401, "invalid_credentials", "Invalid email or password");
     await clearAdminLoginAccountAttempts(pool, credentials.email);
-    const session = await createAdminSession(pool, userId);
     const response = adminJson({ ok: true, user: { email: credentials.email } });
     response.cookies.set({
       name: ADMIN_SESSION_COOKIE,

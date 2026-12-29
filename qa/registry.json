@@ -226,7 +226,7 @@
         "node_modules/@embedded-postgres/linux-x64/native/bin/initdb",
         ".next/BUILD_ID"
       ],
-      "note": "Disposable embedded PostgreSQL created under .local/test-pg-* and removed afterwards; migration/role checks plus production HTTP admin and inquiry-isolation tests. Never points at a supplied or shared database."
+      "note": "Disposable embedded PostgreSQL created under .local/test-pg-* and removed afterwards; migration, session revision, role checks and production HTTP admin and inquiry-isolation tests. Never points at a supplied or shared database."
     },
     "browser-content-admin": {
       "command": "npm run rehearse:content-admin",
@@ -1417,6 +1417,35 @@
         "scripts/provision-inquiry-roles.mjs",
         "scripts/test-content-admin.mjs",
         "package.json"
+      ]
+    },
+    {
+      "id": "PG-ADMIN-SESSION-REVISION",
+      "title": "Atomic admin session issuance and account-change revocation",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-content-admin",
+      "milestones": ["ECHO-408", "ECHO-408-R02"],
+      "expected": "Disposable PostgreSQL verifies both lock orderings for guarded issuance and account changes, refusal of superseded revisions after reset, disable and re-enable, multi-connection issuance, and atomic rollback. Migration 004 preserves account state and revokes pre-revision sessions. Two loopback app instances accept current credentials and reject superseded cookies, old passwords and disabled accounts without issuing a new session cookie on rejected sign-in; logout and expiry still work.",
+      "evidence": "Vitest summary for PostgreSQL, upgrade and HTTP tests, plus database log privacy check in the QA command log.",
+      "criticality": "release",
+      "releaseRelevant": true,
+      "watch": [
+        "db/migrations/**",
+        "src/lib/admin/**",
+        "src/lib/db/**",
+        "src/app/admin/**",
+        "scripts/admin-account.mjs",
+        "scripts/local-postgres.mjs",
+        "scripts/migrate.mjs",
+        "scripts/provision-content-roles.mjs",
+        "scripts/test-content-admin.mjs",
+        "tests/integration/admin-session-revision.test.ts",
+        "tests/integration/content-admin-http.test.ts",
+        "tests/integration/content-migration-roles.test.ts",
+        "vitest.integration.config.ts",
+        "package.json",
+        "package-lock.json"
       ]
     },
     {

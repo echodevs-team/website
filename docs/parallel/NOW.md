@@ -4,8 +4,8 @@
 [`AGENTS.md`](../../AGENTS.md#development-modes) for batch ownership and independent
 review. The parallel scheduling and assignments below are inactive until
 explicit owner reactivation; the task dependencies, evidence and acceptance
-criteria remain applicable. ECHO-408 and R01 are **PARTIAL**; R02–R07 stay
-**OPEN**. The next step is hosted R01 verification, subject to separate approval.
+criteria remain applicable. ECHO-408, R01 and R02 are **PARTIAL**; R03–R07 stay
+**OPEN**. R02 awaits independent review; hosted R01 verification still requires separate approval.
 
 > **2026-12-27 launch-content update and lightweight content admin (local; runtime-validated 2026-12-28):**
 > on `integration/v1-staging-candidate` (starting from `9699917`, committed
@@ -305,7 +305,7 @@ review would be a fabricated acceptance record.
 ## NEXT — recompute after acceptance, not pre-authorized
 
 **ECHO-408 independent review follow-up (recommended order, not assigned):**
-ECHO-408 and R01 are **PARTIAL**; R02–R07 are **OPEN**. The reviewed
+ECHO-408, R01 and R02 are **PARTIAL**; R03–R07 are **OPEN**. The reviewed
 revision `9512e80c2e73a0bda16b71e02c07e750568be1e0` was pushed before this
 registration and passed [hosted CI run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
 on `integration/v1-staging-candidate`; that run did not include disposable
@@ -330,7 +330,10 @@ an acceptance run for any review finding.
 R01 implements the shared TLS policy for content/admin pools and both operator
 tools. `PG-CONTENT-MANAGED-TLS` records synthetic TLS and local PostgreSQL
 acceptance. The next step is separately authorized provider verification with
-the approved hostname, CA and scoped credentials, then R02 in a separate batch.
+the approved hostname, CA and scoped credentials. R02 uses an account revision
+and transactional session revocation. `PG-ADMIN-SESSION-REVISION` covers database
+lock order and the HTTP lifecycle separately; independent review is pending.
+R03 is next only in a separately authorized implementation batch.
 This changes no lane state and authorizes no deployment, public intake or indexing.
 
 | Lane | Next task | Readiness condition |

@@ -73,27 +73,20 @@ async function main() {
       const password = await readPassword();
       if (password.length < 12 || password.length > 200) throw new Error("Password must be 12-200 characters");
       const hash = await hashPassword(password);
-      await client.query("BEGIN");
-      const result = await client.query("UPDATE admin_users SET password_hash=$2, updated_at=now() WHERE email=$1 RETURNING id", [email, hash]);
+      // Migration 004 makes revision rotation and session revocation part of
+      // this statement. Referencing the new column fails closed before upgrade.
+      const result = await client.query("UPDATE admin_users SET password_hash=$2, updated_at=now() WHERE email=$1 RETURNING auth_revision", [email, hash]);
       if (!result.rowCount) throw new Error("Admin account not found");
-      await client.query("DELETE FROM admin_sessions WHERE user_id=$1", [result.rows[0].id]);
-      await client.query("COMMIT");
       console.log(`Password reset and sessions revoked: ${email}`);
     } else if (command === "disable") {
-      await client.query("BEGIN");
-      const result = await client.query("UPDATE admin_users SET disabled_at=now(), updated_at=now() WHERE email=$1 RETURNING id", [email]);
+      const result = await client.query("UPDATE admin_users SET disabled_at=now(), updated_at=now() WHERE email=$1 RETURNING auth_revision", [email]);
       if (!result.rowCount) throw new Error("Admin account not found");
-      await client.query("DELETE FROM admin_sessions WHERE user_id=$1", [result.rows[0].id]);
-      await client.query("COMMIT");
       console.log(`Admin account disabled: ${email}`);
     } else if (command === "enable") {
-      const result = await client.query("UPDATE admin_users SET disabled_at=NULL, updated_at=now() WHERE email=$1 RETURNING id", [email]);
+      const result = await client.query("UPDATE admin_users SET disabled_at=NULL, updated_at=now() WHERE email=$1 RETURNING auth_revision", [email]);
       if (!result.rowCount) throw new Error("Admin account not found");
       console.log(`Admin account enabled: ${email}`);
     }
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw error;
   } finally {
     await client.end();
   }

@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg, { Pool } from "pg";
+import { hashPassword } from "../../src/lib/admin/password.mjs";
 
 const upgradeDatabase = "echo_content_upgrade";
 
@@ -12,7 +13,7 @@ function withDatabase(url: string, database: string) {
   return target.toString();
 }
 
-const migrationFiles = ["001_inquiries.sql", "002_network_limits.sql", "003_content_admin.sql"];
+const migrationFiles = ["001_inquiries.sql", "002_network_limits.sql", "003_content_admin.sql", "004_admin_session_revision.sql"];
 
 const views = [
   "published_portfolio",
@@ -213,6 +214,42 @@ describe("additive content migration upgrade and least-privilege roles", () => {
       { rolname: "echo_content_admin", member: "echo_admin" },
       { rolname: "echo_content_reader", member: "echo_content" },
     ]);
+  });
+
+  it("upgrades migration 003 accounts in place and revokes pre-revision sessions", async () => {
+    const database = "echo_content_session_upgrade";
+    await owner.query(`CREATE DATABASE ${database}`);
+    const legacy = new pg.Client({ connectionString: withDatabase(process.env.TEST_OWNER_DATABASE_URL!, database) });
+    try {
+      await legacy.connect();
+      await legacy.query(`CREATE TABLE schema_migrations (
+        version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
+      for (const file of migrationFiles.slice(0, 3)) {
+        const sql = readFileSync(`db/migrations/${file}`, "utf8");
+        await legacy.query(sql);
+        await legacy.query("INSERT INTO schema_migrations(version, checksum) VALUES($1,$2)", [
+          file, createHash("sha256").update(sql).digest("hex"),
+        ]);
+      }
+      const passwordHash = await hashPassword("synthetic migration account phrase");
+      const { rows: [{ id }] } = await legacy.query(
+        "INSERT INTO admin_users(email, password_hash, disabled_at) VALUES($1,$2,now()) RETURNING id",
+        ["session-upgrade@example.invalid", passwordHash],
+      );
+      await legacy.query(`INSERT INTO admin_sessions(token_hash,user_id,csrf_token,expires_at)
+        VALUES(repeat('a',64),$1,repeat('b',32),now()+interval '1 hour')`, [id]);
+      const env = { ...process.env, MIGRATION_DATABASE_URL: withDatabase(process.env.TEST_OWNER_DATABASE_URL!, database) };
+      const migrate = (...args: string[]) => execFileSync(process.execPath, ["scripts/migrate.mjs", ...args], { env, stdio: "pipe", encoding: "utf8" });
+      expect(migrate()).toContain("Migrations applied");
+      expect(migrate("--verify")).toContain("Migrations verified");
+      const account = await legacy.query(`SELECT id, password_hash=$2 AS hash_preserved,
+        disabled_at IS NOT NULL AS disabled, auth_revision IS NOT NULL AS revision_set FROM admin_users WHERE id=$1`, [id, passwordHash]);
+      expect(account.rows).toEqual([{ id, hash_preserved: true, disabled: true, revision_set: true }]);
+      expect((await legacy.query("SELECT 1 FROM admin_sessions")).rowCount).toBe(0);
+    } finally {
+      await legacy.end();
+      await owner.query(`DROP DATABASE ${database} WITH (FORCE)`);
+    }
   });
 
   it("allows the public reader only SELECT on published views", async () => {

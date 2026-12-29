@@ -17,8 +17,8 @@ Source inspected at `9512e80c2e73a0bda16b71e02c07e750568be1e0` on
 [run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
 completed successfully at that SHA. It did not exercise the disposable PostgreSQL
 content-admin suite or the managed provider. ECHO-408 stays **PARTIAL**;
-R01 is **PARTIAL** and R02–R07 are **OPEN**. The original findings came from
-source review; the R01 entry now distinguishes local evidence from hosted acceptance.
+R01 and R02 are **PARTIAL**; R03–R07 are **OPEN**. The original findings came
+from source review. The entries distinguish local evidence from remaining checks.
 
 ### ECHO-408-R01 — High · PARTIAL · Managed TLS consistency
 
@@ -38,24 +38,31 @@ source review; the R01 entry now distinguishes local evidence from hosted accept
   fixture, each managed path refuses an untrusted certificate and a hostname
   mismatch; local socket workflows still pass.
 
-### ECHO-408-R02 — High · OPEN · Session invalidation concurrency
+### ECHO-408-R02 — High · PARTIAL · Session invalidation concurrency
 
-- **Confirmed:** `src/app/admin/api/login/route.ts` reads the enabled account
-  and verifies the password before calling `createAdminSession` in
-  `src/lib/admin/auth.ts`. Session issuance inserts by user ID without rechecking
-  credential state. `scripts/admin-account.mjs` changes the password or disables
-  the account and deletes existing sessions in one transaction. Session reads
-  reject disabled accounts but do not check a credential revision.
-- **Risk to verify:** An in-flight login may issue a session not covered by the
-  revocation. A disabled account cannot use a session while disabled; verify
-  that none survives reset or becomes usable after re-enable.
-- **Proposed:** Make session issuance conditional on the verified, still-enabled
-  account state and coordinate it atomically with account changes.
-- **Dependencies:** Disposable PostgreSQL and controlled concurrency in the
-  login/account-operation regression suite.
-- **Acceptance:** Controlled overlaps of login with reset and disable leave zero
+- **Root cause (source review):** Session issuance previously used the account ID
+  alone after password verification; it did not recheck the account state.
+- **Synchronization:** Login reads the password hash and account revision together
+  and verifies the password without holding any row lock. One SQL statement then
+  locks the account row and inserts only while the same revision is enabled.
+  A rejected issuance returns the existing generic 401 without a session cookie.
+- **Transaction boundary:** Migration 004 adds an opaque account revision and a
+  trigger for updates to the password or disabled state. The same transaction
+  rotates the revision and deletes the account's sessions while holding the row
+  lock. If issuance commits first, the update revokes it; if the update commits
+  first, issuance cannot use the previous revision. Rollback restores both the
+  revision and sessions. Any successful reset, disable or enable rotates the
+  revision. The database enforces this across app instances.
+- **Acceptance:** Controlled overlaps with reset and disable must leave no
   usable sessions authorized by the prior state, including after re-enable.
-  Existing sessions are revoked and fresh sign-in with current credentials works.
+  Previously issued sessions must be revoked and current credentials must work.
+- **Evidence and limits:** `PG-ADMIN-SESSION-REVISION` verifies the guarded
+  issuance and account-update orderings on disposable PostgreSQL using observed
+  lock barriers. Production-build loopback HTTP tests verify concurrent sign-ins
+  across two instances and account changes, invalid cookies, fresh sign-in, expiry
+  and logout. The baseline defect was not run and the barriers were at the
+  database boundary, not inside HTTP requests. Independent review is pending.
+  Revocation does not cancel requests that already passed authentication.
 
 ### ECHO-408-R03 — High · OPEN · Admin login availability
 
@@ -188,6 +195,13 @@ Migration `db/migrations/003_content_admin.sql` is additive and adds:
   active development (no stack, links, images, metrics or client results) and
   the approved public email channel.
 
+Migration `004_admin_session_revision.sql` adds the account revision and
+the transactional revocation trigger. When separately authorized to deploy,
+stop old admin login workers before applying migration 004, verify migrations,
+then start only the updated workers. The migration preserves accounts, passwords
+and disabled status, but clears existing admin sessions once: administrators
+must sign in again. Do not resume old writers after applying the migration.
+
 `scripts/provision-content-roles.mjs` creates two `NOLOGIN` capability groups:
 
 | Group | Privileges |
@@ -285,14 +299,15 @@ cluster, create synthetic accounts/records and check database log privacy.
 - `npm run qa:run -- --only PG-CONTENT-MANAGED-TLS --include-opt-in` — short-lived
   synthetic certificates generated with OpenSSL; real CLI and runtime tests on
   disposable loopback PostgreSQL, not hosted provider acceptance.
-- `npm run test:content-admin` — 2 Vitest files / 14 tests on the disposable
-  database plus a production `next start`: migration 003 upgrade from a
+- `npm run test:content-admin` — migration, session revision and HTTP tests on a
+  disposable PostgreSQL cluster and production `next start`: upgrade from a
   populated inquiry-only schema, role separation, anonymous/auth/CSRF/origin/
   rate-limit/session behavior, portfolio/team/contact CRUD and reorder,
   publish/unpublish privacy, WebP upload/re-encode/limits/serving, approved
   content/email, removed-concept boundaries and isolated inquiry submission.
   `npm run test:content-admin -- --migration-only` runs only the migration/role
-  file.
+  file. `npm run test:content-admin -- --sessions-only` runs the focused
+  PostgreSQL session-revision tests without a Next server.
 - `npm run test:inquiries -- --http` and `npm run test:operations` — the
   existing inquiry HTTP and operations/recovery regressions.
 - `npm run rehearse:content-admin` — requires the latest production build and

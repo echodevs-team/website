@@ -14,11 +14,15 @@ process.once("SIGINT", cancel); process.once("SIGTERM", cancel);
 try {
   cluster = await startLocalPostgres({ test: true });
   if (interrupted) throw new Error("Canceled");
+  const migrationOnly = process.argv.includes("--migration-only");
+  const sessionsOnly = process.argv.includes("--sessions-only");
   child = spawn(process.execPath, [
     "node_modules/vitest/vitest.mjs", "run", "--config", "vitest.integration.config.ts",
-    ...(process.argv.includes("--migration-only")
+    ...(migrationOnly
       ? ["tests/integration/content-migration-roles.test.ts"]
-      : ["tests/integration/content-migration-roles.test.ts", "tests/integration/content-admin-http.test.ts"]),
+      : sessionsOnly
+        ? ["tests/integration/admin-session-revision.test.ts"]
+        : ["tests/integration/admin-session-revision.test.ts", "tests/integration/content-migration-roles.test.ts", "tests/integration/content-admin-http.test.ts"]),
   ], {
     stdio: "inherit",
     env: {
@@ -34,7 +38,7 @@ try {
       INQUIRY_DIGEST_SECRET: randomBytes(32).toString("hex"),
       ECHO_DISPOSABLE_DB: cluster.database,
       ECHO_TEST_HTTP: "false",
-      ECHO_TEST_CONTENT_HTTP: process.argv.includes("--migration-only") ? "false" : "true",
+      ECHO_TEST_CONTENT_HTTP: migrationOnly || sessionsOnly ? "false" : "true",
     },
   });
   const [code] = await once(child, "exit");
@@ -53,6 +57,8 @@ try {
       "content-inquiry@example.invalid", "synthetic-draft-contact@example.invalid",
       "Synthetic Draft Secret", "Synthetic Draft Team Marker", "synthetic-exif-marker",
       "Synthetic Content Project", "upgrade-only@example.invalid",
+      "session-upgrade@example.invalid", "session-lifecycle@example.invalid",
+      "synthetic lifecycle original phrase", "synthetic lifecycle replacement phrase",
     ];
     if (markers.some((marker) => logs.includes(marker))) {
       console.error("Test database logging privacy check failed (contents withheld)");

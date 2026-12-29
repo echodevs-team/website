@@ -32,18 +32,23 @@ export function sessionTokenFromCookieHeader(cookieHeader: string | null) {
   return token && /^[0-9a-f]{64}$/.test(token) ? token : null;
 }
 
-export async function createAdminSession(pool: Pool, userId: string) {
+export async function createAdminSession(db: Pick<Pool, "query">, account: { id: string; authRevision: string }) {
   const token = randomBytes(32).toString("hex");
   const csrfToken = randomBytes(32).toString("base64url");
   const tokenHash = hashSessionToken(token);
   const expiresAt = new Date(Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000);
-  await pool.query("DELETE FROM admin_sessions WHERE expires_at <= now()");
-  await pool.query(
+  await db.query("DELETE FROM admin_sessions WHERE expires_at <= now()");
+  // Keep the account lock through the insert. Concurrent account updates
+  // either invalidate this session after issuance or change the revision
+  // before the guarded insert can take the lock.
+  const result = await db.query(
     `INSERT INTO admin_sessions(token_hash, user_id, csrf_token, expires_at)
-     VALUES($1,$2,$3,$4)`,
-    [tokenHash, userId, csrfToken, expiresAt],
+     SELECT $1, id, $3, $4 FROM admin_users
+     WHERE id=$2 AND auth_revision=$5 AND disabled_at IS NULL
+     FOR UPDATE`,
+    [tokenHash, account.id, csrfToken, expiresAt, account.authRevision],
   );
-  return { token, csrfToken, expiresAt };
+  return result.rowCount ? { token, csrfToken, expiresAt } : null;
 }
 
 export async function getAdminSessionFromCookieHeader(pool: Pool, cookieHeader: string | null): Promise<AdminSession | null> {
