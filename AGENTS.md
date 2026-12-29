@@ -19,7 +19,7 @@
 4. Implement smallest complete usable slice with validation, errors, accessibility, and tests; do not stop at visual mock-only if task requires persistence.
 5. Run relevant checks and record actual outputs. Never claim a browser/test/deploy result that did not occur.
 6. Review own diff for privacy leaks, secrets, unapproved external links, i18n, and performance regressions.
-7. Update ROADMAP task status only if acceptance evidence exists. Agents may create focused local Git commits for completed, verified logical changes (owner policy, 2026-11-12). Never push, rewrite shared history, or start a new development batch without explicit owner authorization; leave unrelated work uncommitted for human review.
+7. Update ROADMAP task status only if acceptance evidence exists. Follow the Git and commits rules below for local commits and branch pushes. Do not start a new development batch without explicit owner authorization; leave unrelated work uncommitted for human review.
 8. Record test outcomes in the QA registry: `npm run qa:run` for automated suites (clean tree, focused selection while iterating), and `npm run qa:manual` for human acceptance you were authorized to perform. Do not report status from console output alone.
 9. Report with ROADMAP's task report format and name next task.
 
@@ -40,9 +40,9 @@
 - Keep ROADMAP checkboxes for implementation status; do not duplicate QA pass/fail state there.
 
 ## Git and commits
-- Local commits are permitted for finished, verified changes within the authorized batch. Group related files into small, reviewable commits with task-ID Conventional Commit messages.
+- With explicit owner authorization to commit, agents may create focused local commits for finished, verified changes within the authorized batch. Group related files into small, reviewable commits with task-ID Conventional Commit messages.
 - Before each commit, review the staged file list, run `git diff --cached --check`, and confirm no secrets, generated credentials, `.local/` data, databases, build output or unrelated work are included.
-- Never push, force-push, tag, publish, change remotes or amend shared history. A commit is review evidence, not acceptance sign-off or release approval.
+- Agents may push only to an integration or feature branch with explicit owner authorization for that push and when permitted by higher-level instructions. Never push directly to `main`, force-push, rewrite shared history, merge without authorization, create or push tags, change remotes, or otherwise publish without authorization. Push authorization does not authorize deployment. A commit is review evidence, not acceptance sign-off or release approval.
 - New development batches, deployments and public actions still require explicit owner authorization.
 
 ## Engineering principles

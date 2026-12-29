@@ -278,7 +278,7 @@ Performance numbers are objectives, not promises and must not justify removing n
 
 **Never launch if:** inquiry reports success without persistence; forms leak personal data; mobile navigation fails; English/Arabic pages are incomplete; TLS missing; critical exploit present; fake evidence presented as fact; broken primary CTAs; no operational way to retrieve leads; no rollback/backup plan; or the mandatory §8.4 analytics capability is absent, mishandled personal data, or is enabled without an approved consent position and matching localized disclosure.
 
-**Change control:** The owner must approve domain/hosting costs, final public contacts, authentic portfolio entries, logo direction, privacy/retention policy, analytics provider and consent model, launch, and any outgoing communication involving a real customer. Developer agents may implement, test, refactor, and document authorized work within the allowed project workspace, and may create focused local commits for completed, verified changes. They must never push, rewrite shared history, tag or publish, and must not begin a new development batch without explicit owner authorization. Per-area accountability is defined in `docs/APPROVALS.md`, which does not itself grant any approval.
+**Change control:** The owner must approve domain/hosting costs, final public contacts, authentic portfolio entries, logo direction, privacy/retention policy, analytics provider and consent model, launch, and any outgoing communication involving a real customer. Developer agents may implement, test, refactor, and document authorized work within the allowed project workspace. Focused local commits and pushes to integration or feature branches require explicit owner authorization and remain subject to `AGENTS.md`; direct pushes to `main`, force pushes, shared-history rewriting and tagging remain prohibited. Push authorization does not authorize merges, deployments or new development batches. Per-area accountability is defined in `docs/APPROVALS.md`, which does not itself grant any approval.
 
 ## 11. Key unknowns / deferred owner decisions
 
@@ -301,7 +301,7 @@ D7 is narrowed by the 2026-11-05 approval: the HTML visual direction is already 
 
 ## 12. Definition of done (per task and per milestone)
 
-A task is done only if: implemented narrowly; meets acceptance criteria; tests/quality checks run and results included; desktop/mobile and locale regressions checked when UI-facing; docs/status updated; no new unresolved security/PII issue; and report references task ID. Focused local commits for verified changes are permitted; pushing or starting a new batch without owner authorization is not. A milestone is done only after its gate is demonstrated, not because its checklist was merely marked. The roadmap is the executable checklist.
+A task is done only if: implemented narrowly; meets acceptance criteria; tests/quality checks run and results included; desktop/mobile and locale regressions checked when UI-facing; docs/status updated; no new unresolved security/PII issue; and report references task ID. Commits and pushes follow the change-control rules above; starting a new batch requires explicit owner authorization. A milestone is done only after its gate is demonstrated, not because its checklist was merely marked. The roadmap is the executable checklist.
 
 ### 12.1 V1.0 definition of done (owner-approved 2026-11-15)
 
