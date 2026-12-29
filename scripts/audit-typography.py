@@ -59,10 +59,10 @@ captures = []
 warnings = []
 
 LOCALES = ('fa', 'en', 'ar')
-ROUTES = ('', '/services', '/work', '/work/analytics', '/work/chat', '/work/booking', '/about', '/contact', '/privacy')
+ROUTES = ('', '/services', '/work', '/about', '/contact', '/privacy')
 VIEWPORTS = {'320': (320, 720), '375': (375, 812), '768': (768, 900), '1024': (1024, 900), '1440': (1440, 900)}
 EXPECTED_DIR = {'fa': 'rtl', 'en': 'ltr', 'ar': 'rtl'}
-ALLOWED_FALLBACKS = {'U+2190', 'U+2192', 'U+2197'}
+ALLOWED_FALLBACKS = set()
 
 
 def pump(seconds=.1):

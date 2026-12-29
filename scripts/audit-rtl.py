@@ -202,12 +202,11 @@ CASES=[
     ('fa','/contact',MOBILE,'light'),('en','/contact',MOBILE,'light'),('ar','/contact',MOBILE,'light'),
     ('fa','/services',DESKTOP,'light'),('en','/services',DESKTOP,'light'),('ar','/services',DESKTOP,'light'),
     ('fa','/work',DESKTOP,'light'),('en','/work',DESKTOP,'light'),('ar','/work',DESKTOP,'light'),
-    ('fa','/work/analytics',DESKTOP,'light'),('en','/privacy',DESKTOP,'light'),('ar','/privacy',DESKTOP,'light'),
+    ('en','/privacy',DESKTOP,'light'),('ar','/privacy',DESKTOP,'light'),
     ('fa','',(320,720),'light'),('ar','',(320,720),'light'),('fa','/contact',(320,720),'light'),
     ('fa','',(768,900),'light'),('ar','/services',(768,900),'light'),
     ('fa','',(1024,900),'light'),('ar','',(1024,900),'light'),
     ('fa','/privacy',DESKTOP,'light'),('fa','/about',DESKTOP,'light'),('en','/about',DESKTOP,'light'),
-    ('en','/work/analytics',DESKTOP,'light'),('ar','/work/chat',DESKTOP,'light'),
     ('fa','/missing',DESKTOP,'light'),('ar','/missing',DESKTOP,'light'),
     ('fa','/services',(320,720),'light'),('ar','/work',(320,720),'light'),('fa','/privacy',(320,720),'light'),
 ]
@@ -242,12 +241,6 @@ with tempfile.TemporaryFile(mode='w+') as log:
                 capture(window,web,folder,name+'-rail',route,locale,theme,scroll='rail')
             if route=='' and width>=1024:
                 capture(window,web,folder,name+'-footer',route,locale,theme,scroll='bottom')
-            if route=='/work/chat' and width>=1024:
-                radii=evaluate(web,"return [...document.querySelectorAll('.sample-chat p')].map(p=>{const s=getComputedStyle(p);return {bl:s.borderBottomLeftRadius,br:s.borderBottomRightRadius,dir:s.direction};});")
-                first_zero='bl' if locale!='en' else 'br'
-                second_zero='br' if locale!='en' else 'bl'
-                check(len(radii)==2 and radii[0][first_zero]=='0px' and radii[1][second_zero]=='0px',name+': chat bubble tails mirror with locale '+json.dumps(radii))
-                capture(window,web,folder,name+'-visual',route,locale,theme,scroll='visual')
             if route=='/privacy' and width>=1024:
                 capture(window,web,folder,name+'-footer',route,locale,theme,scroll='bottom')
             if route=='/contact' and width<1024:

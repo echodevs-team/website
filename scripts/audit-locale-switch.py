@@ -1,9 +1,9 @@
 """ECHO-504 targeted locale-switch browser audit.
 
 Drives the installed WebKitGTK/Xvfb browser against a private loopback
-production server. Verifies desktop and mobile switching for the concept-detail
-slug, a homepage fragment, a marketing page and the preference cookie, without
-rerunning the full ECHO-503 screenshot matrix.
+production server. Verifies desktop and mobile switching for current marketing
+routes, an unknown work slug fallback, a homepage fragment and the preference
+cookie, without rerunning the full ECHO-503 screenshot matrix.
 
 Run: xvfb-run -a -s '-screen 0 1500x1100x24 -nolisten tcp' /usr/bin/python3 scripts/audit-locale-switch.py
 """
@@ -157,22 +157,22 @@ with tempfile.TemporaryFile(mode='w+') as log:
         engine = 'WebKitGTK '+'.'.join(str(v) for v in (WebKit2.get_major_version(), WebKit2.get_minor_version(), WebKit2.get_micro_version()))+' / Cairo snapshot'
         context = WebKit2.WebContext.new_ephemeral()
 
-        # Desktop: FA concept detail -> EN -> AR, preserving the slug.
+        # Desktop: FA work listing -> EN -> AR, preserving the route.
         window, web = open_window(context, 1440, 900)
-        navigate(web, origin+'/fa/work/chat', 'fa')
-        capture(web, 'fa-work-chat-before')
+        navigate(web, origin+'/fa/work', 'fa')
+        capture(web, 'fa-work-before')
         click(web, '.language-switch a[hreflang="en"]')
-        wait_path(web, '/en/work/chat')
+        wait_path(web, '/en/work')
         s = state(web)
         check(s['lang'] == 'en' and s['dir'] == 'ltr', 'desktop FA->EN sets EN direction')
         check('echo_locale=en' in s['cookie'], 'desktop FA->EN stores preference')
-        capture(web, 'en-work-chat-after')
+        capture(web, 'en-work-after')
         click(web, '.language-switch a[hreflang="ar"]')
-        wait_path(web, '/ar/work/chat')
+        wait_path(web, '/ar/work')
         s = state(web)
         check(s['lang'] == 'ar' and s['dir'] == 'rtl', 'desktop EN->AR sets AR direction')
         check('echo_locale=ar' in s['cookie'], 'desktop EN->AR stores preference')
-        capture(web, 'ar-work-chat-after')
+        capture(web, 'ar-work-after')
 
         # Homepage section fragment survives switching.
         navigate(web, origin+'/fa#process', 'fa')
@@ -207,7 +207,7 @@ with tempfile.TemporaryFile(mode='w+') as log:
 
         # Mobile: open the drawer and switch there as well.
         window, web = open_window(context, 375, 812)
-        navigate(web, origin+'/fa/work/booking', 'fa')
+        navigate(web, origin+'/fa/contact', 'fa')
         click(web, '.mobile-navigation > button')
         deadline = time.monotonic()+5
         while time.monotonic() < deadline:
@@ -215,14 +215,14 @@ with tempfile.TemporaryFile(mode='w+') as log:
                 break
             pump(.05)
         check(evaluate(web, "return !!document.querySelector('.mobile-dialog[open]');"), 'mobile drawer opens')
-        capture(web, 'fa-work-booking-mobile-drawer')
+        capture(web, 'fa-contact-mobile-drawer')
         click(web, '.mobile-dialog a[hreflang="en"]')
-        wait_path(web, '/en/work/booking')
+        wait_path(web, '/en/contact')
         s = state(web)
-        check(s['lang'] == 'en' and s['dir'] == 'ltr', 'mobile FA->EN keeps booking slug and direction')
+        check(s['lang'] == 'en' and s['dir'] == 'ltr', 'mobile FA->EN keeps contact route and direction')
         check('echo_locale=en' in s['cookie'], 'mobile switch stores preference')
         check(not s['dialogOpen'], 'mobile navigation leaves drawer closed')
-        capture(web, 'en-work-booking-mobile-after')
+        capture(web, 'en-contact-mobile-after')
         window.destroy()
         pump()
 

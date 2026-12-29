@@ -399,10 +399,11 @@ def page_metrics(web, kind):
         return evaluate(web, """
           const box=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {top:+r.top.toFixed(1),bottom:+r.bottom.toFixed(1),docTop:+(r.top+scrollY).toFixed(1)}};
           const concept=document.querySelector('#concept');
-          const cards=[...document.querySelectorAll('#concept .work-card')];
+          const cards=[...document.querySelectorAll('[data-work-kind]')];
           return {viewportH:innerHeight,
             sections:[...document.querySelectorAll('main > section[id]')].map(s=>({id:s.id,...box(s)})),
-            concept:box(concept), conceptHeading:box(concept&&concept.querySelector('h2')),
+            concept:box(concept),
+            groupHeadings:['internal-title','client-title'].map(id=>{const el=document.getElementById(id);return el?el.textContent.trim():null;}),
             cards:cards.map(box), cardsInFirstView:cards.filter(c=>c.getBoundingClientRect().top<innerHeight).length,
             jumpLinks:[...document.querySelectorAll('.work-jump-links a')].map(a=>a.textContent.trim())};
         """)
@@ -733,11 +734,17 @@ with tempfile.TemporaryFile(mode='w+') as log:
         # Phase-specific acceptance assertions (before records the defect).
         if args.phase == 'after':
             for name, metrics in work_metrics.items():
+                check(metrics['concept'] is None, name+': removed concept section is absent')
+                check([section['id'] for section in metrics['sections']] == ['internal', 'client'],
+                      name+': approved internal/client work groups remain '+json.dumps(metrics))
+                check(all(metrics['groupHeadings']), name+': both work group headings are present '+json.dumps(metrics))
+                check(len(metrics['jumpLinks']) == 2, name+': both work jump links are present '+json.dumps(metrics))
                 if name.endswith('1440-light') or name.endswith('1440-dark'):
-                    check(metrics['cardsInFirstView'] >= 1,
-                          name+': at least one concept card is visible in the initial 1440x900 viewport '+json.dumps(metrics))
-                check(metrics['concept'] is not None, name+': concept section still present')
-                check(len(metrics['sections']) == 3, name+': all three work category sections remain')
+                    check(metrics['sections'][0]['top'] < metrics['viewportH'],
+                          name+': internal work group starts in the initial 1440x900 viewport '+json.dumps(metrics))
+                    if metrics['cards']:
+                        check(metrics['cardsInFirstView'] >= 1,
+                              name+': published work card is visible in the initial 1440x900 viewport '+json.dumps(metrics))
 
         (OUT/'manifest.json').write_text(json.dumps({
             'task': TASK, 'phase': args.phase, 'engine': engine,
