@@ -111,10 +111,11 @@ function BenefitsAndProcess({ t, locale }: { t: HomeContent; locale: Locale }) {
   </>;
 }
 
-export function Homepage({ locale, portfolio = [], contacts = [] }: {
+export function Homepage({ locale, portfolio = [], contacts = [], inquiriesEnabled = false }: {
   locale: Locale;
   portfolio?: PublishedPortfolioItem[];
   contacts?: PublishedContactChannel[];
+  inquiriesEnabled?: boolean;
 }) {
   const t = homeContent[locale];
   const nav = getMessages(locale).Header;
@@ -132,9 +133,9 @@ export function Homepage({ locale, portfolio = [], contacts = [] }: {
       <Hero t={t} /><Services t={t} locale={locale} /><Portfolio t={t} locale={locale} items={portfolio} /><BenefitsAndProcess t={t} locale={locale} />
       <HomeSection id="contact" surface="solid"><div className="home-glass inquiry-composition">
         <div className="inquiry-copy"><p className="home-badge">{nav.contact}</p><Heading id="contact-title" eyebrow={inquiryCopy[locale].formLabel} content={{ title: t.inquiry.title, description: t.inquiry.description }} />
-          <p className="inquiry-notice">{inquiryCopy[locale].note}</p>
+          <p className="inquiry-notice" id="inquiry-availability">{inquiriesEnabled ? inquiryCopy[locale].note : inquiryCopy[locale].unavailable}</p>
           <ContactChannels channels={contacts} emptyText={t.contactsEmpty} className="contacts-pending" /></div>
-        <InquiryForm content={{ fields: t.fields }} locale={locale} copy={inquiryCopy[locale]} />
+        <InquiryForm content={{ fields: t.fields }} locale={locale} copy={inquiryCopy[locale]} availabilityNoteId="inquiry-availability" />
       </div></HomeSection>
     </main>
     <SectionRail links={links} label={t.navigation} />

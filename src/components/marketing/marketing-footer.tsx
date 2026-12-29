@@ -10,8 +10,8 @@ import { Link } from "../ui/link";
 import { ContactChannels } from "./contact-channels";
 
 /** Reference three-column footer. Published contact channels come from the
- * owner-managed database record; without verified channels the honest fallback
- * explains that the inquiry form is the available path. */
+ * owner-managed database record; without verified channels the fallback
+ * states that no direct channel is listed. */
 export function MarketingFooter({ locale, onHome = false, contacts = [] }: {
   locale: Locale;
   onHome?: boolean;
@@ -49,7 +49,7 @@ export function MarketingFooter({ locale, onHome = false, contacts = [] }: {
     <div className="footer-bottom-links">
       <Link href={localePath(locale, "/about")}>{nav.about}</Link>
       <Link href={localePath(locale, "/privacy")}>{nav.privacy}</Link>
-      <Link href={`${home}#hero`}>{t.backTop} ↑</Link>
+      <Link href={`${home}#hero`}>{t.backTop} <span aria-hidden="true">↑</span></Link>
     </div>
   </div></Footer>;
 }

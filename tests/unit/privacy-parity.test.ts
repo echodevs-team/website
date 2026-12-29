@@ -43,6 +43,11 @@ const claims = {
     fa: /نقش برنامه فقط می‌تواند درخواست درج کند/u,
     ar: /يمكن لدور التطبيق إدراج الطلبات فقط/u,
   },
+  contentAdminIsolation: {
+    en: /the content admin cannot access inquiries/u,
+    fa: /پنل مدیریت محتوا به درخواست‌ها دسترسی ندارد/u,
+    ar: /ولا تستطيع لوحة إدارة المحتوى الوصول إليها/u,
+  },
   oneYearCookie: {
     en: /echo_locale cookie for one year/u,
     fa: /کوکی echo_locale برای مدت یک سال/u,

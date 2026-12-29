@@ -96,6 +96,7 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
       [homeContent.ar.fields.description, /^أخبرونا/u],
       [aboutContent.ar.actions.primary, /^ابدأوا/u],
       [aboutContent.ar.actions.secondary, /^استكشفوا/u],
+      [aboutContent.ar.capabilities.cta, /^اقرأوا(?:\s|$)/u],
       [aboutContent.ar.next.services, /^راجعوا/u],
       [aboutContent.ar.next.work, /^استكشفوا/u],
       [aboutContent.ar.next.contact, /^افتحوا/u],
@@ -113,7 +114,8 @@ describe("ECHO-501 trilingual content parity and terminology", () => {
       [inquiryCopy.ar.note, /لا تعيدوا تحميلها/u],
     ];
     for (const [value, expected] of pluralInstructions) expect(value).toMatch(expected);
-    const singularStart = /^(?:ابدأ|استكشف|ناقش|صف|أدخل|راجع|حاول|انتظر|أعد|اكتب|اختر|تواصل|احتفظ|استخدم|أرسل|افتح|أخبرنا|لا تعِد)(?:\s|$)/u;
+    const singularStart = /^(?:ابدأ|استكشف|ناقش|صف|أدخل|راجع|حاول|انتظر|أعد|اكتب|اختر|تواصل|احتفظ|استخدم|أرسل|افتح|أخبرنا|اقرأ|لا تعِد)(?:\s|$)/u;
+    expect("اقرأ نطاق الخدمة").toMatch(singularStart);
     for (const value of contentStrings("ar")) expect(value).not.toMatch(singularStart);
   });
 

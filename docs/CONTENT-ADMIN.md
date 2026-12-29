@@ -72,10 +72,11 @@ from source review. The entries distinguish local evidence from remaining checks
   rotation, revocation and rollback on the installed trigger, and the role
   tests verify reader/admin/inquiry separation on the migrated schema. The
   [worker stop requirement](#database-and-least-privilege-roles) is unchanged.
-- **Limits:** Only the fixed implementation was exercised. The source finding
-  has not been reproduced dynamically on a vulnerable baseline; independent
-  review of the new HTTP evidence is pending. Revocation does not cancel
-  requests that already passed authentication.
+- **Review and limits:** The independent reviewer accepted the new HTTP
+  concurrency evidence for the published `0352727` baseline. Only the fixed
+  implementation was exercised; no dynamic vulnerable-baseline comparison
+  exists. This records evidence acceptance, not finding closure. Revocation
+  does not cancel requests that already passed authentication.
 
 ### ECHO-408-R03 — High · PARTIAL · Admin login availability
 

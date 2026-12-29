@@ -28,5 +28,5 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getPublishedPortfolio(locale),
     getPublishedContacts(locale),
   ]);
-  return <><Header locale={locale} /><Homepage locale={locale} portfolio={portfolio} contacts={contacts} /></>;
+  return <><Header locale={locale} /><Homepage locale={locale} portfolio={portfolio} contacts={contacts} inquiriesEnabled={process.env.INQUIRIES_ENABLED === "true"} /></>;
 }

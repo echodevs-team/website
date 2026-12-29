@@ -19,7 +19,7 @@ const fa: ChromeContent = {
     servicesHeading: "حوزه‌های خدمات",
     demos: "نمونه‌کارهای منتشرشده",
     contactHeading: "کانال‌های ارتباطی",
-    intake: "پذیرش پروژه با توافق دامنه",
+    intake: "دامنه پروژه با توافق طرفین",
     architecture: "معماری قابل نگهداری",
   },
 };
@@ -30,7 +30,7 @@ const en: ChromeContent = {
     servicesHeading: "Service pillars",
     demos: "Published work",
     contactHeading: "Contact channels",
-    intake: "Project intake by scope agreement",
+    intake: "Scope by agreement",
     architecture: "Maintainable architecture",
   },
 };
@@ -41,7 +41,7 @@ const ar: ChromeContent = {
     servicesHeading: "محاور الخدمات",
     demos: "الأعمال المنشورة",
     contactHeading: "قنوات التواصل",
-    intake: "استقبال المشاريع بعد اتفاق النطاق",
+    intake: "نطاق المشروع بالاتفاق",
     architecture: "بنية قابلة للصيانة",
   },
 };

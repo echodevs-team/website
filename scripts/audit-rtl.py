@@ -207,6 +207,7 @@ CASES=[
     ('fa','',(768,900),'light'),('ar','/services',(768,900),'light'),
     ('fa','',(1024,900),'light'),('ar','',(1024,900),'light'),
     ('fa','/privacy',DESKTOP,'light'),('fa','/about',DESKTOP,'light'),('en','/about',DESKTOP,'light'),
+    ('ar','/about',MOBILE,'dark'),('ar','/contact',DESKTOP,'dark'),
     ('fa','/missing',DESKTOP,'light'),('ar','/missing',DESKTOP,'light'),
     ('fa','/services',(320,720),'light'),('ar','/work',(320,720),'light'),('fa','/privacy',(320,720),'light'),
 ]
@@ -270,6 +271,15 @@ with tempfile.TemporaryFile(mode='w+') as log:
                 check(error_state['dir']==('ltr' if locale=='en' else 'rtl'),name+': failure status direction')
                 check(error_state['docWidth']<=width+1,name+': no horizontal overflow in failure state')
                 capture(window,web,folder,name+'-error',route,locale,theme,scroll='error')
+            if route=='/contact' and width==1440 and theme=='light':
+                # Native WebKit page zoom, not a CSS transform or a claim of manual acceptance.
+                web.set_zoom_level(2.0)
+                pump(.3)
+                zoom=evaluate(web,"const el=document.querySelector('#inquiry-availability');return {width:innerWidth,docWidth:document.documentElement.scrollWidth,note:el?.getBoundingClientRect().height||0};")
+                check(zoom['width']<width and zoom['docWidth']<=zoom['width']+1 and zoom['note']>0,name+': native 200% zoom reflow and visible form note '+json.dumps(zoom))
+                capture(window,web,folder,name+'-zoom200',route,locale,theme,scroll='form')
+                web.set_zoom_level(1.0)
+                pump(.2)
             if width<1024:
                 # Real keyboard/mobile-dialog check, including drawer side.
                 evaluate(web,"document.querySelector('.mobile-navigation > button').focus();return true;")

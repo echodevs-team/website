@@ -59,7 +59,7 @@ describe("ECHO-405 contact", () => {
     }
     expect(host.textContent).toContain(t.guidance.channelsTitle);
     expect(host.textContent).toContain(t.guidance.channelsNote);
-    expect(host.textContent).toContain(t.form.note);
+    expect(host.textContent).toContain(inquiryCopy[locale].unavailable);
     expect(host.textContent).not.toContain(inquiryCopy[locale].note);
 
     expect(host.querySelectorAll(".contact-step")).toHaveLength(3);
@@ -101,7 +101,8 @@ describe("ECHO-405 contact", () => {
     expect(host.textContent).toContain(homeContent[locale].fields.name);
     expect(host.textContent).toContain(inquiryCopy[locale].serviceLabels[0]);
     expect(host.textContent).toContain(inquiryCopy[locale].contactHint);
-    expect(host.textContent).toContain(contactContent[locale].form.note);
+    expect(form.getAttribute("aria-describedby")?.split(" ")).toContain("inquiry-availability");
+    expect(host.querySelector("#inquiry-availability")?.textContent).toBe(inquiryCopy[locale].unavailable);
 
     const ids = [...host.querySelectorAll("[id]")].map((node) => node.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -109,6 +110,13 @@ describe("ECHO-405 contact", () => {
       const href = link.getAttribute("href")!;
       expect(href).toMatch(/^(#contact(-inquiry)?|\/(fa|en|ar)(\/(about|contact|privacy|work)|(\/services)(#[a-z]+)?|#(hero|process|contact(-inquiry)?))?)$/);
     }
+  });
+
+  it.each(locales)("keeps conditional enabled guidance in %s without changing the form", (locale) => {
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<ContactPage locale={locale} inquiriesEnabled />);
+    expect(host.querySelector("#inquiry-availability")?.textContent).toBe(contactContent[locale].form.note);
+    expect(host.querySelectorAll("form")).toHaveLength(1);
   });
 
   it.each(locales)("makes Contact a real localized destination with equivalent-language switching in %s", (locale) => {

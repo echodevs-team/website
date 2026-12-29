@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { WorkDetailPage } from "@/components/marketing/work-detail-page";
-import { workContent } from "@/content/work";
 import { isLocale } from "@/i18n/config";
 import { PREVIEW_ROBOTS } from "@/lib/seo/policy";
 import { localizedAlternates } from "@/lib/seo/site";
@@ -19,9 +18,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!isLocale(locale)) return { robots: PREVIEW_ROBOTS };
   const item = await getPublishedPortfolioItem(locale, slug);
   if (!item) return { robots: PREVIEW_ROBOTS };
-  const kind = item.kind === "client" ? "client" : "internal";
   return {
-    title: `${item.title} — ${workContent[locale].groups[kind].badge}`,
+    title: item.title,
     description: item.summary,
     alternates: localizedAlternates(locale, `/work/${item.slug}`),
   };

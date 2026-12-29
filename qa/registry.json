@@ -228,6 +228,18 @@
       ],
       "note": "Disposable embedded PostgreSQL created under .local/test-pg-* and removed afterwards; migration, session revision, role checks and production HTTP admin and inquiry-isolation tests. Never points at a supplied or shared database."
     },
+    "postgres-launch-content": {
+      "command": "node scripts/test-launch-content.mjs",
+      "timeoutMs": 180000,
+      "optIn": true,
+      "requiresPath": ["node_modules/@embedded-postgres/linux-x64/native/bin/initdb", ".next/BUILD_ID"],
+      "note": "Disposable A15 seed and draft-only states through the production HTTP server; intake is disabled throughout."
+    },
+    "launch-content-unit": {
+      "command": "npm test -- tests/unit/about.test.tsx tests/unit/contact.test.tsx tests/unit/homepage.test.tsx tests/unit/footer.test.tsx tests/unit/localization-parity.test.tsx tests/unit/claims.test.ts tests/unit/marketing-audit.test.tsx tests/unit/privacy.test.tsx tests/unit/work.test.tsx tests/unit/work-details.test.tsx tests/unit/assets.test.ts",
+      "timeoutMs": 180000,
+      "note": "Focused ECHO-407 component, parity, claim and asset regressions; does not replace human content and accessibility review."
+    },
     "browser-content-admin": {
       "command": "npm run rehearse:content-admin",
       "timeoutMs": 1200000,
@@ -1480,6 +1492,32 @@
         "package.json",
         "next.config.ts"
       ]
+    },
+    {
+      "id": "PG-LAUNCH-CONTENT",
+      "title": "A15 seeded and empty launch-content states over production HTTP",
+      "category": "integration",
+      "type": "automated",
+      "suite": "postgres-launch-content",
+      "milestones": ["ECHO-402", "ECHO-403", "ECHO-404", "ECHO-405", "ECHO-407", "ECHO-408"],
+      "locales": ["fa", "en", "ar"],
+      "expected": "Only approved seed content appears; drafting the seeds removes the content and the detail is a true localized 404. Preview robots, empty sitemap, and disabled intake remain in both states.",
+      "evidence": "Production HTTP fixture command log.",
+      "criticality": "high",
+      "releaseRelevant": true
+    },
+    {
+      "id": "LAUNCH-CONTENT-UNIT",
+      "title": "Focused trilingual launch-content, claim, asset and accessibility regressions",
+      "category": "unit",
+      "type": "automated",
+      "suite": "launch-content-unit",
+      "milestones": ["ECHO-407", "ECHO-502"],
+      "locales": ["fa", "en", "ar"],
+      "expected": "Current market-facing components pass focused link, label, asset, and locale assertions, including preview form notes and the Arabic About imperative.",
+      "evidence": "Vitest summary in the command log.",
+      "criticality": "high",
+      "releaseRelevant": true
     },
     {
       "id": "BROWSER-CONTENT-ADMIN",

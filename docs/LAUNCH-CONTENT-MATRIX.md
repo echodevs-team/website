@@ -51,6 +51,46 @@ conflict:
   defaults are preserved; no owner/legal approval, deployment or release
   acceptance is recorded or implied.
 
+## ECHO-407 current A15 audit
+
+Reviewed against integration baseline `0352727` for A14 Step 1, FA/EN/AR. The
+table below gives current dispositions for the grouped surfaces in the historical
+§3 inventory. “Keep” means existing technical behavior or approved A15 facts,
+not approval of all current wording. QA results are recorded separately.
+
+| Surface / task | Current disposition and supporting source |
+| --- | --- |
+| Shared header, footer, links and contact | Keep the existing mark, routes, alternate-language links and mixed-direction isolation. Footer Work points to published work, not concepts. The back-to-top arrow stays visible but is hidden from the accessible name. The footer badge now says “Scope by agreement,” not “Project intake by scope agreement.” Home/footer show no direct-channel claim when the published list is empty; published contact comes from `ContactChannels`, not a hardcoded fallback. Brand nouns, transliteration and chip policy still require D7. |
+| Home hero, capability strip, service cards, benefits, process | Keep the existing composition and proposal framing. Capability, services, delivery and handoff wording is not evidence of previous outcomes; confirm or omit the corresponding claims in D7/A2. The old FA “Focused services” phrase is absent. The empty portfolio no longer says the inquiry is available; Home explicitly announces that preview submissions are unavailable when the API flag is off. |
+| Services and examples (ECHO-401/407) | The three pillars and exclusions remain. Examples are illustrative, not portfolio proof; confirm offerings, terminology, boundaries and service-name alignment. No hosting or performance commitments added. |
+| Work index and detail (ECHO-402/403) | `published_*` views and the A15 seed replace the old concept groups/routes. GraphDesk stays internal and under active development; no stack, customer, metrics, links or images are asserted. Client and unpublished empty states stay honest. Visible badges remain; detail metadata now uses the item title with the shared site template. The old concept problem/solution region label is superseded by the existing overview heading. Public media, if supplied later, still needs permission and reviewed alt text. |
+| About (ECHO-404) | The published-team list remains empty under the seed; no placeholder profiles. AR capability CTA changes `اقرأ نطاق الخدمة` → `اقرأوا نطاق الخدمة` under the existing plural rule, with an explicit regression. The About note now points to Contact for listed channels and intake status, rather than calling the form the available contact path. Existing principles and process claims remain D7/A2 questions. |
+| Contact and inquiries (ECHO-405) | Keep the approved `echodevs.team@gmail.com` and the shared form. Replace “Use a verified channel below or send the project inquiry” with “Use a listed channel to contact Echo Devs.” The form link now names its destination rather than implying submission. The visible and form-associated notice says “This preview does not accept project inquiries through the form.” The confirmation section is conditional; saved inquiries do not guarantee a reply, proposal or project start. D5 still needs a named lead reader and confirmed follow-up process. |
+| Privacy (ECHO-406) | State that the disclosure describes the public project inquiry, not that it is the only personal-information form. Replace “no public read endpoint or web admin” with inquiry-specific wording: no public inquiry read endpoint, and the content admin cannot access inquiries. Retention, privacy contact and all other policy unknowns remain open. No tracking exists, and the no-analytics disclosure is unchanged. |
+| Metadata, 404, assets (ECHO-407/502/506) | Keep true localized 404s, locale/direction, preview noindex and empty sitemap. Check all existing primary routes/anchors; keep only approved contacts and published asset output. Fonts are self-hosted with existing licence and provenance; the seed adds no raster claims or references. No new organization facts, domain, external assets or indexing. |
+
+**Questions and wording proposals for C1 (not approvals):**
+
+- **AR reviewer:** confirm `اقرأوا نطاق الخدمة` and the new contact and privacy
+  wording. For C1a-L04, consider `… أو العنوان غير مكتمل` in the 404. For L07,
+  decide whether `اعتماد أمني` and `شهادة امتثال` should stay distinct in context.
+- **FA/AR and legal:** for C1a-M03, consider `شناسه تصادفی UUID` / `معرّف UUID عشوائي`.
+  The intended meaning is a non-semantic reference, not anonymous inquiry data.
+  Confirm wording against the technical disclosure before replacing it.
+- **EN editor and FA/AR reviewers:** confirm current Contact summaries and
+  propose shorter About/Services/Privacy metadata (roughly 160 characters
+  where natural, not a hard limit). EN candidates: “Explore Echo Devs’ approach
+  to software, from defining the problem to handoff”; “Explore possible scopes
+  for websites, custom systems and automation. Examples are illustrative”;
+  “How project inquiry information is handled. This is a technical disclosure,
+  not a final privacy notice.” Translate only with reviewer input; preserve
+  scope limits and legal-review qualifiers. Review accessibility labels and
+  new UI copy in context. No wholesale spelling or optional styling pass.
+- **Owner:** D1/D2/D3/D5/D7/D8 remain the source for exact facts, permissions,
+  omissions and reviewer assignments. A15 already settles the three concept
+  removals, minimal GraphDesk seed and the approved email. D6/D9 and A13/D10
+  still prevent legal/intake/analytics launch acceptance.
+
 ## 1. Priority order
 
 **Launch-first P0 sequence (current):**

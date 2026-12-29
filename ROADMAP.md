@@ -434,6 +434,15 @@ download, dependency, security/global rendering or marketing-source change.
   remain open. Exact reproduction, file inventory and evidence: `docs/P4-AUDIT.md`
   desktop capture section. No checkbox closed, release or next task started.
 
+### ECHO-407 A14 Step 1 follow-up — current A15 content
+
+**PARTIAL.** The current-branch audit, targeted corrections, and outstanding
+reviewer decisions are in [the A15 audit addendum](docs/LAUNCH-CONTENT-MATRIX.md#echo-407-current-a15-audit).
+ECHO-402–408 checkboxes remain open: local implementation and verification are
+not final native, editorial, owner, legal, browser or release acceptance.
+Next after independent review: obtain the remaining owner fact packet and named
+C1 reviewers, then apply their approved facts, omissions and wording in C2.
+
 ### ECHO-408 implementation evidence — 2026-12-27; runtime validation 2026-12-28
 
 **Later hosted CI baseline:** GitHub Actions [run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
@@ -564,14 +573,14 @@ Registration does not change any QA or owner acceptance record.
 | Finding | Severity | Status | Follow-up |
 |---|---|---|---|
 | `ECHO-408-R01` | High | PARTIAL | Shared managed TLS policy verified with synthetic certificates and local PostgreSQL (`PG-CONTENT-MANAGED-TLS`); verify both tools and runtime pools with the approved provider's CA, DNS name and scoped credentials. |
-| `ECHO-408-R02` | High | PARTIAL | `PG-ADMIN-SESSION-REVISION` covers both commit orders for reset, disable and disable/re-enable in production-build HTTP tests, plus migration and rollback checks on disposable PostgreSQL. The vulnerable baseline was not executed; independent review of the new evidence is pending. |
+| `ECHO-408-R02` | High | PARTIAL | `PG-ADMIN-SESSION-REVISION` covers both commit orders for reset, disable and disable/re-enable in production-build HTTP tests, plus migration and rollback checks on disposable PostgreSQL. The independent reviewer accepted the new HTTP concurrency evidence. Dynamic vulnerable-baseline comparison remains absent. |
 | `ECHO-408-R03` | High | PARTIAL | `PG-CONTENT-ADMIN-HTTP` verifies shared login limits, valid-login denial and deterministic recovery against two local app instances; application protections are unchanged. Owner-approved ingress/recovery and staged verification of containment and recovery time remain required. |
 | `ECHO-408-R04` | Medium | OPEN | Identify and safely clean up unused media while protecting draft and published references. |
 | `ECHO-408-R05` | Medium | OPEN | Document public outage behavior and measure DB capacity and work-slug lookup cost. |
 | `ECHO-408-R06` | Medium | OPEN | Run disposable PostgreSQL content-admin integration coverage in hosted CI. |
 | `ECHO-408-R07` | Medium | OPEN | Separate save and refresh outcomes, make retries safe, and reject stale edits. |
 
-**Next recommended task:** Independently review the local R02/R03 evidence and
+**Remaining Batch A follow-up when hosted work resumes:** Independently review the local R03 evidence and
 complete `ECHO-408-R01` provider verification with separately approved staging
 access. For R03, obtain owner approval of ingress and recovery before staging
 acceptance. Batch B still starts with R04 after Batch A, subject to separate

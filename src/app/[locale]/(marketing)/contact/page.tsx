@@ -23,5 +23,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const contacts = await getPublishedContacts(locale);
-  return <><Header locale={locale} path="/contact" /><ContactPage locale={locale} contacts={contacts} /></>;
+  return <><Header locale={locale} path="/contact" /><ContactPage locale={locale} contacts={contacts} inquiriesEnabled={process.env.INQUIRIES_ENABLED === "true"} /></>;
 }

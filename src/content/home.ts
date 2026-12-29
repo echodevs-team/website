@@ -12,7 +12,7 @@ export type HomeContent = {
   portfolioEmpty: Item; portfolioCta: string; portfolioKindBadge: Record<PortfolioKind, string>;
   benefitsHeading: Item; benefitsEyebrow: string; benefits: readonly Item[];
   processHeading: Item; processEyebrow: string; steps: readonly Item[];
-  inquiry: Item; unavailable: string; submissionUnavailable: string; contactsEmpty: string;
+  inquiry: Item; contactsEmpty: string;
   fields: { name: string; contact: string; service: string; timeline: string; description: string; undecided: string };
   footer: string; navigation: string; processLabel: string; benefitsLabel: string; backTop: string;
 };
@@ -39,7 +39,7 @@ const en: HomeContent = {
   portfolioEyebrow: "Portfolio and internal products",
   portfolioHeading: { title: "Work published by Echo Devs", description: "Client projects and internal products are labeled clearly. Entries are published from the owner-managed content record, with no implied results beyond what is stated." },
   portfolioNote: "Each entry identifies whether it is client work or an internal product. Details are maintained by Echo Devs and updated as work progresses.",
-  portfolioEmpty: { title: "No approved work entries yet", description: "Approved project entries appear here once the owner publishes them. The project inquiry remains available for a direct conversation." },
+  portfolioEmpty: { title: "No approved work entries yet", description: "Approved project entries appear here once the owner publishes them." },
   portfolioCta: "View project",
   portfolioKindBadge: { internal: "Internal project", client: "Client project" },
   benefitsEyebrow: "Why Echo Devs?", benefitsHeading: { title: "Make the collaboration concrete", description: "A proposed working approach, not evidence of past client outcomes. Use these checkpoints to define the project together." },
@@ -60,7 +60,7 @@ const en: HomeContent = {
     { title: "Delivery & support planning", description: "Prepare deployment and documentation; agree on maintenance and support separately." },
   ],
   inquiry: { title: "An idea in mind? Let's shape it together.", description: "Describe the problem, who it affects and the constraints you know. Online submission depends on secure storage and a review process being in place." },
-  unavailable: "Project inquiries are not available yet. This preview does not collect or send information.", submissionUnavailable: "Submission unavailable", contactsEmpty: "Public contact channels are added after owner verification. The project inquiry remains the implemented contact path.",
+  contactsEmpty: "No direct contact channels are listed here.",
   fields: { name: "Full name", contact: "Email or phone", service: "Requested service", timeline: "Preferred timeline (optional)", description: "Tell us about your project", undecided: "To be discussed" },
   footer: "Websites, custom software and practical AI. A software engineering studio focused on thoughtful digital products.", navigation: "Explore the homepage", backTop: "Back to top",
 };
@@ -83,7 +83,7 @@ const fa: HomeContent = {
   portfolioEyebrow: "نمونه‌کارها و محصولات داخلی",
   portfolioHeading: { title: "کارهای منتشرشدهٔ اکو دوز", description: "پروژه‌های مشتری و محصولات داخلی با برچسب روشن از هم جدا می‌شوند. هر مدخل از سامانهٔ محتوای تحت مدیریت مالک منتشر می‌شود و نتیجه‌ای فراتر از متن آن ادعا نمی‌شود." },
   portfolioNote: "هر مدخل مشخص می‌کند پروژه مشتری است یا محصول داخلی. جزئیات توسط اکو دوز نگهداری و همراه پیشرفت کار به‌روزرسانی می‌شود.",
-  portfolioEmpty: { title: "هنوز مدخل تأییدشده‌ای برای انتشار نیست", description: "مدخل‌های تأییدشده پس از انتشار توسط مالک اینجا نمایش داده می‌شوند. فرم درخواست پروژه برای گفتگوی مستقیم در دسترس است." },
+  portfolioEmpty: { title: "هنوز مدخل تأییدشده‌ای برای انتشار نیست", description: "مدخل‌های تأییدشده پس از انتشار توسط مالک اینجا نمایش داده می‌شوند." },
   portfolioCta: "دیدن پروژه",
   portfolioKindBadge: { internal: "محصول داخلی", client: "پروژه مشتری" },
   benefitsEyebrow: "چرا اکو دوز؟", benefitsHeading: { title: "همکاری با اکو دوز، روشن و ملموس", description: "رویکرد پیشنهادی همکاری، نه مدرک نتایج مشتریان گذشته. این موارد مبنای تعریف مشترک پروژه‌اند." },
@@ -102,7 +102,7 @@ const fa: HomeContent = {
     { title: "تست و بررسی کیفیت", description: "بررسی کارکرد، دسترس‌پذیری، امنیت و واکنش‌گرایی بر اساس معیارهای توافق‌شده." },
     { title: "تحویل و برنامه‌ریزی پشتیبانی", description: "آماده‌سازی استقرار و مستندات؛ توافق جداگانه بر مسئولیت نگهداری و پشتیبانی." },
   ],
-  inquiry: { title: "ایده‌ای در ذهن دارید؟ بیایید با هم آن را بسازیم.", description: "مسئله، کاربران و محدودیت‌های شناخته‌شده را شرح دهید. ثبت آنلاین به فراهم‌بودن ذخیره امن و فرآیند بررسی درخواست‌ها وابسته است." }, unavailable: "ثبت درخواست پروژه هنوز فعال نیست. این پیش‌نمایش اطلاعاتی دریافت یا ارسال نمی‌کند.", submissionUnavailable: "ارسال درخواست غیرفعال است", contactsEmpty: "کانال‌های ارتباطی عمومی پس از تأیید مالک اضافه می‌شوند. فرم درخواست پروژه مسیر ارتباطی پیاده‌سازی‌شده است.", fields: { name: "نام و نام خانوادگی", contact: "ایمیل یا شماره تماس", service: "نوع خدمت درخواستی", timeline: "زمان‌بندی ترجیحی (اختیاری)", description: "توضیحات نیازمندی پروژه", undecided: "نیازمند گفتگو" }, footer: "وب‌سایت، نرم‌افزار سفارشی و هوش مصنوعی کاربردی؛ استودیوی مهندسی نرم‌افزار با تمرکز بر محصولات دیجیتال سنجیده.", navigation: "بخش‌های صفحه", backTop: "بازگشت به بالا",
+  inquiry: { title: "ایده‌ای در ذهن دارید؟ بیایید با هم آن را بسازیم.", description: "مسئله، کاربران و محدودیت‌های شناخته‌شده را شرح دهید. ثبت آنلاین به فراهم‌بودن ذخیره امن و فرآیند بررسی درخواست‌ها وابسته است." }, contactsEmpty: "هیچ کانال ارتباطی مستقیمی در این بخش درج نشده است.", fields: { name: "نام و نام خانوادگی", contact: "ایمیل یا شماره تماس", service: "نوع خدمت درخواستی", timeline: "زمان‌بندی ترجیحی (اختیاری)", description: "توضیحات نیازمندی پروژه", undecided: "نیازمند گفتگو" }, footer: "وب‌سایت، نرم‌افزار سفارشی و هوش مصنوعی کاربردی؛ استودیوی مهندسی نرم‌افزار با تمرکز بر محصولات دیجیتال سنجیده.", navigation: "بخش‌های صفحه", backTop: "بازگشت به بالا",
 };
 
 const ar: HomeContent = {
@@ -123,7 +123,7 @@ const ar: HomeContent = {
   portfolioEyebrow: "الأعمال والمنتجات الداخلية",
   portfolioHeading: { title: "أعمال تنشرها إيكو ديفز", description: "تُفصل مشاريع العملاء والمنتجات الداخلية بوسوم واضحة. يُنشر كل مدخل من سجل المحتوى الذي يديره المالك، دون ادعاء نتائج تتجاوز ما ورد فيه." },
   portfolioNote: "يوضح كل مدخل ما إذا كان مشروع عميل أو منتجًا داخليًا. تحتفظ إيكو ديفز بالتفاصيل وتحدّثها مع تقدم العمل.",
-  portfolioEmpty: { title: "لا توجد مدخلات معتمدة بعد", description: "تظهر المدخلات المعتمدة هنا بعد نشرها من المالك. ويبقى نموذج طلب المشروع متاحًا لمحادثة مباشرة." },
+  portfolioEmpty: { title: "لا توجد مدخلات معتمدة بعد", description: "تظهر المدخلات المعتمدة هنا بعد نشرها من المالك." },
   portfolioCta: "عرض المشروع",
   portfolioKindBadge: { internal: "منتج داخلي", client: "مشروع عميل" },
   benefitsEyebrow: "لماذا إيكو ديفز؟", benefitsHeading: { title: "تعاون واضح وملموس", description: "نهج عمل مقترح، وليس دليلًا على نتائج عملاء سابقين. هذه نقاط تساعد على تحديد المشروع معًا." },
@@ -142,7 +142,7 @@ const ar: HomeContent = {
     { title: "الاختبار ومراجعة الجودة", description: "فحص الوظائف وإمكانية الوصول والأمان والتجاوب وفق معايير متفق عليها." },
     { title: "التسليم وتخطيط الدعم", description: "إعداد النشر والتوثيق والاتفاق منفصلًا على مسؤوليات الصيانة والدعم." },
   ],
-  inquiry: { title: "لديكم فكرة؟ لنبلورها معًا.", description: "صفوا المشكلة ومن يتأثر بها والقيود المعروفة. يعتمد الإرسال الإلكتروني على توفر تخزين آمن وعملية لمراجعة الطلبات." }, unavailable: "طلبات المشاريع غير متاحة بعد. هذه المعاينة لا تجمع المعلومات ولا ترسلها.", submissionUnavailable: "الإرسال غير متاح", contactsEmpty: "تُضاف قنوات التواصل العامة بعد تحقق المالك. ويبقى نموذج طلب المشروع مسار التواصل المنفذ.", fields: { name: "الاسم الكامل", contact: "البريد الإلكتروني أو الهاتف", service: "الخدمة المطلوبة", timeline: "المدة المفضلة (اختياري)", description: "أخبرونا عن مشروعكم", undecided: "يُناقش لاحقًا" }, footer: "مواقع وبرمجيات مخصصة وذكاء اصطناعي عملي؛ استوديو هندسة برمجيات يركز على منتجات رقمية مدروسة.", navigation: "أقسام الصفحة", backTop: "العودة إلى الأعلى",
+  inquiry: { title: "لديكم فكرة؟ لنبلورها معًا.", description: "صفوا المشكلة ومن يتأثر بها والقيود المعروفة. يعتمد الإرسال الإلكتروني على توفر تخزين آمن وعملية لمراجعة الطلبات." }, contactsEmpty: "لا توجد قنوات تواصل مباشرة مدرجة هنا.", fields: { name: "الاسم الكامل", contact: "البريد الإلكتروني أو الهاتف", service: "الخدمة المطلوبة", timeline: "المدة المفضلة (اختياري)", description: "أخبرونا عن مشروعكم", undecided: "يُناقش لاحقًا" }, footer: "مواقع وبرمجيات مخصصة وذكاء اصطناعي عملي؛ استوديو هندسة برمجيات يركز على منتجات رقمية مدروسة.", navigation: "أقسام الصفحة", backTop: "العودة إلى الأعلى",
 };
 
 export const homeContent: Record<Locale, HomeContent> = { fa, en, ar };

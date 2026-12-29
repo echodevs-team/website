@@ -125,7 +125,7 @@ const en: AboutContent = {
     services: "Review services",
     work: "Explore published work",
     contact: "Open the project inquiry",
-    note: "The project inquiry is the implemented contact path and is available on both the homepage and the Contact page.",
+    note: "See the Contact page for listed channels and the status of online inquiries.",
   },
 };
 
@@ -221,7 +221,7 @@ const fa: AboutContent = {
     services: "بررسی خدمات",
     work: "مشاهده نمونه‌کارهای منتشرشده",
     contact: "بازکردن فرم درخواست پروژه",
-    note: "فرم درخواست پروژه مسیر ارتباطی پیاده‌شده است و در صفحه اصلی و صفحه تماس در دسترس است.",
+    note: "کانال‌های ارتباطی و وضعیت ارسال درخواست آنلاین را در صفحه تماس ببینید.",
   },
 };
 
@@ -254,7 +254,7 @@ const ar: AboutContent = {
     eyebrow: "القدرات",
     title: "تطوير المنتج من الواجهة إلى التشغيل",
     description: "تُجمع القدرات بحسب كل مشروع. صفحة الخدمات توضح المخرجات المحتملة والحدود ونقاط الاتفاق لكل محور.",
-    cta: "اقرأ نطاق الخدمة",
+    cta: "اقرأوا نطاق الخدمة",
     items: [
       { title: "تصميم المنتج والواجهة", description: "معمارية المعلومات والتخطيط المتجاوب وحالات التفاعل ومكونات ميسرة للمحتوى الحقيقي وكلا اتجاهي الكتابة.", service: "websites" },
       { title: "هندسة تطبيقات الويب", description: "واجهات تُعرض من الخادم وتدفقات تتطلب مصادقة وبيانات مُتحقق منها لأدوار مستخدمين محددة.", service: "software" },
@@ -317,7 +317,7 @@ const ar: AboutContent = {
     services: "راجعوا الخدمات",
     work: "استكشفوا الأعمال المنشورة",
     contact: "افتحوا نموذج طلب المشروع",
-    note: "نموذج طلب المشروع هو مسار التواصل المنفذ، وهو متاح في الصفحة الرئيسية وصفحة التواصل.",
+    note: "راجعوا صفحة التواصل للاطلاع على القنوات المنشورة وحالة استقبال الطلبات عبر الإنترنت.",
   },
 };
 

@@ -47,7 +47,7 @@ describe("reference footer composition", () => {
     expect(footer.querySelector(`a[href="/${locale}/work"]`)?.textContent).toBe(chrome.footer.demos);
     expect(footer.querySelector(`a[href="/${locale}/contact"]`)).not.toBeNull();
     expect(footer.querySelector(`a[href="/${locale}/privacy"]`)?.textContent).toBeTruthy();
-    expect(footer.querySelector(`a[href="#hero"]`)?.textContent).toContain("↑");
+    expect(footer.querySelector(`a[href="#hero"] [aria-hidden="true"]`)?.textContent).toBe("↑");
     // Unverified legal, contact and infrastructure claims stay out of the shared shell.
     expect(footer.innerHTML).not.toMatch(/mailto:|https?:\/\/|©|HIPAA|24\/7|SLA|contact@|github|telegram/i);
   });

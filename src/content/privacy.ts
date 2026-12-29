@@ -33,7 +33,7 @@ const en: PrivacyContent = {
   data: {
     eyebrow: "What we collect",
     title: "Inquiry information and why it is requested",
-    description: "The project inquiry is the only personal-information form on this site. It asks for what is needed to understand and answer a project request, not for an account or a marketing profile.",
+    description: "This section describes the public project inquiry form. It asks for what is needed to understand and answer a project request, not for an account or a marketing profile.",
     cards: [
       { icon: "person", title: "Your details", body: "The form asks for a full name and a project description of 20–5000 characters. Both are required. Do not include passwords, identity documents or other sensitive personal information." },
       { icon: "web", title: "A reply channel", body: "Email and international phone are separate optional fields, but at least one is required. The server normalizes phone spacing and local digits before validation; no verification or messaging service is connected." },
@@ -48,7 +48,7 @@ const en: PrivacyContent = {
     cards: [
       { icon: "code", title: "Server validation", body: "The endpoint accepts JSON only, caps the request at 32 KiB, checks the exact site origin, applies one shared schema and performs the database write in a transaction." },
       { icon: "chip", title: "Database record", body: "A stored inquiry contains the submitted fields, an opaque UUID reference, created and updated timestamps and a processing status. Submitted text is stored as text, never rendered as HTML or inserted into analytics." },
-      { icon: "person", title: "Who may access it", body: "The application role can insert inquiries but cannot read, update or delete them. Private readback and erasure use separate owner-approved capability groups and command-line tools; there is no public read endpoint or web admin." },
+      { icon: "person", title: "Who may access it", body: "The application role can insert inquiries but cannot read, update or delete them. Private readback and erasure use separate capability groups and command-line tools. There is no public inquiry read endpoint, and the content admin cannot access inquiries." },
       { icon: "cloud", title: "Protection limits", body: "Parameterized SQL and least-privilege roles are implemented. Production TLS, hosting, encryption at rest, provider logging, named operators and access revocation are not approved or verified, so no security certification is claimed." },
     ],
   },
@@ -107,7 +107,7 @@ const fa: PrivacyContent = {
   data: {
     eyebrow: "چه اطلاعاتی جمع می‌شود",
     title: "اطلاعات درخواست و دلیل درخواست آن",
-    description: "فرم درخواست پروژه تنها فرم اطلاعات شخصی این سایت است و فقط چیزی را می‌پرسد که برای فهم و پاسخ به درخواست لازم است، نه حساب کاربری یا پروفایل بازاریابی.",
+    description: "این بخش فرم عمومی درخواست پروژه را توضیح می‌دهد. فرم فقط اطلاعات لازم برای فهم و پاسخ به درخواست را می‌پرسد، نه برای حساب کاربری یا پروفایل بازاریابی.",
     cards: [
       { icon: "person", title: "مشخصات شما", body: "فرم نام کامل و توضیح پروژه (۲۰ تا ۵۰۰۰ نویسه) را می‌خواهد؛ هر دو الزامی‌اند. رمز عبور، مدرک هویتی یا اطلاعات شخصی حساس وارد نکنید." },
       { icon: "web", title: "راه پاسخ", body: "ایمیل و شماره تلفن بین‌المللی دو فیلد جداگانه و اختیاری هستند، اما دست‌کم یکی الزامی است. سرور فاصله‌ها و ارقام محلی تلفن را پیش از اعتبارسنجی یکسان می‌کند؛ سرویس تأیید یا پیام‌رسانی متصل نیست." },
@@ -122,7 +122,7 @@ const fa: PrivacyContent = {
     cards: [
       { icon: "code", title: "اعتبارسنجی سرور", body: "نقطه پایانی فقط JSON می‌پذیرد، حجم درخواست را به ۳۲ کیلوبایت محدود می‌کند، مبدأ دقیق سایت را بررسی می‌کند، یک طرح اعتبارسنجی مشترک دارد و نوشتن در پایگاه داده را در یک تراکنش انجام می‌دهد." },
       { icon: "chip", title: "رکورد پایگاه داده", body: "درخواست ذخیره‌شده شامل فیلدهای ارسالی، شناسه مبهم UUID، زمان ایجاد و به‌روزرسانی و وضعیت پردازش است. متن ارسالی به‌صورت متن ذخیره می‌شود و هرگز به‌عنوان HTML یا در تحلیل‌ها درج نمی‌شود." },
-      { icon: "person", title: "چه کسی دسترسی دارد", body: "نقش برنامه فقط می‌تواند درخواست درج کند و نمی‌تواند آن را بخواند، تغییر دهد یا حذف کند. خواندن خصوصی و حذف با گروه‌های مجوز جداگانه و تأیید مالک و ابزارهای خط فرمان انجام می‌شود؛ نقطه خواندن عمومی یا پنل مدیریت وب وجود ندارد." },
+      { icon: "person", title: "چه کسی دسترسی دارد", body: "نقش برنامه فقط می‌تواند درخواست درج کند و نمی‌تواند آن را بخواند، تغییر دهد یا حذف کند. خواندن خصوصی و حذف با گروه‌های مجوز جداگانه و ابزارهای خط فرمان انجام می‌شود. هیچ مسیر عمومی برای خواندن درخواست‌ها وجود ندارد و پنل مدیریت محتوا به درخواست‌ها دسترسی ندارد." },
       { icon: "cloud", title: "محدودیت‌های حفاظت", body: "SQL پارامتری و نقش‌های کم‌دسترسی پیاده‌شده‌اند. TLS تولید، میزبانی، رمزنگاری در حالت سکون، گزارش‌های ارائه‌دهنده، اپراتورهای نام‌دار و لغو دسترسی تأیید یا بررسی نشده‌اند؛ بنابراین هیچ گواهی امنیتی ادعا نمی‌شود." },
     ],
   },
@@ -181,7 +181,7 @@ const ar: PrivacyContent = {
   data: {
     eyebrow: "ما نجمعه",
     title: "معلومات الطلب وسبب طلبها",
-    description: "نموذج طلب المشروع هو نموذج المعلومات الشخصية الوحيد في الموقع، ولا يطلب إلا ما يلزم لفهم الطلب والرد عليه، لا حسابًا أو ملفًا تسويقيًا.",
+    description: "يصف هذا القسم نموذج طلب المشروع العام. لا يطلب النموذج إلا ما يلزم لفهم الطلب والرد عليه، لا لإنشاء حساب أو ملف تسويقي.",
     cards: [
       { icon: "person", title: "بياناتكم", body: "يطلب النموذج الاسم الكامل ووصف المشروع (٢٠ إلى ٥٠٠٠ حرف)، وكلاهما مطلوب. لا تكتبوا كلمات مرور أو وثائق هوية أو معلومات شخصية حساسة." },
       { icon: "web", title: "وسيلة الرد", body: "البريد الإلكتروني والهاتف الدولي حقلان اختياريان منفصلان، لكن أحدهما مطلوب على الأقل. يوحّد الخادم المسافات والأرقام المحلية قبل التحقق؛ ولا توجد خدمة تحقق أو مراسلة متصلة." },
@@ -196,7 +196,7 @@ const ar: PrivacyContent = {
     cards: [
       { icon: "code", title: "تحقق الخادم", body: "تقبل نقطة النهاية JSON فقط، وتحدّ الطلب بـ٣٢ كيلوبايت، وتتحقق من أصل الموقع الدقيق، وتستخدم مخطط تحقق مشتركًا، وتنفذ الكتابة في قاعدة البيانات ضمن معاملة واحدة." },
       { icon: "chip", title: "سجل قاعدة البيانات", body: "يتضمن الطلب المحفوظ الحقول المرسلة ومعرّف UUID مبهمًا وتواريخ الإنشاء والتحديث وحالة المعالجة. يُحفظ النص كنص، ولا يُعرض كـHTML ولا يُدرج في التحليلات." },
-      { icon: "person", title: "من يملك الوصول", body: "يمكن لدور التطبيق إدراج الطلبات فقط، ولا يمكنه قراءتها أو تعديلها أو حذفها. تتم القراءة الخاصة والحذف بأدوات سطر أوامر ومجموعات صلاحيات منفصلة بموافقة المالك؛ ولا توجد نقطة قراءة عامة أو لوحة إدارة ويب." },
+      { icon: "person", title: "من يملك الوصول", body: "يمكن لدور التطبيق إدراج الطلبات فقط، ولا يمكنه قراءتها أو تعديلها أو حذفها. تتم القراءة الخاصة والحذف بأدوات سطر أوامر ومجموعات صلاحيات منفصلة. لا توجد نقطة عامة لقراءة الطلبات، ولا تستطيع لوحة إدارة المحتوى الوصول إليها." },
       { icon: "cloud", title: "حدود الحماية", body: "تم تنفيذ SQL معاملات وأدوار أقل صلاحية. لم تُعتمد أو تُتحقق TLS الإنتاج ولا الاستضافة ولا التشفير عند الراحة ولا سجلات المزود ولا المشغلون المسمّون ولا إلغاء الوصول؛ لذلك لا يُدّعى أي اعتماد أمني." },
     ],
   },

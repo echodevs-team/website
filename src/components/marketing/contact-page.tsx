@@ -16,9 +16,10 @@ const guidanceIcons = ["person", "web", "code", "cloud", "clock"] as const;
 
 /** ECHO-405: Contact reuses the approved composition and the single inquiry
  * form. Direct channels render only from validated published records. */
-export function ContactPage({ locale, contacts = [] }: {
+export function ContactPage({ locale, contacts = [], inquiriesEnabled = false }: {
   locale: Locale;
   contacts?: PublishedContactChannel[];
+  inquiriesEnabled?: boolean;
 }) {
   const t = contactContent[locale];
   const home = homeContent[locale];
@@ -74,8 +75,9 @@ export function ContactPage({ locale, contacts = [] }: {
                 copy={inquiryCopy[locale]}
                 label={t.form.ariaLabel}
                 sourcePage={`/${locale}/contact`}
+                availabilityNoteId="inquiry-availability"
               />
-              <p className="contact-form-note">{t.form.note}</p>
+              <p className="contact-form-note" id="inquiry-availability">{inquiriesEnabled ? t.form.note : inquiryCopy[locale].unavailable}</p>
             </div>
           </div>
         </Container>

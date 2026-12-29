@@ -5,7 +5,8 @@
 review. The parallel scheduling and assignments below are inactive until
 explicit owner reactivation; the task dependencies, evidence and acceptance
 criteria remain applicable. ECHO-408 and R01–R03 are **PARTIAL**; R04–R07 stay
-**OPEN**. R02/R03 evidence awaits independent review; R01 provider verification
+**OPEN**. The independent reviewer accepted R02's new HTTP concurrency evidence;
+R03 evidence awaits independent review. R01 provider verification
 and R03 ingress/recovery acceptance require owner decisions and staging access.
 
 > **2026-12-27 launch-content update and lightweight content admin (local; runtime-validated 2026-12-28):**
@@ -335,7 +336,8 @@ the approved hostname, CA and scoped credentials. R02 uses an account revision
 and transactional session revocation. `PG-ADMIN-SESSION-REVISION` covers both
 commit orders using real HTTP logins and PostgreSQL lock barriers on two
 loopback instances, plus the migration and rollback fixtures. The vulnerable
-baseline was not executed; independent review of the new evidence is pending.
+baseline was not executed; the independent reviewer accepted the new HTTP
+evidence without closing the finding.
 R03 extends `PG-CONTENT-ADMIN-HTTP` for shared limits and recovery across two
 loopback instances, with no runtime changes. Independent review, owner-approved
 ingress/recovery policy and staging evidence remain open. R04 is still first
