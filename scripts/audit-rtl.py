@@ -135,7 +135,8 @@ def capture(window, web, folder, name, route, locale, theme, scroll='top', dsf=1
     directory.mkdir(exist_ok=True)
     path=directory/(name+'.png')
     snapshot=SnapshotAPI().snapshot(web,path,pump)
-    check([snapshot['width'],snapshot['height']]==[state['innerWidth'],state['innerHeight']],name+': complete viewport snapshot dimensions')
+    # Cairo captures the widget surface; at page zoom the CSS viewport is smaller.
+    check([snapshot['width'],snapshot['height']]==[web.get_allocated_width(),web.get_allocated_height()],name+': complete viewport snapshot dimensions')
     check(snapshot['bodySampleColors']>8 or path.stat().st_size>8000,name+': nonflat WebKit snapshot')
     check(not state['offscreen'],name+': no element outside horizontal viewport '+json.dumps(state['offscreen'],ensure_ascii=False)[:400])
     check(state['lang']==locale,name+': document lang')
