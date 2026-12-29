@@ -6,7 +6,8 @@ import { createServer } from "node:net";
 import { resolve } from "node:path";
 import pg from "pg";
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { hashPassword } from "../../src/lib/admin/password.mjs";
 
 const enabled = process.env.ECHO_TEST_CONTENT_HTTP === "true";
 const suite = enabled ? describe : describe.skip;
@@ -300,7 +301,7 @@ suite("content admin production HTTP flows", () => {
     if (source.pathname !== "/echo_test" || !source.searchParams.get("host")?.includes("/.local/test-pg-")) {
       throw new Error("Disposable test runner required");
     }
-    owner = new pg.Pool({ connectionString: process.env.TEST_OWNER_DATABASE_URL, max: 2 });
+    owner = new pg.Pool({ connectionString: process.env.TEST_OWNER_DATABASE_URL, max: 3 });
     accountCli("create", OWNER_EMAIL, OWNER_PASSWORD);
     accountCli("create", DISABLED_EMAIL, DISABLED_PASSWORD);
     preview = await startServer({ ECHO_PUBLIC_INDEXING: "false" });
@@ -647,6 +648,161 @@ suite("content admin production HTTP flows", () => {
       await owner.query("DELETE FROM admin_users WHERE email=$1", [LIFECYCLE_EMAIL]);
       await owner.query("TRUNCATE admin_login_attempts");
     }
+  });
+
+  describe("admin HTTP session issuance overlap", () => {
+    const scenarios = [
+      ["reset", "change first", false], ["reset", "issuance first", true],
+      ["disable", "change first", true], ["disable", "issuance first", false],
+      ["disable and re-enable", "change first", false], ["disable and re-enable", "issuance first", true],
+    ] as const;
+    let replacementHash: string;
+
+    beforeAll(async () => {
+      replacementHash = await hashPassword(LIFECYCLE_CURRENT);
+      // Only installed in this disposable cluster. Pause a guarded insert while
+      // it owns the account row, without modifying or instrumenting the app.
+      await owner.query(`
+        CREATE FUNCTION test_pause_session_insert() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          PERFORM pg_advisory_xact_lock(408, 2);
+          RETURN NEW;
+        END;
+        $$;
+        CREATE TRIGGER test_pause_session_insert BEFORE INSERT ON admin_sessions
+          FOR EACH ROW EXECUTE FUNCTION test_pause_session_insert();
+      `);
+    });
+
+    afterAll(async () => {
+      await owner.query("DROP TRIGGER IF EXISTS test_pause_session_insert ON admin_sessions; DROP FUNCTION IF EXISTS test_pause_session_insert();");
+    });
+
+    async function backendPid(connection: pg.PoolClient) {
+      const { rows: [{ pid }] } = await connection.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      return pid;
+    }
+
+    async function waitForBlock(blockerPid: number, statement: string) {
+      return vi.waitFor(async () => {
+        const { rows } = await owner.query<{ pid: number }>(
+          `SELECT pid FROM pg_stat_activity WHERE datname=current_database() AND state='active'
+             AND query LIKE $1 AND $2 = ANY(pg_blocking_pids(pid))`,
+          [`${statement}%`, blockerPid],
+        );
+        expect(rows.length, "PostgreSQL did not observe the expected lock wait").toBe(1);
+        return rows[0].pid;
+      }, { timeout: 5000 });
+    }
+
+    async function assertAccess(cookie: string, status: number) {
+      for (const origin of [previewOrigin, indexingOrigin]) {
+        expect((await page("/admin/api/portfolio", { cookie }, origin)).status).toBe(status);
+      }
+    }
+
+    function accepted(response: Response) {
+      expect(response.status).toBe(200);
+      const cookie = cookieHeaderFrom(response).split(";")[0];
+      const token = cookie.slice(SESSION_COOKIE.length + 1);
+      expect(/^[0-9a-f]{64}$/u.test(token)).toBe(true);
+      sensitive.push(token);
+      return cookie;
+    }
+
+    async function rejected(response: Response) {
+      expect(response.status).toBe(401);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(await response.json()).toEqual({ error: { code: "invalid_credentials", message: "Invalid email or password" } });
+    }
+
+    it.each(scenarios)("preserves session invalidation during %s (%s)", async (change, ordering, useIndexing) => {
+      const loginOrigin = useIndexing ? indexingOrigin : previewOrigin;
+      const otherOrigin = useIndexing ? previewOrigin : indexingOrigin;
+      await owner.query("TRUNCATE admin_login_attempts");
+      accountCli("create", LIFECYCLE_EMAIL, LIFECYCLE_OLD);
+      try {
+        const original = accepted(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD, {}, otherOrigin));
+        await assertAccess(original, 200);
+        const changeAccount = async (tx: pg.PoolClient) => {
+          if (change === "reset") {
+            await tx.query("UPDATE admin_users SET password_hash=$2 WHERE email=$1", [LIFECYCLE_EMAIL, replacementHash]);
+          } else {
+            await tx.query("UPDATE admin_users SET disabled_at=now() WHERE email=$1", [LIFECYCLE_EMAIL]);
+            if (change === "disable and re-enable") {
+              await tx.query("UPDATE admin_users SET disabled_at=NULL WHERE email=$1", [LIFECYCLE_EMAIL]);
+            }
+          }
+        };
+
+        const operator = await owner.connect();
+        const gate = await owner.connect();
+        let login: Promise<PromiseSettledResult<Response>[]> | undefined;
+        let mutation: Promise<PromiseSettledResult<void>[]> | undefined;
+        let issued: string | undefined;
+        const loginResponse = async () => {
+          const [result] = (await login)!;
+          if (result.status === "rejected") throw result.reason;
+          return result.value;
+        };
+        try {
+          await operator.query("BEGIN");
+          await operator.query("SET LOCAL statement_timeout = '15s'");
+          const operatorPid = await backendPid(operator);
+          if (ordering === "change first") {
+            await changeAccount(operator);
+            login = Promise.allSettled([loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD, {}, loginOrigin)]);
+            await waitForBlock(operatorPid, "INSERT INTO admin_sessions");
+            await operator.query("COMMIT");
+            await rejected(await loginResponse());
+          } else {
+            await gate.query("BEGIN");
+            await gate.query("SELECT pg_advisory_xact_lock(408, 2)");
+            login = Promise.allSettled([loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD, {}, loginOrigin)]);
+            const issuerPid = await waitForBlock(await backendPid(gate), "INSERT INTO admin_sessions");
+            mutation = Promise.allSettled([changeAccount(operator)]);
+            expect(await waitForBlock(issuerPid, "UPDATE admin_users")).toBe(operatorPid);
+            await gate.query("COMMIT");
+            const [result] = await mutation;
+            if (result.status === "rejected") throw result.reason;
+            issued = accepted(await loginResponse());
+            await assertAccess(issued, 200);
+            await operator.query("COMMIT");
+          }
+        } finally {
+          await gate.query("ROLLBACK");
+          await mutation;
+          await operator.query("ROLLBACK");
+          await login;
+          gate.release();
+          operator.release();
+        }
+
+        const oldCookies = issued ? [original, issued] : [original];
+        const assertRevoked = async () => {
+          for (const cookie of oldCookies) await assertAccess(cookie, 401);
+          const sessions = await owner.query(
+            "SELECT 1 FROM admin_sessions s JOIN admin_users u ON u.id=s.user_id WHERE u.email=$1",
+            [LIFECYCLE_EMAIL],
+          );
+          expect(sessions.rowCount).toBe(0);
+        };
+        await assertRevoked();
+        if (change !== "disable and re-enable") {
+          await rejected(await loginRequest(LIFECYCLE_EMAIL, LIFECYCLE_OLD, {}, otherOrigin));
+        }
+        if (change === "disable") {
+          accountCli("enable", LIFECYCLE_EMAIL);
+          await assertRevoked();
+        }
+        const current = accepted(await loginRequest(LIFECYCLE_EMAIL,
+          change === "reset" ? LIFECYCLE_CURRENT : LIFECYCLE_OLD, {}, otherOrigin));
+        await assertAccess(current, 200);
+      } finally {
+        await owner.query("DELETE FROM admin_users WHERE email=$1", [LIFECYCLE_EMAIL]);
+        await owner.query("TRUNCATE admin_login_attempts");
+      }
+    }, 45000);
   });
 
   it("creates, validates, reorders, publishes, unpublishes and deletes portfolio records without leaking drafts", async () => {

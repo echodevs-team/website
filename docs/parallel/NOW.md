@@ -332,8 +332,10 @@ R01 implements the shared TLS policy for content/admin pools and both operator
 tools. `PG-CONTENT-MANAGED-TLS` records synthetic TLS and local PostgreSQL
 acceptance. The next step is separately authorized provider verification with
 the approved hostname, CA and scoped credentials. R02 uses an account revision
-and transactional session revocation. `PG-ADMIN-SESSION-REVISION` covers database
-lock order and the HTTP lifecycle separately; independent review is pending.
+and transactional session revocation. `PG-ADMIN-SESSION-REVISION` covers both
+commit orders using real HTTP logins and PostgreSQL lock barriers on two
+loopback instances, plus the migration and rollback fixtures. The vulnerable
+baseline was not executed; independent review of the new evidence is pending.
 R03 extends `PG-CONTENT-ADMIN-HTTP` for shared limits and recovery across two
 loopback instances, with no runtime changes. Independent review, owner-approved
 ingress/recovery policy and staging evidence remain open. R04 is still first

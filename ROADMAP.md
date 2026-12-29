@@ -564,7 +564,7 @@ Registration does not change any QA or owner acceptance record.
 | Finding | Severity | Status | Follow-up |
 |---|---|---|---|
 | `ECHO-408-R01` | High | PARTIAL | Shared managed TLS policy verified with synthetic certificates and local PostgreSQL (`PG-CONTENT-MANAGED-TLS`); verify both tools and runtime pools with the approved provider's CA, DNS name and scoped credentials. |
-| `ECHO-408-R02` | High | PARTIAL | Account revision and atomic revocation implemented; `PG-ADMIN-SESSION-REVISION` covers database lock ordering and HTTP account lifecycle separately. Full HTTP-level overlap was not exercised; independent review pending. |
+| `ECHO-408-R02` | High | PARTIAL | `PG-ADMIN-SESSION-REVISION` covers both commit orders for reset, disable and disable/re-enable in production-build HTTP tests, plus migration and rollback checks on disposable PostgreSQL. The vulnerable baseline was not executed; independent review of the new evidence is pending. |
 | `ECHO-408-R03` | High | PARTIAL | `PG-CONTENT-ADMIN-HTTP` verifies shared login limits, valid-login denial and deterministic recovery against two local app instances; application protections are unchanged. Owner-approved ingress/recovery and staged verification of containment and recovery time remain required. |
 | `ECHO-408-R04` | Medium | OPEN | Identify and safely clean up unused media while protecting draft and published references. |
 | `ECHO-408-R05` | Medium | OPEN | Document public outage behavior and measure DB capacity and work-slug lookup cost. |

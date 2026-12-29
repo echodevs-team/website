@@ -1426,7 +1426,7 @@
       "type": "automated",
       "suite": "postgres-content-admin",
       "milestones": ["ECHO-408", "ECHO-408-R02"],
-      "expected": "Disposable PostgreSQL verifies both lock orderings for guarded issuance and account changes, refusal of superseded revisions after reset, disable and re-enable, multi-connection issuance, and atomic rollback. Migration 004 preserves account state and revokes pre-revision sessions. Two loopback app instances accept current credentials and reject superseded cookies, old passwords and disabled accounts without issuing a new session cookie on rejected sign-in; logout and expiry still work.",
+      "expected": "Disposable PostgreSQL verifies both lock orderings for guarded issuance and account changes, refusal of superseded revisions, multi-connection issuance, and atomic rollback. Migration 004 preserves account state and revokes pre-revision sessions. With PostgreSQL-observed lock waits, real production-build HTTP logins overlap reset, disable and disable/re-enable in both commit orders across two loopback instances. Change-first returns generic 401 with no cookie or surviving session; issuance-first produces a usable cookie that both instances reject after the change commits. Current credentials work, and logout and expiry still work. Only the fixed runtime is exercised.",
       "evidence": "Vitest summary for PostgreSQL, upgrade and HTTP tests, plus database log privacy check in the QA command log.",
       "criticality": "release",
       "releaseRelevant": true,

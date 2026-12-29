@@ -56,13 +56,26 @@ from source review. The entries distinguish local evidence from remaining checks
 - **Acceptance:** Controlled overlaps with reset and disable must leave no
   usable sessions authorized by the prior state, including after re-enable.
   Previously issued sessions must be revoked and current credentials must work.
-- **Evidence and limits:** `PG-ADMIN-SESSION-REVISION` verifies the guarded
-  issuance and account-update orderings on disposable PostgreSQL using observed
-  lock barriers. Production-build loopback HTTP tests verify concurrent sign-ins
-  across two instances and account changes, invalid cookies, fresh sign-in, expiry
-  and logout. The baseline defect was not run and the barriers were at the
-  database boundary, not inside HTTP requests. Independent review is pending.
-  Revocation does not cancel requests that already passed authentication.
+- **Local HTTP evidence:** `PG-ADMIN-SESSION-REVISION` covers six real login
+  overlaps across two loopback instances: reset, disable, and disable/re-enable
+  in both commit orders. PostgreSQL lock observations confirm the overlap; the
+  fixture-only insert barrier requires no production hooks. When the account
+  change commits first, login returns generic `401` with no cookie and no
+  surviving session. When issuance commits first, its cookie works before the
+  account change commits and is rejected by both instances afterward. The
+  disable/re-enable overlap ends enabled in the same transaction; separate
+  committed disable and enable are also covered and do not restore old cookies.
+  Fresh credentials work, and the existing logout and expiry tests still run.
+- **Migration evidence:** The existing upgrade fixture verifies that migration
+  004 preserves the account, password hash and disabled status, sets a revision
+  and removes pre-migration sessions. The transaction tests verify revision
+  rotation, revocation and rollback on the installed trigger, and the role
+  tests verify reader/admin/inquiry separation on the migrated schema. The
+  [worker stop requirement](#database-and-least-privilege-roles) is unchanged.
+- **Limits:** Only the fixed implementation was exercised. The source finding
+  has not been reproduced dynamically on a vulnerable baseline; independent
+  review of the new HTTP evidence is pending. Revocation does not cancel
+  requests that already passed authentication.
 
 ### ECHO-408-R03 — High · PARTIAL · Admin login availability
 
