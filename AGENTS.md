@@ -21,11 +21,16 @@
 6. Review own diff for privacy leaks, secrets, unapproved external links, i18n, and performance regressions.
 7. Update ROADMAP task status only if acceptance evidence exists. Follow the Git and commits rules below for local commits and branch pushes. Do not start a new development batch without explicit owner authorization; leave unrelated work uncommitted for human review.
 8. Record test outcomes in the QA registry: `npm run qa:run` for automated suites (clean tree, focused selection while iterating), and `npm run qa:manual` for human acceptance you were authorized to perform. Do not report status from console output alone.
-9. Report with ROADMAP's task report format and name next task.
+9. End each completed batch with an auditable handoff using ROADMAP's task report format: task IDs and status, changed files, branch and commit(s), actual checks and limitations, publication/CI status, and the next recommended task. Published changes go to independent review.
+
+## Development modes
+- **SINGLE_AGENT — ACTIVE until the owner decides otherwise.** One coding agent owns each owner-authorized batch on `integration/v1-staging-candidate`. Routine work does not require lane assignments or parallel worktrees. The owner controls product and business decisions, batch authorization, and release/deployment approvals. The coding agent inspects, implements, tests, documents, and hands off work, including authorized commits and pushes. The independent reviewer analyzes architecture, reviews code and security at the published revision, and recommends and prepares subsequent batches; review does not authorize implementation or replace owner/legal acceptance.
+- **MULTI_AGENT — INACTIVE.** Preserve the lane plan, task ownership, worktree isolation, integration and conflict-prevention procedures in [`docs/parallel/README.md`](docs/parallel/README.md). Reactivate them only by explicit owner decision. Task IDs, dependencies, acceptance criteria and QA requirements apply in either mode.
+- OpenCode may use `/home/worker2/projects/echodevs` as its session workspace. All active development, testing, staging, commits and authorized pushes must target `/home/worker2/projects/echodevs-integration` on `integration/v1-staging-candidate`. Verify the target worktree and branch before any mutation. The main checkout is reserved for workspace instructions and stable reference. Do not stage, commit or push changes on main. Respect all higher-level instructions.
 
 ## Task tracking (permanent)
-- Every development session must map its work to existing task IDs in `ROADMAP.md` and/or `docs/parallel/**` before editing, and update the applicable records in the same batch. Never create a separate status tracker.
-- `ROADMAP.md` is authoritative for product task checkboxes, PARTIAL/BLOCKED status, evidence, limitations and the next recommended task. `docs/parallel/**` lane tables, handoffs and `NOW.md` are authoritative for lane scheduling, dependencies and evidence; update them when the work affects their tasks or statuses and run `python3 docs/parallel/check-plan.py`.
+- Map development work to existing task IDs in `ROADMAP.md` and/or `docs/parallel/**` before editing, and update the applicable records in the same batch. Workflow-only documentation does not advance product tasks. Never create a separate status tracker.
+- `ROADMAP.md` is authoritative for product task checkboxes, PARTIAL/BLOCKED status, evidence, limitations and the next recommended task. Preserve the existing `docs/parallel/**` lane dependencies and evidence; update affected records and run `python3 docs/parallel/check-plan.py` when changing the plan. Lane scheduling and assignments are required only in `MULTI_AGENT` mode.
 - `qa/registry.json`, `qa/results/*.jsonl` and `qa/evidence/**` remain the QA source of truth. Record automated results through `npm run qa:run` from a clean commit when QA recording is in scope; manual/owner/legal records require the actual reviewer and evidence. Never fabricate or self-approve owner/legal gates, and never substitute roadmap prose for QA records.
 - Never mark a checkbox `[x]`, task `DONE`, or QA test `PASS` without actual acceptance evidence. Keep implementation PARTIAL while browser, hosted, owner, legal, operational or other acceptance criteria remain unverified, and state explicitly which gates remain open.
 - Record concrete evidence: exact commands and outcomes actually observed, changed/added files, branch/worktree and commit, test limitations, and remaining checks. Do not report unperformed validation or historical results as current.
@@ -40,10 +45,10 @@
 - Keep ROADMAP checkboxes for implementation status; do not duplicate QA pass/fail state there.
 
 ## Git and commits
-- With explicit owner authorization to commit, agents may create focused local commits for finished, verified changes within the authorized batch. Group related files into small, reviewable commits with task-ID Conventional Commit messages.
+- With explicit owner authorization to commit, agents may create focused local commits for finished, verified changes within the authorized batch. Use Conventional Commits and include the task ID for task work. Follow higher-level staging approval requirements.
 - Before each commit, review the staged file list, run `git diff --cached --check`, and confirm no secrets, generated credentials, `.local/` data, databases, build output or unrelated work are included.
 - Agents may push only to an integration or feature branch with explicit owner authorization for that push and when permitted by higher-level instructions. Never push directly to `main`, force-push, rewrite shared history, merge without authorization, create or push tags, change remotes, or otherwise publish without authorization. Push authorization does not authorize deployment. A commit is review evidence, not acceptance sign-off or release approval.
-- New development batches, deployments and public actions still require explicit owner authorization.
+- New development batches, deployments and public service activation still require separate explicit owner authorization.
 
 ## Engineering principles
 - Prefer one cohesive Next.js app and simple in-repo content for this site. Do not add Redis, Kafka, queues, new services, a CMS, dashboards or auth solely because they are fashionable.

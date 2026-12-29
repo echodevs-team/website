@@ -1,5 +1,12 @@
 # NOW — current execution, not authorization
 
+**Active mode: `SINGLE_AGENT` on `integration/v1-staging-candidate`.** Follow
+[`AGENTS.md`](../../AGENTS.md#development-modes) for batch ownership and independent
+review. The parallel scheduling and assignments below are inactive until
+explicit owner reactivation; the task dependencies, evidence and acceptance
+criteria remain applicable. ECHO-408 stays **PARTIAL** and R01–R07 stay **OPEN**.
+The recommended next task remains `ECHO-408-R01`, not authorized by this update.
+
 > **2026-12-27 launch-content update and lightweight content admin (local; runtime-validated 2026-12-28):**
 > on `integration/v1-staging-candidate` (starting from `9699917`, committed
 > locally as `55245bd` and `964cc4f`, not pushed), the owner-approved launch-content update

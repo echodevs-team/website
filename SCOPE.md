@@ -280,6 +280,13 @@ Performance numbers are objectives, not promises and must not justify removing n
 
 **Change control:** The owner must approve domain/hosting costs, final public contacts, authentic portfolio entries, logo direction, privacy/retention policy, analytics provider and consent model, launch, and any outgoing communication involving a real customer. Developer agents may implement, test, refactor, and document authorized work within the allowed project workspace. Focused local commits and pushes to integration or feature branches require explicit owner authorization and remain subject to `AGENTS.md`; direct pushes to `main`, force pushes, shared-history rewriting and tagging remain prohibited. Push authorization does not authorize merges, deployments or new development batches. Per-area accountability is defined in `docs/APPROVALS.md`, which does not itself grant any approval.
 
+**Development mode:** The owner has activated `SINGLE_AGENT` on
+`integration/v1-staging-candidate`. One coding agent owns the authorized batch;
+published changes are independently reviewed. Follow the session workspace and
+integration worktree rules in [`AGENTS.md`](AGENTS.md#development-modes).
+`MULTI_AGENT` procedures are retained but inactive until an explicit owner
+decision. Product scope, QA and release gates are unchanged.
+
 ## 11. Key unknowns / deferred owner decisions
 
 | Key | Question / required evidence | When it blocks |

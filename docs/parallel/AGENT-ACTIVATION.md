@@ -1,6 +1,9 @@
 # Agent instructions — activate the seven-lane plan in the live Echo Devs repository
 
-**Only the planning/reconciliation batch is authorized by this document; it does not authorize executing any of the seven development lanes.**
+**Historical planning checklist.** `MULTI_AGENT` is inactive. The checklist
+below records the original planning/reconciliation procedure; it authorizes no
+current batch and does not reactivate any lane. See
+[`AGENTS.md`](../../AGENTS.md#development-modes).
 
 1. Place all nine Markdown files under `docs/parallel/`, preserving names and task IDs. Read `AGENTS.md`, `ROADMAP.md`, `SCOPE.md`, existing owner decisions, `docs/QA-SYSTEM.md`, `qa/registry.json`, current QA history and source. Check `git status` and preserve all concurrent edits.
 2. Reconcile *every* seeded `UNVERIFIED` task against the live code and evidence. Split or refine dependencies to the smallest verified prerequisites. If work was already done, cite its code and acceptance evidence before marking `DONE`. If it lacks acceptance proof mark `NEEDS_REVALIDATION`, not `DONE`.

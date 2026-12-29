@@ -1,5 +1,11 @@
 # Echo Devs V1.0 — dependency-aware coordination
 
+**`MULTI_AGENT` is inactive.** [`AGENTS.md`](../../AGENTS.md#development-modes)
+defines the active `SINGLE_AGENT` workflow. Retain the procedures and lane
+records below for explicit owner reactivation; they do not assign routine
+single-agent work. Existing task IDs, dependencies and acceptance criteria
+still apply.
+
 **Reconciled 2026-11-23, planning baseline `59376c5`, implementation/QA baseline
 `cd29dbe31304020b6fac0d809711beedba67b1bc`
 (A1, D1, H1, E1, F1, B1a, F2a and C1a accepted and integrated; the application

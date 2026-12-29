@@ -1,6 +1,6 @@
 # Echo Devs — Agent-Executable Roadmap
 
-**Version:** 1.10 (launch-content update and lightweight content admin 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Local content-admin implementation on `integration/v1-staging-candidate` is **PARTIAL — locally runtime-validated** (2026-12-28: lint, typecheck, 45 unit files/498 tests, production build, HTTP smoke, disposable PostgreSQL migration/roles/admin HTTP, inquiry/operations regressions and WebKitGTK/Xvfb admin-to-public rehearsal passed; hosted/TLS/role provisioning, owner facts, native review and launch gates remain open); ECHO-408 records the evidence and open owner/launch gates. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; pushed baseline `d3747c7` passed hosted CI (run `52003159311`), while the later F2a QA-registration/revalidation and documentation commits remain local-only and unpushed. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); ECHO-408 runtime validation (2026-12-28/29) added three automated ECHO-408 cases/suites and retargeted stale browser audits to the A15 routes/sections — clean-tree automated QA at `d10296b` recorded **31 PASS / 0 FAIL / 1 BLOCKED / 0 STALE / 11 NOT_RUN** across **43 cases / 26 suites** (records commit `4bdd8a5`); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
+**Version:** 1.10 (launch-content update and lightweight content admin 2026-12-27) · **Status:** Approved HTML fidelity governs implementation. Local content-admin implementation on `integration/v1-staging-candidate` is **PARTIAL — locally runtime-validated** (2026-12-28: lint, typecheck, 45 unit files/498 tests, production build, HTTP smoke, disposable PostgreSQL migration/roles/admin HTTP, inquiry/operations regressions and WebKitGTK/Xvfb admin-to-public rehearsal passed; hosted/TLS/role provisioning, owner facts, native review and launch gates remain open); ECHO-408 records the evidence and open owner/launch gates. Foundation/homepage browser and staging/deployment gates remain open; ECHO-103 hosted CI is verified (run `50546043718`); ECHO-211 standalone hosted-inquiry CI integration is complete with hosted verification (run `50587953745`, job `156095305788`). P2-A ECHO-201–204 complete locally; P2-B1 form/security/retry and P2-B2 private operations/recovery tooling implemented, owner/deployment/browser acceptance partial. API opt-in; notifications absent; ECHO-306 visual/conversion browser acceptance pending. **V1.0 includes mandatory private analytics (owner, 2026-11-15); no analytics implementation exists yet — it is planned as the H1–H4 lane, not duplicated as roadmap task IDs.** Visual review candidate `review/visual-integration` at `0653a7c` was deployed visual-only to `test.echodevs.ir` on 2026-12-25 (HTTP 200, `noindex, nofollow`); web was subsequently stopped and PostgreSQL remained stopped. Owner visual acceptance and real hosted inquiry-to-DB verification remain pending. Combined integration candidate `integration/v1-staging-candidate` is not merged or deployed; the ECHO-408 evidence below cites the hosted CI baseline at `9512e80`. Coordinator F2a registration (2026-12-27) registered nine non-performance cases/suites (40 cases / 24 suites; 23 automated PASS); ECHO-408 runtime validation (2026-12-28/29) added three automated ECHO-408 cases/suites and retargeted stale browser audits to the A15 routes/sections — clean-tree automated QA at `d10296b` recorded **31 PASS / 0 FAIL / 1 BLOCKED / 0 STALE / 11 NOT_RUN** across **43 cases / 26 suites** (records commit `4bdd8a5`); `PERF-BUNDLE-BUDGET` remains unregistered pending owner budget approval.
 **Source of truth:** `SCOPE.md`. **Operating rules:** `AGENTS.md`.  
 **Progress:** Mark `[x]` only with verified acceptance evidence. Record concise verification in task notes/reports. Follow `AGENTS.md` for owner-authorized local commits and integration or feature branch pushes. Git commits are review evidence, not completion requirements.
 
@@ -873,24 +873,28 @@ Owner visual follow-ups confirmed from ECHO-503 are tracked in
 | External link and integrity scan | P4/P6/P7 | no placeholder contacts, false claims or dead key links |
 | Operational drill | P6/P7 | rollback and restoration procedure documented/tested |
 
-## Agent roles and branch/commit policy
+## Development workflow
 
-Suggested separation if available:
-- **Architect:** before P1, P2 security/data contract, and P7 deployment; review boundaries, not write entire app without need.
-- **Developer:** implement one task or small coupled task slice at a time, tests included.
-- **Reviewer:** validate task claims, independently inspect risky paths, ask for remediation with direct evidence.
-- **Product owner:** signs off verified business facts, brand/identity, contacts, policies, costs and release.
-
-Follow `AGENTS.md` for explicitly authorized local commits and integration or feature branch pushes. Use a task-ID Conventional Commit message (e.g. `feat(ECHO-204): persist validated inquiries`) for focused, verified changes; do not mix unrelated work into a commit. New development batches require explicit owner authorization; commits are review evidence, not acceptance or release approval. No bulk rewrites without approval or speculative scope creep. Prefer 1–3 tightly coupled tasks per implementation session, then report facts and update checklist. If blocked by D1–D8, record a blocker and advance independent tasks.
+`SINGLE_AGENT` is active on `integration/v1-staging-candidate`. Follow
+[`AGENTS.md`](AGENTS.md#development-modes) for the session workspace and
+integration worktree rules, batch ownership, Git approvals, handoff and
+independent review. Choose a small owner-authorized slice using the
+existing task IDs, dependencies and acceptance criteria; routine work does not
+require a lane assignment. Keep the QA registry authoritative and advance no
+task status without evidence. If blocked by D1–D8, record the blocker and work
+only on authorized independent tasks. The parallel plan is retained for
+explicit owner reactivation; this mode change advances no product task.
 
 ## Per-task agent report format
 ```
 Task(s): ECHO-xxx
 Status: done / partial / blocked
 Files changed: ...
+Branch/worktree and commit(s): ...
 Behavior delivered: ...
 Commands/tests executed: ... (PASS/FAIL; no fabricated results)
 Screenshots/evidence: ...
+Publication / hosted CI / independent-review status: ...
 Security/compatibility considerations: ...
 Open issues/deviations: ...
 Suggested commit message (human use only): ...
