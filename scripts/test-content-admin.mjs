@@ -54,13 +54,16 @@ try {
     const logs = await readFile(`${cluster.directory}/postgres.log`, "utf8");
     const markers = [
       "content-owner@example.invalid", "content-disabled@example.invalid",
+      "Synthetic-Content-Owner-Pass-42!", "Synthetic-Content-Disabled-Pass-42!",
+      "content-unknown@example.invalid", "content-rate-boundary@example.invalid",
+      "Definitely-Wrong-Password-42!",
       "content-inquiry@example.invalid", "synthetic-draft-contact@example.invalid",
       "Synthetic Draft Secret", "Synthetic Draft Team Marker", "synthetic-exif-marker",
       "Synthetic Content Project", "upgrade-only@example.invalid",
       "session-upgrade@example.invalid", "session-lifecycle@example.invalid",
       "synthetic lifecycle original phrase", "synthetic lifecycle replacement phrase",
     ];
-    if (markers.some((marker) => logs.includes(marker))) {
+    if (/postgresql:\/\//u.test(logs) || markers.some((marker) => logs.includes(marker))) {
       console.error("Test database logging privacy check failed (contents withheld)");
       process.exitCode = 1;
     } else {

@@ -30,6 +30,9 @@ const OWNER_EMAIL = "content-owner@example.invalid";
 const OWNER_PASSWORD = "Synthetic-Content-Owner-Pass-42!";
 const DISABLED_EMAIL = "content-disabled@example.invalid";
 const DISABLED_PASSWORD = "Synthetic-Content-Disabled-Pass-42!";
+const UNKNOWN_EMAIL = "content-unknown@example.invalid";
+const WRONG_PASSWORD = "Definitely-Wrong-Password-42!";
+const GLOBAL_BOUNDARY_EMAIL = "content-rate-boundary@example.invalid";
 const LIFECYCLE_EMAIL = "session-lifecycle@example.invalid";
 const LIFECYCLE_OLD = "synthetic lifecycle original phrase";
 const LIFECYCLE_CURRENT = "synthetic lifecycle replacement phrase";
@@ -92,6 +95,7 @@ suite("content admin production HTTP flows", () => {
   let indexingOrigin: string;
   const sensitive = [
     OWNER_EMAIL, OWNER_PASSWORD, DISABLED_EMAIL, DISABLED_PASSWORD,
+    UNKNOWN_EMAIL, WRONG_PASSWORD, GLOBAL_BOUNDARY_EMAIL,
     LIFECYCLE_EMAIL, LIFECYCLE_OLD, LIFECYCLE_CURRENT,
     "content-inquiry@example.invalid", "Synthetic HTTP Content Inquiry",
     "Synthetic inquiry during content admin validation only.",
@@ -310,8 +314,8 @@ suite("content admin production HTTP flows", () => {
     await stopServer(indexing);
     if (preview?.output() || indexing?.output()) {
       const logs = (preview?.output() ?? "") + (indexing?.output() ?? "");
-      expect(logs).not.toMatch(/postgresql:\/\//u);
-      for (const marker of sensitive) expect(logs, "HTTP server log contained synthetic sensitive data").not.toContain(marker);
+      expect(/postgresql:\/\//u.test(logs), "HTTP server logs contained a database URL").toBe(false);
+      expect(sensitive.some((marker) => logs.includes(marker)), "HTTP server logs contained synthetic sensitive data").toBe(false);
     }
     await owner?.query("DROP ROLE IF EXISTS echo_test_content_reader_login").catch(() => {});
     await owner?.end().catch(() => {});
@@ -458,43 +462,64 @@ suite("content admin production HTTP flows", () => {
     expect(crossSiteLogin.status).toBe(403);
   }, 90000);
 
-  it("rejects invalid credentials and enforces per-account, window and global login rate limits", async () => {
+  it("shares both login budgets across instances and admits valid credentials only after window expiry", async () => {
     await owner.query("TRUNCATE admin_login_attempts");
-    const wrongPassword = await loginRequest(OWNER_EMAIL, "Definitely-Wrong-Password-42!");
-    expect(wrongPassword.status).toBe(401);
-    expect(await wrongPassword.json()).toEqual({ error: { code: "invalid_credentials", message: "Invalid email or password" } });
-    const unknownEmail = await loginRequest("content-unknown@example.invalid", "Definitely-Wrong-Password-42!");
-    expect(unknownEmail.status).toBe(401);
-    expect(await unknownEmail.json()).toEqual({ error: { code: "invalid_credentials", message: "Invalid email or password" } });
-
-    await owner.query("TRUNCATE admin_login_attempts");
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const response = await loginRequest(OWNER_EMAIL, "Definitely-Wrong-Password-42!");
+    const invalid = async (response: Response) => {
       expect(response.status).toBe(401);
-    }
-    const accountLimited = await loginRequest(OWNER_EMAIL, OWNER_PASSWORD);
-    expect(accountLimited.status).toBe(429);
-    expect(Number(accountLimited.headers.get("retry-after"))).toBeGreaterThan(0);
-    expect(Number(accountLimited.headers.get("retry-after"))).toBeLessThanOrEqual(900);
-    expect((await accountLimited.json()).error.code).toBe("rate_limited");
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(response.headers.has("retry-after")).toBe(false);
+      expect(await response.json()).toEqual({ error: { code: "invalid_credentials", message: "Invalid email or password" } });
+    };
+    const limited = async (response: Response) => {
+      expect(response.status).toBe(429);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      const retryAfter = Number(response.headers.get("retry-after"));
+      expect(Number.isInteger(retryAfter)).toBe(true);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(900);
+      expect(await response.json()).toEqual({ error: { code: "rate_limited", message: "Too many sign-in attempts. Try again later." } });
+    };
+    const attempts = async (key: string) => {
+      const { rows } = await owner.query<{ attempts: number; window_start: string }>(
+        "SELECT attempts, window_start::text FROM admin_login_attempts WHERE key=$1", [key],
+      );
+      return rows[0];
+    };
+    const ownerKey = sha256(`admin-login:${OWNER_EMAIL}`);
+    const unknownKey = sha256(`admin-login:${UNKNOWN_EMAIL}`);
+    await owner.query(
+      "INSERT INTO admin_login_attempts (key, window_start, attempts) VALUES ($1, clock_timestamp(), 4), ($2, clock_timestamp(), 4)",
+      [ownerKey, unknownKey],
+    );
+    await invalid(await loginRequest(OWNER_EMAIL, WRONG_PASSWORD));
+    await invalid(await loginRequest(UNKNOWN_EMAIL, WRONG_PASSWORD));
+    const accountWindow = await attempts(ownerKey);
+    expect(accountWindow.attempts).toBe(5);
+    await limited(await loginRequest(` ${OWNER_EMAIL.toUpperCase()} `, OWNER_PASSWORD, {}, indexingOrigin));
+    await limited(await loginRequest(UNKNOWN_EMAIL, WRONG_PASSWORD, {}, indexingOrigin));
+    expect(await attempts(ownerKey)).toEqual({ ...accountWindow, attempts: 6 });
 
-    // Aging the per-account window resets its counter while the global bucket persists.
-    await owner.query("UPDATE admin_login_attempts SET window_start = clock_timestamp() - interval '16 minutes' WHERE key <> 'global'");
-    const afterAccountWindow = await loginRequest(OWNER_EMAIL, OWNER_PASSWORD);
+    // Expire only this account's window in the disposable fixture, not the global budget.
+    await owner.query("UPDATE admin_login_attempts SET window_start = clock_timestamp() - interval '16 minutes' WHERE key=$1", [ownerKey]);
+    const afterAccountWindow = await loginRequest(OWNER_EMAIL, OWNER_PASSWORD, {}, indexingOrigin);
     expect(afterAccountWindow.status).toBe(200);
-    const accountRows = await owner.query("SELECT key FROM admin_login_attempts WHERE key <> 'global'");
-    expect(accountRows.rowCount).toBe(0);
+    const recoveredCookie = cookieHeaderFrom(afterAccountWindow).split(";")[0];
+    expect((await page("/admin/api/portfolio", { cookie: recoveredCookie }, previewOrigin)).status).toBe(200);
+    sensitive.push(recoveredCookie.slice(SESSION_COOKIE.length + 1));
+    expect(await attempts(ownerKey)).toBeUndefined();
+    expect((await attempts(unknownKey)).attempts).toBe(6);
+    expect((await attempts("global")).attempts).toBe(5);
 
-    await owner.query("TRUNCATE admin_login_attempts");
-    for (let attempt = 0; attempt < 30; attempt += 1) {
-      const response = await loginRequest(`content-rate-${attempt}@example.invalid`, "Definitely-Wrong-Password-42!");
-      expect(response.status, `attempt ${attempt + 1}`).toBe(401);
-    }
-    const globalLimited = await loginRequest("content-rate-31@example.invalid", "Definitely-Wrong-Password-42!");
-    expect(globalLimited.status).toBe(429);
-    expect((await globalLimited.json()).error.code).toBe("rate_limited");
-    const validWhileGloballyLimited = await loginRequest(OWNER_EMAIL, OWNER_PASSWORD);
-    expect(validWhileGloballyLimited.status).toBe(429);
+    await owner.query("UPDATE admin_login_attempts SET attempts=29 WHERE key='global'");
+    await invalid(await loginRequest(GLOBAL_BOUNDARY_EMAIL, WRONG_PASSWORD, {}, indexingOrigin));
+    const globalWindow = await attempts("global");
+    expect(globalWindow.attempts).toBe(30);
+    await limited(await loginRequest(OWNER_EMAIL, OWNER_PASSWORD));
+    await limited(await loginRequest(UNKNOWN_EMAIL, WRONG_PASSWORD));
+    expect(await attempts("global")).toEqual({ ...globalWindow, attempts: 32 });
+    expect(await attempts(ownerKey)).toBeUndefined();
+    expect((await attempts(unknownKey)).attempts).toBe(6);
 
     await owner.query("UPDATE admin_login_attempts SET window_start = clock_timestamp() - interval '16 minutes' WHERE key = 'global'");
     const afterGlobalWindow = await loginRequest(OWNER_EMAIL, OWNER_PASSWORD);
@@ -511,10 +536,13 @@ suite("content admin production HTTP flows", () => {
     expect(stored.rowCount).toBe(1);
     expect(stored.rows[0].token_hash).toBe(sha256(token));
     expect(stored.rows[0].csrf_token).toMatch(/^[A-Za-z0-9_-]{32,128}$/u);
+    sensitive.push(token, stored.rows[0].csrf_token);
     const rawTokenRows = await owner.query("SELECT count(*)::int AS count FROM admin_sessions WHERE token_hash=$1", [token]);
     expect(rawTokenRows.rows[0].count).toBe(0);
     expect(afterGlobalWindow.headers.get("cache-control")).toBe("no-store");
     expect(afterGlobalWindow.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(await attempts(ownerKey)).toBeUndefined();
+    expect((await attempts("global")).attempts).toBe(1);
     await owner.query("TRUNCATE admin_login_attempts");
   }, 120000);
 
@@ -562,7 +590,8 @@ suite("content admin production HTTP flows", () => {
     expect(disabledApi.response.status).toBe(401);
     const disabledLogin = await loginRequest(DISABLED_EMAIL, DISABLED_PASSWORD);
     expect(disabledLogin.status).toBe(401);
-    expect((await disabledLogin.json()).error.code).toBe("invalid_credentials");
+    expect(disabledLogin.headers.has("set-cookie")).toBe(false);
+    expect(await disabledLogin.json()).toEqual({ error: { code: "invalid_credentials", message: "Invalid email or password" } });
     accountCli("enable", DISABLED_EMAIL);
     const listedReenabled = accountCli("list");
     expect(listedReenabled).toContain(`${DISABLED_EMAIL}\tactive`);

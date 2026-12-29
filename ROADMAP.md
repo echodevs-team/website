@@ -555,7 +555,8 @@ local-only and not pushed or merged.
 #### ECHO-408 independent review findings
 
 ECHO-408 remains **PARTIAL**. R01 awaits hosted provider verification; R02 has
-local database and HTTP evidence but remains **PARTIAL**. R03–R07 are **OPEN**. See the
+local database and HTTP evidence but remains **PARTIAL**. R03 is **PARTIAL**;
+R04–R07 are **OPEN**. See the
 [source evidence and closure criteria](docs/CONTENT-ADMIN.md#echo-408-independent-review-findings)
 and the [recommended batch order](docs/parallel/NOW.md#next--recompute-after-acceptance-not-pre-authorized).
 Registration does not change any QA or owner acceptance record.
@@ -564,15 +565,17 @@ Registration does not change any QA or owner acceptance record.
 |---|---|---|---|
 | `ECHO-408-R01` | High | PARTIAL | Shared managed TLS policy verified with synthetic certificates and local PostgreSQL (`PG-CONTENT-MANAGED-TLS`); verify both tools and runtime pools with the approved provider's CA, DNS name and scoped credentials. |
 | `ECHO-408-R02` | High | PARTIAL | Account revision and atomic revocation implemented; `PG-ADMIN-SESSION-REVISION` covers database lock ordering and HTTP account lifecycle separately. Full HTTP-level overlap was not exercised; independent review pending. |
-| `ECHO-408-R03` | High | OPEN | Reduce legitimate admin lockout risk without weakening abuse protections. |
+| `ECHO-408-R03` | High | PARTIAL | `PG-CONTENT-ADMIN-HTTP` verifies shared login limits, valid-login denial and deterministic recovery against two local app instances; application protections are unchanged. Owner-approved ingress/recovery and staged verification of containment and recovery time remain required. |
 | `ECHO-408-R04` | Medium | OPEN | Identify and safely clean up unused media while protecting draft and published references. |
 | `ECHO-408-R05` | Medium | OPEN | Document public outage behavior and measure DB capacity and work-slug lookup cost. |
 | `ECHO-408-R06` | Medium | OPEN | Run disposable PostgreSQL content-admin integration coverage in hosted CI. |
 | `ECHO-408-R07` | Medium | OPEN | Separate save and refresh outcomes, make retries safe, and reject stale edits. |
 
-**Next recommended task:** Independently review R02 and complete `ECHO-408-R01`
-provider verification with separately approved staging access. R03 is the next
-implementation item in the existing sequence, subject to separate authorization.
+**Next recommended task:** Independently review the local R02/R03 evidence and
+complete `ECHO-408-R01` provider verification with separately approved staging
+access. For R03, obtain owner approval of ingress and recovery before staging
+acceptance. Batch B still starts with R04 after Batch A, subject to separate
+authorization. A14 launch-first sequencing is unchanged.
 
 ## P5 — Full trilingual product, not a language toggle mock
 **Goal:** Every required route and transaction is good in Persian, English and Arabic.  

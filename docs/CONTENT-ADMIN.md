@@ -17,7 +17,7 @@ Source inspected at `9512e80c2e73a0bda16b71e02c07e750568be1e0` on
 [run 52462555445](https://github.com/echodevs-team/website/actions/runs/52462555445)
 completed successfully at that SHA. It did not exercise the disposable PostgreSQL
 content-admin suite or the managed provider. ECHO-408 stays **PARTIAL**;
-R01 and R02 are **PARTIAL**; R03–R07 are **OPEN**. The original findings came
+R01–R03 are **PARTIAL**; R04–R07 are **OPEN**. The original findings came
 from source review. The entries distinguish local evidence from remaining checks.
 
 ### ECHO-408-R01 — High · PARTIAL · Managed TLS consistency
@@ -64,25 +64,84 @@ from source review. The entries distinguish local evidence from remaining checks
   database boundary, not inside HTTP requests. Independent review is pending.
   Revocation does not cancel requests that already passed authentication.
 
-### ECHO-408-R03 — High · OPEN · Admin login availability
+### ECHO-408-R03 — High · PARTIAL · Admin login availability
 
-- **Confirmed:** `src/lib/admin/rate-limit.ts` and
+- **Application behavior:** `src/lib/admin/rate-limit.ts` and
   `src/app/admin/api/login/route.ts` charge the shared global and normalized
   account budgets before password verification (30 global, 5 per account per
-  15 minutes). Successful sign-in clears the account counter, not the global
-  counter. A request over budget gets `429` and `Retry-After`, regardless of
-  whether its credentials would have been valid.
-- **Risk to verify:** Legitimate sign-in can be delayed by other traffic sharing
-  those budgets. The application source does not establish whether deployed
-  admin ingress has an independent access gate.
-- **Proposed:** Verify provider-side admin access controls and an operator recovery
-  path. Retain the current application protections while evaluating availability.
-- **Dependencies:** Approved ingress and recovery policy, staging access and
-  synthetic operator accounts.
+  fixed 15-minute window). A global rejection does not charge the account
+  bucket; an account rejection still charges the global bucket. Rejections
+  neither issue sessions nor extend either window. `429` includes an integer
+  `Retry-After` from 1 to 900 seconds, even with correct credentials. Successful
+  sign-in clears only that account's counter. No runtime policy changed.
+- **Local evidence:** `PG-CONTENT-ADMIN-HTTP` exercises both budget boundaries
+  across two production-build loopback app instances sharing disposable
+  PostgreSQL. Deterministic fixtures advance each affected window separately;
+  correct credentials recover, failures for existing/unknown/disabled accounts
+  stay generic, and fixture logs are checked for sensitive data. R02 database
+  and HTTP regressions run in the same suite. This is not ingress evidence or
+  a guarantee of hosted recovery time.
+- **Risk:** Traffic that can reach login shares those budgets and can delay even
+  a valid sign-in. `ADMIN_ORIGIN` and `Sec-Fetch-Site` checks protect the browser
+  request boundary; they do not prove operator identity. The application has no
+  independent ingress gate. Account CLI changes are not a rate-limit reset.
 - **Acceptance:** Document tested abuse and legitimate sign-in/recovery scenarios
   against the approved ingress. Unauthorized traffic is denied or throttled,
   rejected logins keep bounded retry guidance, and an authorized operator can
   regain access within a documented recovery window without disabling protections.
+
+#### Proposed ingress requirements (not implemented or approved)
+
+- Require a fail-closed, independently authenticated operator gate for `/admin`
+  and all `/admin/**`, including login POSTs. Prefer named, revocable operator
+  identities with MFA at the gate or an approved authenticated private access
+  path. Keep application passwords, sessions, origin/CSRF checks and both
+  budgets in force behind the gate. Rate-limit at ingress as defense in depth
+  using verified identity or trusted edge metadata, not client-supplied headers.
+  Public throttling alone does not ensure distributed traffic cannot consume the
+  shared allowance.
+- Make the app origin reachable only through trusted ingress. Apply equivalent
+  rules across replicas, host aliases, and normalized/routed admin paths. Deny
+  unauthorized traffic before it reaches the app; do not make public marketing,
+  inquiry or published media routes private. Monitor aggregate ingress denials
+  and application `429`s without recording login bodies, credentials, cookies,
+  CSRF values or database URLs.
+
+#### Proposed operator recovery (no emergency access or counter resets)
+
+1. On `429`, stop retries, note the time and `Retry-After`, and contact the
+   named incident operator through the approved out-of-band channel. Use only
+   sanitized status and counts. Have that operator confirm the trusted ingress
+   is containing the traffic and that the owner's authorized access still works
+   at the gate; keep the origin closed. Do not retry on a different instance.
+2. With traffic contained and retries paused, allow the affected fixed windows
+   to expire. Wait at least the advertised interval before any retry; if the
+   affected windows are not known, allow up to one full 15-minute window after
+   containment before a single retry through normal gated sign-in. If `429`
+   persists, escalate and verify containment; the application window is not a
+   recovery SLA and does not include incident response or infrastructure downtime.
+3. If there is a separate credential or account incident, a named authorized
+   operator on the protected administration path uses the existing
+   [account CLI](#local-setup) with scoped credentials and verified TLS. Use
+   `disable` to contain a compromised account; after identity verification use
+   `reset-password` and, when authorized, `enable`. These operations revoke
+   sessions under R02 and do not clear either login budget. Never reset a password
+   solely for a `429`, edit counters, create a fallback account, or disable rate
+   limiting. Confirm ordinary sign-in and record the recovery outcome without
+   credentials or identifying payloads.
+
+**Owner decisions:** Approve the ingress model, who may access/revoke it, the
+named incident operator and escalation path, log handling, and a recovery time
+target. Separately approve staging access with synthetic accounts and R01 TLS
+settings; no provider or recovery policy is approved here.
+
+**Staging acceptance still required:** With the approved ingress active, verify
+unauthorized admin traffic is stopped before it spends application budget,
+including alternate routes to the app origin. Confirm public routes still work.
+Use synthetic accounts to verify authorized sign-in, both application `429` and
+bounded retry responses, time to recover after containment, and R02 revocation.
+Verify redaction in ingress/app/database logs and record the measured recovery
+window against the approved target without bypasses or counter resets.
 
 ### ECHO-408-R04 — Medium · OPEN · Media lifecycle management
 

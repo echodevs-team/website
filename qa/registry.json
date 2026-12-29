@@ -1455,14 +1455,15 @@
       "type": "automated",
       "suite": "postgres-content-admin",
       "milestones": [
-        "ECHO-408"
+        "ECHO-408",
+        "ECHO-408-R03"
       ],
       "locales": [
         "fa",
         "en",
         "ar"
       ],
-      "expected": "Against a disposable database and the production build: approved seeded content and email are visible while concepts are unreachable and preview noindex/empty sitemap hold; anonymous admin access is denied; invalid login and per-account/global rate limits are enforced; sessions are revoked on logout, expiry and disable; mutating APIs require exact Origin and per-session CSRF and reject invalid bodies; portfolio, team and contact CRUD, localized validation, reorder, publish, unpublish and delete keep drafts out of public HTML/API/metadata/sitemap; uploads validate type/limits, re-encode to metadata-stripped WebP and serve only while attached to published records with correct headers; inquiry submission still works while public readback and content roles stay isolated.",
+      "expected": "Against a disposable database and production build: approved seeded content and email are visible while concepts are unreachable and preview noindex/empty sitemap hold; anonymous admin access is denied; existing, unknown and disabled accounts receive generic credential errors. Two loopback app instances share the normalized account and global login budgets, reject even correct credentials beyond either budget with a bounded Retry-After and no session cookie, and allow ordinary sign-in after deterministic window expiry. Successful sign-in clears only its own account counter. HTTP and database fixture logs are checked for sensitive data. This is not hosted ingress acceptance. Sessions are revoked on logout, expiry and disable; mutating APIs require exact Origin and per-session CSRF and reject invalid bodies; portfolio, team and contact CRUD, localized validation, reorder, publish, unpublish and delete keep drafts out of public HTML/API/metadata/sitemap; uploads validate type/limits, re-encode to metadata-stripped WebP and serve only while attached to published records with correct headers; inquiry submission still works while public readback and content roles stay isolated.",
       "evidence": "Vitest summary, database log privacy check and command log in qa/.out/logs.",
       "criticality": "release",
       "releaseRelevant": true,
