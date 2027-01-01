@@ -1,0 +1,17 @@
+# Only the build inputs; no Git history, local QA, credentials or demo archives.
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!next-env.d.ts
+!postcss.config.mjs
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**
+**/.env*
+**/*.env
+**/.npmrc
+**/*.key
+**/*.pem

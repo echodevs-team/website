@@ -100,6 +100,22 @@ async function runtime(prefix, url, options, expected) {
 }
 
 const network = (url) => url.split("?")[0];
+// The general migration and inquiry provisioning commands use pg's URL path,
+// not the shared content verifier. Rehearse the documented pinned-driver mode.
+function verifyRawOperator(script, cluster, caFile, ok) {
+  const url = new URL(cluster.tlsOwnerUrl);
+  url.searchParams.set("sslmode", "verify-full");
+  url.searchParams.set("sslrootcert", caFile);
+  const result = spawnSync(process.execPath, [`scripts/${script}`, ...(script === "migrate.mjs" ? ["--verify"] : [])], {
+    env: { PATH: process.env.PATH, MIGRATION_DATABASE_URL: url.href }, encoding: "utf8", timeout: 10000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, ok ? 0 : 1, "raw operator TLS result");
+  assert.equal(ok ? result.stderr : result.stdout, "");
+  assert.match(ok ? result.stdout : result.stderr, ok ? /Migrations verified|groups provisioned/ : /failed/i);
+  cases++;
+}
+
 async function rejectAll(cluster, options, expected, suffix = "") {
   cli("MIGRATION", cluster.tlsOwnerUrl + suffix, options, { failure: true });
   cli("ADMIN", network(cluster.adminUrl) + suffix, options, { failure: true });
@@ -143,6 +159,12 @@ try {
     await runtime("CONTENT", network(cluster.contentUrl), config, { role: "echo_content", ssl: true });
     await runtime("ADMIN", adminUrl, config, { role: "echo_admin", ssl: true });
 
+    phase = "explicit verify-full in raw pg operator tools";
+    for (const script of ["migrate.mjs", "provision-inquiry-roles.mjs"]) {
+      verifyRawOperator(script, cluster, config.caFile, true);
+      verifyRawOperator(script, cluster, pem("untrusted.crt"), false);
+    }
+
     phase = "Unix-socket compatibility";
     assert.match(cli("MIGRATION", cluster.ownerUrl, {}), /groups provisioned/);
     assert.match(cli("ADMIN", cluster.adminUrl, {}), /tls-fixture@example\.invalid\tactive/);
@@ -163,7 +185,10 @@ try {
     }
   });
   phase = "certificate hostname mismatch";
-  await withFixture("wrong.invalid", (cluster) => rejectAll(cluster, config, "ERR_TLS_CERT_ALTNAME_INVALID"));
+  await withFixture("wrong.invalid", async (cluster) => {
+    await rejectAll(cluster, config, "ERR_TLS_CERT_ALTNAME_INVALID");
+    for (const script of ["migrate.mjs", "provision-inquiry-roles.mjs"]) verifyRawOperator(script, cluster, config.caFile, false);
+  });
   console.log(`PASS ${cases} content TLS, operator and Unix-socket assertions; no cleartext fallback or database log marker`);
 } catch (error) {
   // Assertion objects can contain connection details. Report only fixed labels.

@@ -44,7 +44,7 @@ const localized = (fa: string, en: string, ar: string) => ({ fa, en, ar });
 
 function baseEnv() {
   const env: Record<string, string> = {};
-  for (const name of ["PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "XDG_RUNTIME_DIR"]) {
+  for (const name of ["PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "XDG_RUNTIME_DIR", "SWC_NATIVE_BINDING_CACHE"]) {
     if (process.env[name]) env[name] = process.env[name]!;
   }
   return env;
