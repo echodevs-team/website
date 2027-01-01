@@ -1,0 +1,31 @@
+@font-face {
+  font-family: Showcase;
+  src: url("./fa/vazir.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #242927;
+  background: #f7f5ef;
+  font: 1rem/1.85 Showcase, Tahoma, sans-serif;
+}
+main { inline-size: min(62rem, 100% - 2rem); margin-inline: auto; padding-block: clamp(2rem, 7vw, 5rem) 2rem; }
+header { margin-block-end: 2rem; max-inline-size: 41rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.4; margin-block: .35rem .7rem; }
+h2 { font-size: 1.7rem; }
+.eyebrow { font-weight: 750; color: var(--accent, #475750); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.card { border: 1px solid #dedbd1; border-radius: 1rem; overflow: hidden; background: #fff; }
+.counter { --accent: #983a20; }
+.cookbook { --accent: #18614b; }
+.card img { display: block; inline-size: 100%; block-size: clamp(9rem, 24vw, 14rem); object-fit: cover; background: #e5e0d4; }
+.copy { padding: clamp(1rem, 3vw, 1.5rem); }
+.card a { display: inline-flex; gap: .6rem; align-items: center; min-block-size: 2.75rem; background: var(--accent); color: #fff; border-radius: .55rem; margin-block-start: 1rem; padding: .5rem 1rem; font-weight: 700; }
+.card a:hover { text-decoration-thickness: .14em; }
+a:focus-visible { outline: 3px solid #242927; outline-offset: 3px; }
+footer { color: #475750; margin-block-start: 1.5rem; }
+footer a { color: inherit; }
+@media (max-width: 39rem) { .cards { grid-template-columns: 1fr; } }

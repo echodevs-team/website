@@ -69,6 +69,8 @@ CI caches npm downloads keyed by the lockfile, never node_modules or `.next`. It
 
 ## Structure and boundaries
 
+For deployment preparation and operational limits, see the [Persian deployment guide](docs/DEPLOYMENT.fa.md). The [restaurant portfolio draft](docs/RESTAURANT-PORTFOLIO-DRAFT.md) describes the separate static artifact and its publication gates. Neither is authorization to deploy, enable intake or index a preview.
+
 - `src/app/(entry)/`: dynamic locale-selection redirect and minimal document.
 - `src/app/[locale]/`: allowlisted, prerendered locale document and faithfully reconstructed `(marketing)` homepage; only truthful/explicitly conceptual content.
 - `src/app/global-not-found.tsx`: independent localized 404 document. Uses Next's documented **experimental** `globalNotFound` flag; HTTP-tested, upgrade-sensitive.

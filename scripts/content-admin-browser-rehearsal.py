@@ -203,7 +203,7 @@ def main():
                          label='new portfolio editor')
         evaluate_helpers(web, """
           setValue(document.querySelector('#portfolio-slug'), """ + json.dumps(slug) + """);
-          setValue(document.querySelector('#portfolio-kind'), 'client');
+          setValue(document.querySelector('#portfolio-kind'), """ + json.dumps(item['kind']) + """);
           setValue(document.querySelector('#portfolio-status'), 'draft');
           const title = localized('Title');
           setValue(title[0], """ + json.dumps(item['title']['fa'], ensure_ascii=False) + """);
@@ -302,7 +302,10 @@ def main():
             title: document.title,
             description: document.querySelector('meta[name="description"]')?.content || '',
             body: document.body.innerText,
-            links: [...document.querySelectorAll('#work-detail-links a')].map((a) => a.getAttribute('href')),
+            links: [...document.querySelectorAll('#work-detail-links a')].map((a) => ({
+              href: a.getAttribute('href'), target: a.target,
+              isolated: a.relList.contains('noopener') && a.relList.contains('noreferrer')
+            })),
             robots: document.querySelector('meta[name="robots"]')?.content || ''
           };
         """)
@@ -311,7 +314,8 @@ def main():
         check(item['summary']['en'] in en_state.get('description', ''), 'published summary appears in meta description', checks)
         check(item['summary']['en'] in en_state.get('body', ''), 'published summary appears on public page', checks)
         check(item['description']['en'] in en_state.get('body', ''), 'edited description appears on public page', checks)
-        check(item['link']['url'] in en_state.get('links', []), 'published link appears on public page', checks)
+        check({'href': item['link']['url'], 'target': '_blank', 'isolated': True} in en_state.get('links', []),
+              'published link uses expected HTTPS URL, target and isolation', checks)
         check(item['link']['label']['en'] in en_state.get('body', ''), 'published English link label appears', checks)
         check('noindex' in en_state.get('robots', ''), 'preview public page remains noindex', checks)
 

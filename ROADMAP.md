@@ -865,6 +865,15 @@ Owner visual follow-ups confirmed from ECHO-503 are tracked in
 - [ ] **ECHO-705 [P7]** Perform **controlled test inquiry** (clearly marked TEST, operator-approved) and verify DB readback and notification if enabled; clean up test data according to policy. **Accept:** proof of durable real-path submission.
 - [ ] **ECHO-706 [P7]** Record version, rollback point, ownership, known limitations, and first-week monitoring checklist. **Accept:** launch report with next actions.
 
+**Local readiness preparation (ECHO-607/702; draft portfolio ECHO-402/403/407/408):**
+[Persian operator guide](docs/DEPLOYMENT.fa.md), OCI build definition and
+[restaurant draft/artifact evidence](docs/RESTAURANT-PORTFOLIO-DRAFT.md) prepared
+on `integration/v1-staging-candidate` from reviewed `1f78760`. The supplied demos
+remain independent and the proposed entry uses the existing localized link
+model. No deployment, publication, acceptance status change or Batch B work.
+Next: independent review; separately authorize hosted checks and full restore
+rehearsal, with owner approvals and A14 sequencing unchanged.
+
 ## P8 — Post-launch, not a prerequisite to ship
 **Goal:** Improve quality and lead conversion using real evidence.
 

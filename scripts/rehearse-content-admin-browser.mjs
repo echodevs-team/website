@@ -35,14 +35,14 @@ const item = {
     ar: "وصف مرورگر تجريبي كامل لقاعدة بيانات مؤقتة",
   },
   link: {
-    url: "https://example.com/browser-synthetic",
+    url: "https://example.com/",
     label: {
-      fa: "پیوند مرورگر",
-      en: "Browser link",
-      ar: "رابط المرور",
+      fa: "مشاهده پیش‌نمایش",
+      en: "View preview",
+      ar: "معاينة العرض",
     },
   },
-  kind: "client",
+  kind: "internal",
 };
 const sensitive = [
   admin.email, admin.password, item.slug, item.initialTitle,
@@ -79,7 +79,7 @@ function baseEnv() {
     HOME: process.env.HOME ?? "",
     LANG: process.env.LANG ?? "C.UTF-8",
   };
-  for (const name of ["LC_ALL", "TMPDIR", "XDG_RUNTIME_DIR"]) {
+  for (const name of ["LC_ALL", "TMPDIR", "XDG_RUNTIME_DIR", "SWC_NATIVE_BINDING_CACHE"]) {
     if (process.env[name]) env[name] = process.env[name];
   }
   return env;
